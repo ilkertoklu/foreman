@@ -27,6 +27,9 @@ class JumpToTheEndTest < ApplicationSystemTestCase
   private
     def assert_the_jump_clear_of_the_reply_box
       visit chat_path(@chat)
+      assert_eventually("The chat never settled at its end") do
+        page.evaluate_script "(s => s.scrollHeight - s.scrollTop - s.clientHeight < 80)(document.querySelector('.chat-scroll'))"
+      end
       page.execute_script "document.querySelector('.chat-scroll').scrollTop = 0"
       assert_button "Jump to the end"
 

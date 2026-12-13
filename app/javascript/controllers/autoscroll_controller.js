@@ -5,6 +5,7 @@ export default class extends Controller {
 
   connect() {
     this.nearBottom = true
+    this.trackedScrollTop = this.scrollerTarget.scrollTop
     this.#settle()
     this.observer = new MutationObserver(() => this.#settle())
     this.observer.observe(this.scrollerTarget, { childList: true, subtree: true, characterData: true })
@@ -19,6 +20,7 @@ export default class extends Controller {
 
   trackPosition = () => {
     const { scrollTop, scrollHeight, clientHeight } = this.scrollerTarget
+    this.trackedScrollTop = scrollTop
     this.nearBottom = scrollHeight - scrollTop - clientHeight < 80
     if (this.hasJumpTarget) this.jumpTarget.hidden = this.nearBottom
 
@@ -35,6 +37,7 @@ export default class extends Controller {
   }
 
   #settle() {
+    if (this.scrollerTarget.scrollTop !== this.trackedScrollTop) this.trackPosition()
     const settling = this.dispatch("settle", { cancelable: true })
     if (!settling.defaultPrevented && this.nearBottom) this.scrollToBottom()
   }
