@@ -1,0 +1,64 @@
+<% content_for :title, "People · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :people,
+      lede: "See the members and guests in #{Current.account.name}. #{Foreman.billing? ? "Each member counts as a seat. Guests are free and read only the chats shared with them." : "Guests read only the chats shared with them."}",
+      actions: (link_to("Invite someone", "#invite", class: "btn btn--outline btn--sm") if Current.user.owner?) } do %>
+  <%= render layout: "settings/section", locals: { title: "In the account", id: "members", count: pluralize(@users.size + @guests.size, "person", plural: "people") } do %>
+    <div class="settings__group">
+      <%= render partial: "users/member", collection: @users, as: :user %>
+      <%= render partial: "users/guest", collection: @guests, as: :guest %>
+    </div>
+  <% end %>
+
+  <% if Current.user.owner? %>
+    <%= render layout: "settings/section", locals: { title: "Invite someone", id: "invite",
+          description: "The person joins the account when they sign in with the link in the email." } do %>
+      <%= form_with url: users_invitations_path, class: "settings__group" do |form| %>
+        <div class="settings__field">
+          <%= form.label :email_addresses, "As members", class: "label" %>
+          <div class="settings__field-control">
+            <%= form.text_field :email_addresses, class: "input", required: true, placeholder: "name@company.example, name2@company.example", aria: { describedby: "invite_members_hint" } %>
+            <p class="field__hint" id="invite_members_hint">Separate several addresses with commas.<%= " Each member counts as a seat." if Foreman.billing? %></p>
+            <div><%= form.submit "Send invitation", class: "btn btn--sm", data: { turbo_submits_with: "Sending…" } %></div>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @guest_projects.any? %>
+        <%= form_with url: users_guest_invitations_path, class: "settings__group", html: { aria: { labelledby: "invite_guests_title" } } do |form| %>
+          <div class="settings__field">
+            <%= label_tag :guest_email_addresses, "As guests", class: "label", id: "invite_guests_title" %>
+            <div class="settings__field-control">
+              <%= text_field_tag :email_addresses, nil, id: "guest_email_addresses", class: "input", required: true, placeholder: "name@client.example", aria: { describedby: "invite_guests_hint" } %>
+              <p class="field__hint" id="invite_guests_hint">For clients and partners.<%= " Guests are free and don’t count as seats." if Foreman.billing? %> They read only the replies in chats you show to guests in the project. They can’t ask questions or see tools, connections and sources.</p>
+            </div>
+          </div>
+          <div class="settings__field">
+            <%= label_tag :guest_project_id, "Which project", class: "label" %>
+            <div class="settings__field-control">
+              <%= select_tag :project_id, options_from_collection_for_select(@guest_projects, :id, :name), id: "guest_project_id", class: "input" %>
+              <div><%= submit_tag "Invite as guests", class: "btn btn--outline btn--sm", data: { turbo_submits_with: "Sending…" } %></div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render "users/join_link" %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Projects", id: "projects", count: pluralize(@projects.size, "project"),
+        description: "The projects you’re in and the ones open to everyone are listed here. Only invited people see invite-only projects." } do %>
+    <div class="settings__group">
+      <% @projects.each do |project| %>
+        <%= render layout: "settings/row", locals: { row_id: dom_id(project, :settings), id: dom_id(project, :settings_name),
+              title: link_to(project.name, project_path(project), class: "settings__row-link"),
+              note: [ project_audience(project), ("started by #{project.creator.name}" if project.creator), ("you’re in it" if project.seated?(Current.user)) ].compact.join(" · ") } do %>
+          <% if project.manageable_by?(Current.user) %>
+            <%= link_to "Settings", edit_project_path(project), class: "btn btn--ghost btn--sm", aria: { label: "Settings for #{project.name}" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

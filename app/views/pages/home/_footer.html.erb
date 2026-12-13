@@ -1,0 +1,23 @@
+<%# locals: (membership:) -%>
+<footer class="home-footer">
+  <div class="home-bounds">
+    <nav aria-label="Footer">
+      <ul class="home-footer__index">
+        <% home_sections.each do |id, label| %>
+          <li><a class="home-link" href="#<%= id %>"><%= label %></a></li>
+        <% end %>
+        <% unless authenticated? %>
+          <li><%= link_to "Sign in", new_session_path, class: "home-link" %></li>
+        <% end %>
+        <li><%= link_to start_label, start_path(membership), class: "home-link" %></li>
+        <li><%= mail_to Rails.application.config.x.support_email, "Support", class: "home-link" %></li>
+      </ul>
+    </nav>
+    <div class="home-footer__base">
+      <span class="brand"><%= render "layouts/brand_wordmark" %></span>
+      <p>They do the work. You make the decisions.</p>
+      <p class="home-muted">© <%= Date.current.year %> Foreman</p>
+      <a class="home-link" href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>

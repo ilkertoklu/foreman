@@ -1,0 +1,34 @@
+<%# locals: (membership:) -%>
+<% glosses = {
+  "decisions" => "everything waiting for your approval comes together on one screen.",
+  "plain-words" => "you don’t build workflows, you write what you want.",
+  "recipes" => "you start with #{Agent::Recipe.all.size} ready-made agents in #{Agent::Recipe.categories.size} areas.",
+  "connections" => "#{ready_apps.size} apps come with ready-made connections, and you can connect any tool that supports MCP yourself.",
+  "everywhere" => "you manage your agents and decisions from the browser and your phone, and ask questions from Teams and WhatsApp.",
+  "permissions" => "agents read freely and ask you before every change they want to make.",
+  "pricing" => "running out of credits never adds an extra bill."
+} %>
+<section class="home-intro" aria-labelledby="intro_title">
+  <div class="home-bounds home-intro__layout">
+    <div class="home-intro__words">
+      <h1 class="home-display" id="intro_title">AI agents that work for you.</h1>
+      <p class="home-lead">They do the work. You make the decisions.</p>
+      <p class="home-intro__pitch">Foreman’s agents take care of your repetitive work on their own, in the tools you connect. They ask you before they change anything, and everything waiting on you comes together on one screen.</p>
+
+      <ul class="home-intro__index">
+        <% glosses.slice(*home_sections.keys).each do |id, gloss| %>
+          <li><a class="home-link home-link--ink" href="#<%= id %>"><%= home_sections.fetch(id) %></a> — <%= gloss %></li>
+        <% end %>
+      </ul>
+
+      <div class="home-intro__start">
+        <%= link_to start_path(membership), class: "home-button home-button--signup" do %><%= render "agents/face", size: 32 %> <%= start_label %><% end %>
+        <% if offers_trial? %>
+          <p class="home-caption home-muted"><%= render "pages/home/trial" %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "pages/home/sample" %>
+  </div>
+</section>

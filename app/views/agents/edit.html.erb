@@ -1,0 +1,22 @@
+<% content_for :title, "Edit #{@agent.name_in_database} · #{Current.account.name}" %>
+<% crumbs [ "Agents", agents_path ], [ @agent.name_in_database, @agent ] %>
+
+<main id="main" class="sheet sheet--narrow agent-form-sheet">
+  <%= render layout: "connections/picker", locals: { return_to: edit_agent_path(@agent) } do %>
+    <header class="sheet__header">
+      <div class="sheet__titles">
+        <h1 class="sheet__title">Edit the agent</h1>
+        <p class="sheet__lede">Change when <%= @agent.name_in_database %> runs, what it uses, what it does, and where it sends the result.</p>
+      </div>
+    </header>
+
+    <%= render "agents/form", agent: @agent, choices: @choices %>
+  <% end %>
+
+  <section class="sheet__section agent-form-sheet__delete" aria-labelledby="agent_delete_title">
+    <h2 class="sheet__heading" id="agent_delete_title">Delete the agent</h2>
+    <p class="agent-form-sheet__delete-text" id="agent_delete_text">The agent won’t run again and all its runs are deleted. This can’t be undone.</p>
+    <%= button_to "Delete the agent", @agent, method: :delete, class: "btn btn--outline btn--destructive-text btn--sm", aria: { describedby: "agent_delete_text" },
+          form: { data: { turbo_confirm: "Delete #{@agent.name_in_database} and all its runs?" } } %>
+  </section>
+</main>

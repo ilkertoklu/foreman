@@ -1,0 +1,33 @@
+<%# locals: (form:, trial_url:) -%>
+<section class="agent-form__section" aria-labelledby="agent_does_title">
+  <header class="agent-form__head">
+    <h2 class="agent-form__heading" id="agent_does_title">Does</h2>
+    <p class="agent-form__lede">Write it the way you’d explain it to a colleague: what to look at, what to produce, and what to ask you about.</p>
+  </header>
+  <div class="field">
+    <%= form.label :instructions, "Instructions", class: "label" %>
+    <%= form.text_area :instructions, class: "input agent-form__instructions", rows: 7, required: true, aria: { describedby: "agent_instruction_examples" },
+          placeholder: "e.g. Every morning, look at my calendar and email and write a short plan for the day, with the three things that matter most today at the top." %>
+    <%= field_error form, :instructions %>
+  </div>
+  <details class="agent-form__examples" id="agent_instruction_examples">
+    <summary class="agent-form__examples-title">Example instructions</summary>
+    <ul>
+      <% instruction_examples.each do |example| %>
+        <li><%= example %></li>
+      <% end %>
+    </ul>
+  </details>
+  <% if trial_url %>
+    <div class="agent-form__try">
+      <p>
+        <span class="agent-form__try-name">Try it first.</span>
+        <span id="agent_try_note">The agent runs once now in a new chat and doesn’t change anything.</span>
+      </p>
+      <%= form.button type: :submit, formaction: trial_url, formmethod: :post, formnovalidate: true, class: "btn btn--outline btn--sm", id: "agent_try",
+            aria: { describedby: "agent_try_note" }, data: { turbo_submits_with: "Starting…" } do %>
+        <%= icon :play %>Try it
+      <% end %>
+    </div>
+  <% end %>
+</section>

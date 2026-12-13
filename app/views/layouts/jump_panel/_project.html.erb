@@ -1,0 +1,36 @@
+<%# locals: (project:, jump_panel:) -%>
+<% chats = jump_panel.latest_chats_in(project) %>
+<% agents = jump_panel.agents_in(project) %>
+<% more = jump_panel.more_chats_in(project) %>
+<% waiting = jump_panel.decisions_waiting_in(project) %>
+<% open = jump_panel.open?(project) %>
+<div class="jump-panel__project" role="group" aria-labelledby="<%= dom_id(project, :jump_panel_name) %>" data-controller="disclosure" data-list-filter-target="item">
+  <div class="jump-panel__project-head">
+    <%= link_to project, class: "jump-panel__item jump-panel__item--project", id: dom_id(project, :jump_panel), aria: { current: ("page" if current_page?(project)) } do %>
+      <span class="jump-panel__name" id="<%= dom_id(project, :jump_panel_name) %>" data-project-name="<%= project.id %>" data-list-filter-target="name"><%= project.name %></span>
+      <% if waiting.positive? %>
+        <mark class="mark jump-panel__waiting"><%= pluralize(waiting, "decision") %> waiting</mark>
+      <% end %>
+    <% end %>
+    <div class="jump-panel__project-actions">
+      <%= link_to "New chat", new_chat_path(project_id: project.id), class: "jump-panel__action", aria: { describedby: dom_id(project, :jump_panel_name) } %>
+      <%= link_to "New agent", agents_recipes_path(project_id: project.id), class: "jump-panel__action", aria: { describedby: dom_id(project, :jump_panel_name) } %>
+      <% if project.manageable_by?(Current.user) %>
+        <%= link_to "Settings", edit_project_path(project), class: "jump-panel__action", aria: { describedby: dom_id(project, :jump_panel_name) } %>
+      <% end %>
+      <button type="button" class="jump-panel__action jump-panel__toggle" aria-expanded="<%= open %>" aria-controls="<%= dom_id(project, :jump_panel_rows) %>" aria-describedby="<%= dom_id(project, :jump_panel_name) %>"
+        data-disclosure-target="button" data-action="disclosure#toggle jump-panel#rememberProject" data-jump-panel-project-param="<%= project.id %>">
+        <span class="jump-panel__when-open">Hide</span><span class="jump-panel__when-closed">Show</span>
+      </button>
+    </div>
+  </div>
+  <%= tag.div class: "jump-panel__rows", id: dom_id(project, :jump_panel_rows), hidden: !open, data: { disclosure_target: "content", list_filter_target: "fold" } do %>
+    <%= render partial: "layouts/jump_panel/agent", collection: agents, locals: { jump_panel: jump_panel, in_project: true } %>
+    <%= render partial: "layouts/jump_panel/chat", collection: chats, locals: { in_project: true } %>
+    <% if more.positive? %>
+      <%= link_to "#{more} more #{"chat".pluralize(more)}", project, class: "jump-panel__more" %>
+    <% elsif chats.none? && agents.none? %>
+      <p class="jump-panel__empty">No chats in this project yet.</p>
+    <% end %>
+  <% end %>
+</div>

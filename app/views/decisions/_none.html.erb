@@ -1,0 +1,10 @@
+<%# locals: (view:) -%>
+<div class="empty decisions__none">
+  <% if view == "snoozed" %>
+    <h2 class="empty__title">You have no snoozed decisions</h2>
+    <p class="empty__description">When you snooze a decision, it waits here until its time comes and then goes back to Now.</p>
+  <% else %>
+    <h2 class="empty__title">No decisions are waiting for you right now</h2>
+    <p class="empty__description">To look at your snoozed decisions before their time comes, <%= link_to "open the snoozed list", decisions_path(view: "snoozed"), class: "link" %>.</p>
+  <% end %>
+</div>

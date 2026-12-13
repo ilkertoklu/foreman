@@ -1,0 +1,6 @@
+<%# locals: (chat:, viewer: nil) -%>
+<div id="messages" class="messages" data-controller="messages keep-begun-work" data-action="turbo:before-morph-attribute->messages#keepOwnAttributes turbo:before-render@document->keep-begun-work#carry">
+  <% chat.transcript.each do |message| %>
+    <%= render message_partial_for(message, viewer), message: message, viewer: viewer %>
+  <% end %>
+</div>

@@ -1,0 +1,96 @@
+<%# locals: () -%>
+<% single_keys = Current.user.single_key_shortcuts? %>
+<%= tag.div id: "keyboard_shortcuts_overlay", data: { controller: "dialog", shortcuts_target: "overlay", single_keys: single_keys } do %>
+  <%= dialog_tag id: "keyboard_shortcuts", class: "shortcuts", aria: { labelledby: "keyboard_shortcuts_title" } do %>
+    <div class="dialog__content">
+      <button type="button" class="dialog__close" data-action="dialog#close" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="keyboard_shortcuts_title">Keyboard shortcuts</h2>
+      </header>
+
+      <div class="shortcuts__groups">
+        <section class="shortcuts__group" aria-labelledby="shortcuts_everywhere">
+          <h3 class="shortcuts__heading" id="shortcuts_everywhere">Everywhere</h3>
+          <dl class="shortcuts__list">
+            <div class="shortcuts__row"><dt>Search or jump to</dt><dd><%= shortcut_keys %w[ ⌘ K ], ("/" if single_keys) %></dd></div>
+            <div class="shortcuts__row"><dt>New chat</dt><dd><%= shortcut_keys %w[ ⌥ N ], ("N" if single_keys) %></dd></div>
+            <div class="shortcuts__row"><dt>New agent</dt><dd><%= shortcut_keys %w[ ⌥ A ], ("A" if single_keys) %></dd></div>
+            <div class="shortcuts__row"><dt>Next, previous chat</dt><dd><%= shortcut_pair %w[ ⌥ ↓ ], %w[ ⌥ ↑ ] %></dd></div>
+            <% if single_keys %>
+              <div class="shortcuts__row"><dt>Show or hide the right panel</dt><dd><%= shortcut_keys "]" %></dd></div>
+            <% end %>
+            <div class="shortcuts__row"><dt>Leave the text field, close the menu</dt><dd><%= shortcut_keys "Esc" %></dd></div>
+            <% if single_keys %>
+              <div class="shortcuts__row"><dt>Keyboard shortcuts</dt><dd><%= shortcut_keys "?" %></dd></div>
+            <% end %>
+          </dl>
+        </section>
+
+        <% if single_keys %>
+          <section class="shortcuts__group" aria-labelledby="shortcuts_go">
+            <h3 class="shortcuts__heading" id="shortcuts_go">Go to</h3>
+            <dl class="shortcuts__list">
+              <div class="shortcuts__row"><dt>Decisions</dt><dd><%= shortcut_keys %w[ G D ] %></dd></div>
+              <div class="shortcuts__row"><dt>Chats</dt><dd><%= shortcut_keys %w[ G C ] %></dd></div>
+              <div class="shortcuts__row"><dt>Agents</dt><dd><%= shortcut_keys %w[ G A ] %></dd></div>
+              <div class="shortcuts__row"><dt>Projects</dt><dd><%= shortcut_keys %w[ G P ] %></dd></div>
+              <div class="shortcuts__row"><dt>Settings</dt><dd><%= shortcut_keys [ "G", "," ] %></dd></div>
+            </dl>
+          </section>
+        <% end %>
+
+        <section class="shortcuts__group" aria-labelledby="shortcuts_jump">
+          <h3 class="shortcuts__heading" id="shortcuts_jump">In Search or jump to</h3>
+          <dl class="shortcuts__list">
+            <div class="shortcuts__row"><dt>Down, up</dt><dd><%= shortcut_pair "↓", "↑" %><% if single_keys %><span class="shortcuts__or">or</span><%= shortcut_pair "J", "K" %><% end %></dd></div>
+            <div class="shortcuts__row"><dt>Open the selected row or the best match</dt><dd><%= shortcut_keys "Enter" %></dd></div>
+            <% if single_keys %>
+              <div class="shortcuts__row"><dt>Row menu: pin, rename, move</dt><dd><%= shortcut_keys "." %></dd></div>
+            <% end %>
+            <div class="shortcuts__row"><dt>Expand, collapse a project</dt><dd><%= shortcut_pair "→", "←" %></dd></div>
+            <div class="shortcuts__row"><dt>Clear the search, close the panel</dt><dd><%= shortcut_keys "Esc" %></dd></div>
+          </dl>
+        </section>
+
+        <section class="shortcuts__group" aria-labelledby="shortcuts_chat">
+          <h3 class="shortcuts__heading" id="shortcuts_chat">In a chat</h3>
+          <dl class="shortcuts__list">
+            <div class="shortcuts__row"><dt>Write a message</dt><dd><%= shortcut_keys %w[ ⌘ / ], ("C" if single_keys) %></dd></div>
+            <div class="shortcuts__row"><dt>Send</dt><dd><%= shortcut_keys "Enter" %></dd></div>
+            <div class="shortcuts__row"><dt>New line</dt><dd><%= shortcut_keys %w[ ⇧ Enter ] %></dd></div>
+            <div class="shortcuts__row"><dt>Commands, at the start of a message</dt><dd><%= shortcut_keys "/" %></dd></div>
+          </dl>
+        </section>
+
+        <section class="shortcuts__group" aria-labelledby="shortcuts_decisions">
+          <h3 class="shortcuts__heading" id="shortcuts_decisions">In Decisions</h3>
+          <dl class="shortcuts__list">
+            <div class="shortcuts__row"><dt>Approve the open decision</dt><dd><%= shortcut_keys "Enter" %></dd></div>
+            <% if single_keys %>
+              <div class="shortcuts__row"><dt>Approve</dt><dd><%= shortcut_keys "A" %></dd></div>
+              <div class="shortcuts__row"><dt>Allow for this chat</dt><dd><%= shortcut_keys %w[ ⇧ A ] %></dd></div>
+              <div class="shortcuts__row"><dt>Deny</dt><dd><%= shortcut_keys "D" %></dd></div>
+              <div class="shortcuts__row"><dt>Edit the draft</dt><dd><%= shortcut_keys "E" %></dd></div>
+              <div class="shortcuts__row"><dt>Pick an option</dt><dd><%= shortcut_keys "1–9" %></dd></div>
+              <div class="shortcuts__row"><dt>Snooze</dt><dd><%= shortcut_keys "Z" %></dd></div>
+              <div class="shortcuts__row"><dt>Skip</dt><dd><%= shortcut_keys "S" %></dd></div>
+              <div class="shortcuts__row"><dt>Open the chat</dt><dd><%= shortcut_keys "O" %></dd></div>
+              <div class="shortcuts__row"><dt>Next, previous decision</dt><dd><%= shortcut_pair "J", "K" %></dd></div>
+              <div class="shortcuts__row"><dt>Why am I being asked?</dt><dd><%= shortcut_keys "W" %></dd></div>
+            <% end %>
+          </dl>
+        </section>
+      </div>
+
+      <p class="shortcuts__note">
+        <% if single_keys %>
+          Single-key shortcuts work outside text fields. While typing, press Esc first.
+          <%= link_to "You can turn single-key shortcuts off in your profile.", edit_profile_path(anchor: "preferences"), class: "link" %>
+        <% else %>
+          You’ve turned single-key shortcuts off, so only shortcuts pressed with <%= shortcut_keys "⌥", "⌘" %> work.
+          <%= link_to "You can turn them back on in your profile.", edit_profile_path(anchor: "preferences"), class: "link" %>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  if [ -f storage/production.sqlite3 ]; then
+    mkdir -p storage/backups
+    sqlite3 storage/production.sqlite3 "VACUUM INTO 'storage/backups/before-deploy-$(date +%Y-%m-%d-%H%M%S).sqlite3'"
+  fi
+  ./bin/rails db:prepare
+fi
+
+exec "${@}"

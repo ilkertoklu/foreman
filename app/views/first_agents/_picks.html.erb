@@ -1,0 +1,25 @@
+<%# locals: (first_agent:) -%>
+<header class="sheet__header">
+  <div class="sheet__titles">
+    <p class="sheet__overline">Step 2 of <%= FirstAgent::STEPS %></p>
+    <h1 class="sheet__title" id="first_agent_heading">Pick your first agent</h1>
+    <p class="sheet__lede">These work with tools you can connect right now. You’ll see the timing and settings before setting one up.</p>
+  </div>
+</header>
+<% if (picks = first_agent.picks).any? %>
+  <ul class="first-agent__rows" aria-labelledby="first_agent_heading">
+    <% picks.each do |recipe| %>
+      <li>
+        <%= link_to first_agent_path(role: first_agent.role, recipe: recipe.key), class: "first-agent__row first-agent__row--pick", id: "first_agent_pick_#{recipe.key}" do %>
+          <%= render "first_agents/picture", tools: first_agent.tools_of(recipe), size: 32 %>
+          <span class="first-agent__row-text">
+            <span class="first-agent__row-name"><%= unbroken_hyphens(recipe.name) %></span>
+            <span class="first-agent__row-summary"><%= unbroken_hyphens(recipe.summary) %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="first-agent__empty">No agent for this kind of work runs on tools you can connect right now. <%= link_to "Browse all recipes", agents_recipes_path %>.</p>
+<% end %>

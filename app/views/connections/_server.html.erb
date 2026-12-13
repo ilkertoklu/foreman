@@ -1,0 +1,16 @@
+<%# locals: (connection:) -%>
+<% broken = if connection.broken?
+     tag.div class: "settings__row-below service__account service__account--below", id: dom_id(connection, :broken) do
+       tag.p("#{connection.failure}. Not used in chats since #{l(connection.broken_at, format: :short)}.", class: "service__failure")
+     end
+   end %>
+<%= render layout: "settings/row", locals: { row_id: dom_id(connection), id: dom_id(connection, :name), media: integration_logo(connection.integration),
+      title: safe_join([ connection.display_name, tag.span(connection.broken? ? "Broken" : "Connected", class: [ "settings__flag", connection.broken? ? "settings__flag--broken" : "settings__flag--on" ]) ], " "),
+      note: connection.url, below: broken } do %>
+  <% if connection.broken? %>
+    <%= button_to connection.uses_oauth? ? "Reconnect" : "Try again", connection_reconnection_path(connection), class: "btn btn--outline btn--sm",
+          form: { data: { turbo: false, controller: "submit-once", action: "submit-once#submit pageshow@window->submit-once#reset" } } %>
+  <% end %>
+  <%= button_to "Remove", connection, method: :delete, class: "btn btn--ghost btn--sm", aria: { label: "Remove the #{connection.display_name} server" },
+        form: { data: { turbo_confirm: "Remove the #{connection.display_name} server? Its access details will be deleted." } } %>
+<% end %>

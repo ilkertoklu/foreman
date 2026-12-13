@@ -1,0 +1,19 @@
+<%# locals: (agent:, successors:) -%>
+<div data-controller="dialog">
+  <%= dialog_tag id: "handover_dialog", aria: { labelledby: "handover_title" } do %>
+    <%= form_with url: agent_handover_path(agent), scope: :handover, class: "dialog__content" do |form| %>
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="handover_title">Change owner</h2>
+        <p class="dialog__description">The agent works with the new owner’s connections, and they edit its settings. We’ll tell you about any tools the new owner hasn’t connected.</p>
+      </header>
+      <div class="field">
+        <%= form.label :user_id, "New owner", class: "label" %>
+        <%= form.collection_select :user_id, successors, :id, :name, {}, class: "input" %>
+      </div>
+      <footer class="dialog__footer">
+        <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+        <%= form.submit "Hand over", class: "btn" %>
+      </footer>
+    <% end %>
+  <% end %>
+</div>

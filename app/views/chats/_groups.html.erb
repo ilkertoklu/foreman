@@ -1,0 +1,13 @@
+<%# locals: (chats:, list:, waiting:) -%>
+<nav class="chats__groups" aria-label="<%= chat_list_name(list) %>">
+  <% chats_by_period(chats, pinned_first: list == "mine").each_with_index do |(period, listed), index| %>
+    <section class="chats__group" aria-labelledby="period_<%= index %>">
+      <h2 class="chats__period" id="period_<%= index %>"><%= period %></h2>
+      <div class="sheet__rows">
+        <% listed.each do |chat| %>
+          <%= render "chats/list_row", chat: chat, list: list, waiting: waiting.include?(chat.id) %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</nav>

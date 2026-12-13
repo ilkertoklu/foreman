@@ -1,0 +1,40 @@
+<%# locals: (membership:) -%>
+<% plans = Plan.all %>
+<% always = [ "Every model, connection and MCP server", "No extra bill when credits run out", "Guests don’t count as seats", "Cancel anytime" ] %>
+<section class="home-section" id="pricing" aria-labelledby="pricing_title">
+  <div class="home-bounds home-pricing">
+    <header class="home-centered">
+      <h2 class="home-heading" id="pricing_title">What does it cost?</h2>
+      <p>You pay a flat monthly price per person, and running out of credits never adds an extra bill. Every plan has the same features. Plans differ only in how many credits each person gets. <%= render "pages/home/trial" %></p>
+    </header>
+
+    <div class="plans plans--sheet home-pricing__plans" style="--plan-count: <%= plans.size %>">
+      <% plans.each_with_index do |plan, index| %>
+        <div class="plan">
+          <label class="plan__row">
+            <input class="checkbox" type="radio" name="home_plan" value="<%= plan.key %>" <%= tag.attributes(checked: index.zero?) %>>
+            <span class="plan__name"><%= plan.name %></span>
+            <span class="plan__credits"><%= credits(plan.credits_per_seat) %> credits / person / month</span>
+            <span class="plan__price"><%= dollars(plan.price_cents_per_seat) %> <span>/ month</span></span>
+          </label>
+          <div class="plan__panel">
+            <p class="plan__cost"><b class="plan__figure"><%= dollars(plan.price_cents_per_seat) %></b> <span>/ month · per person</span></p>
+            <p><b><%= credits(plan.credits_per_seat) %> credits</b> for each person, every month. Credits are shared across the team.</p>
+            <ul class="plan__always" aria-label="In every plan">
+              <% always.each do |promise| %>
+                <li><%= icon :check %> <%= promise %></li>
+              <% end %>
+            </ul>
+            <%= link_to start_label, start_path(membership), class: "home-button home-button--page plan__choose" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <ul class="home-pricing__notes home-caption home-muted">
+      <li>Larger models use more credits per answer.</li>
+      <li>If you need more, <%= credits(Plan::TOP_UP_CREDITS) %> extra credits cost <%= dollars(Plan::TOP_UP_PRICE_CENTS) %> and can be used for <%= Plan::TOP_UP_VALIDITY.in_months.to_i %> months.</li>
+      <li>You pick your plan in Settings, during the trial or after it ends.</li>
+    </ul>
+  </div>
+</section>

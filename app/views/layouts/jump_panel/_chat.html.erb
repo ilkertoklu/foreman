@@ -1,0 +1,31 @@
+<%# locals: (chat:, in_project: false) -%>
+<div class="jump-panel__row" data-list-filter-target="item">
+  <%= link_to chat, class: "jump-panel__item", id: dom_id(chat, :jump_panel), aria: { current: ("page" if current_page?(chat)) } do %>
+    <span class="jump-panel__name" id="<%= dom_id(chat, :jump_panel_title) %>" data-list-filter-target="name"><%= chat.display_title %></span>
+    <% if chat.project && !in_project %><span class="jump-panel__credit" data-project-name="<%= chat.project_id %>"><%= chat.project.name %></span><% end %>
+  <% end %>
+  <% if chat.editable_by?(Current.user) %>
+    <div class="jump-panel__row-actions" data-controller="dropdown">
+      <button type="button" class="jump-panel__action" popovertarget="<%= dom_id(chat, :jump_panel_menu) %>" data-dropdown-target="trigger" aria-describedby="<%= dom_id(chat, :jump_panel_title) %>">Edit</button>
+      <%= menu_tag id: dom_id(chat, :jump_panel_menu) do %>
+        <%= link_to edit_chat_title_path(chat), class: "menu__item", aria: { haspopup: "dialog" }, data: { dropdown_target: "item", turbo_frame: "dialog_form", action: "dropdown#close" } do %>
+          <%= icon :pencil %> Rename
+        <% end %>
+        <%= button_to chat_pin_path(chat), method: chat.pinned? ? :delete : :post, class: "menu__item", data: { dropdown_target: "item" } do %>
+          <%= icon(chat.pinned? ? :pin_off : :pin) %> <%= chat.pinned? ? "Unpin" : "Pin" %>
+        <% end %>
+        <%= link_to edit_chat_project_path(chat), class: "menu__item", aria: { haspopup: "dialog" }, data: { dropdown_target: "item", turbo_frame: "dialog_form", action: "dropdown#close" } do %>
+          <%= icon :folder_input %> <%= chat.project ? "Change project" : "Move to a project" %>
+        <% end %>
+        <%= button_to chat_archival_path(chat), class: "menu__item", data: { dropdown_target: "item" } do %>
+          <%= icon :archive %> Archive
+        <% end %>
+        <hr class="menu__separator">
+        <%= button_to chat, method: :delete, class: "menu__item menu__item--destructive", data: { dropdown_target: "item" },
+              form: { data: { turbo_confirm: "Delete this chat for good?" } } do %>
+          <%= icon :trash %> Delete
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

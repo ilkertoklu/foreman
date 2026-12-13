@@ -1,0 +1,37 @@
+<%# locals: (agent:, choices:, trial_url:, url: nil, project: nil, proposal: nil) -%>
+<% content_for :title, "#{proposal ? "Proposed agent" : "New agent"} · #{Current.account.name}" %>
+<% if proposal %>
+  <% crumbs [ "Chats", chats_path ], [ proposal.chat.display_title, chat_path(proposal.chat) ] %>
+<% else %>
+  <% crumbs [ "Agents", agents_path ], [ "New agent", agents_recipes_path(project_id: project&.id) ] %>
+<% end %>
+
+<main id="main" class="sheet sheet--narrow agent-form-sheet">
+  <%= render layout: "connections/picker", locals: { return_to: request.get? ? request.fullpath : (proposal ? new_agents_proposal_adoption_path(proposal) : new_agent_path(project_id: project&.id)) } do %>
+    <header class="sheet__header">
+      <div class="sheet__titles">
+        <h1 class="sheet__title"><%= proposal ? "The agent the assistant proposed" : "Set up the agent yourself" %></h1>
+        <p class="sheet__lede">
+          <% if proposal %>
+            The assistant proposed these settings in the chat. Once you look them over and set it up, the chat picks up where it left off.
+          <% elsif Current.account.changes_disabled? %>
+            The agent works on its own and only reads. Fill in the form yourself, or describe what you want and we’ll fill it in for you.
+          <% else %>
+            The agent works on its own, and anything it would change waits for your approval first. Fill in the form yourself, or describe what you want and we’ll fill it in for you.
+          <% end %>
+        </p>
+      </div>
+      <% unless proposal %>
+        <div class="sheet__actions agent-builder__opener">
+          <button type="button" class="btn btn--outline btn--sm" popovertarget="agent_draft"><%= render "agents/face", size: 16 %>Describe it and we’ll fill in the form</button>
+        </div>
+      <% end %>
+    </header>
+
+    <%= render "agents/form", agent: agent, choices: choices, url: url, trial_url: trial_url %>
+  <% end %>
+</main>
+
+<% unless proposal %>
+  <%= render "agents/draft", description: nil, error: nil, filled: false, project: project, focus: agent.errors.none? %>
+<% end %>

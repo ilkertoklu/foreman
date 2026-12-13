@@ -1,0 +1,22 @@
+<% content_for :title, "Profile · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :profile, lede: "This is how people in #{Current.account.name} see you, and the name the assistant calls you by." } do %>
+  <%= render layout: "settings/section", locals: { title: "Full name", id: "name", autosave: true } do %>
+    <div class="settings__group">
+      <%= render "profiles/name_form", user: @user %>
+    </div>
+  <% end %>
+
+  <%= render "profiles/appearance" %>
+
+  <%= render layout: "settings/section", locals: { title: "Keyboard", id: "preferences", autosave: true } do %>
+    <%= form_with model: @user, url: profile_shortcuts_path, method: :patch, data: { autosave_target: "form" } do |form| %>
+      <div class="settings__group">
+        <%= render layout: "settings/row", locals: { title: "Single-key shortcuts", choice: true,
+              description: "Outside text fields, N opens a new chat, and G followed by a letter moves between pages. When they’re off, only shortcuts pressed with Alt, Ctrl or ⌘ work, so keys won’t fire by accident if you use a screen reader or voice control." } do %>
+          <%= form.check_box :single_key_shortcuts, class: "switch", role: "switch" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,3 @@
+<%# locals: (chat:) -%>
+<%= form_with url: chat_permissions_path(chat), method: :patch, id: dom_id(chat, :permissions), html: { hidden: true } do %><% end %>
+<%= form_with url: chat_allowed_tools_path(chat), method: :delete, id: dom_id(chat, :allowed_tools_reset), html: { hidden: true } do %><% end %>

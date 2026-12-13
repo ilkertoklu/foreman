@@ -1,0 +1,12 @@
+<%# locals: () -%>
+<%= render layout: "settings/section", locals: { title: "Appearance", id: "appearance" } do %>
+  <div class="settings__group">
+    <%= render layout: "settings/row", locals: { title: "Theme", description: "System follows your device’s light or dark setting. Your choice applies only in this browser." } do %>
+      <div class="theme-choice" role="group" aria-label="Theme">
+        <% theme_choices.each do |choice, name| %>
+          <%= button_to name, profile_theme_path, method: :patch, params: { theme: choice }, class: "theme-choice__option", aria: { pressed: theme == choice }, form: { data: { turbo: false } } %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

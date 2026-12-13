@@ -1,0 +1,2 @@
+<%# locals: (chat:) -%>
+<% if chat.responding? || chat.waiting_for_approval? %>Writing a reply…<% elsif chat.stopped? %>The reply was stopped.<% elsif chat.idle? %>The reply is done.<% end -%>

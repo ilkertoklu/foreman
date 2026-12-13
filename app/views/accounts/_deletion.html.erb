@@ -1,0 +1,10 @@
+<%# locals: () -%>
+<div data-controller="dialog">
+  <%= render layout: "settings/section", locals: { title: "Delete the account", id: "account_deletion", destructive: true,
+        description: "#{Foreman.billing? ? "Chats, agents, projects, connections, groups, remaining credits, the plan and payment records" : "Chats, agents, projects, connections and groups"} are deleted for good. Members' other accounts aren’t affected." } do %>
+    <%= tag.button("Delete the account", type: "button", class: "btn btn--outline btn--destructive-text btn--sm", data: { action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
+    <%= dialog_tag aria: { labelledby: "delete_account_title", describedby: "delete_account_description" } do %>
+      <%= render "accounts/deletion_form" %>
+    <% end %>
+  <% end %>
+</div>

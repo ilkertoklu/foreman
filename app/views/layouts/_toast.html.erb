@@ -1,0 +1,9 @@
+<%# locals: (type:, message:, duration: nil) -%>
+<%= tag.div class: "toast toast--#{type}", role: (type.to_s == "alert" ? "alert" : "status"),
+      data: { controller: "toast", turbo_temporary: true, toast_leaving_class: "toast--leaving", toast_duration_value: duration, action: "focusin->toast#pause focusout->toast#resume" } do %>
+  <%= icon(type.to_s == "alert" ? :circle_alert : :check) %>
+  <p class="toast__message"><%= message %></p>
+  <button type="button" class="btn btn--ghost btn--icon btn--xs toast__close" data-action="toast#dismiss" aria-label="Close" title="Close">
+    <%= icon :x %>
+  </button>
+<% end %>

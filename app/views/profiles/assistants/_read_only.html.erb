@@ -1,0 +1,6 @@
+<%# locals: (text:, blank:) -%>
+<% if text.present? %>
+  <div class="instructions__read"><%= text %></div>
+<% else %>
+  <p class="settings__empty"><%= blank %></p>
+<% end %>

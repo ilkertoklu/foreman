@@ -1,0 +1,12 @@
+<%# locals: (errors:, title: "Couldn’t save") -%>
+<% if errors.any? %>
+  <div class="alert alert--destructive errors" role="alert">
+    <%= icon :circle_alert %>
+    <p class="alert__title"><%= title %></p>
+    <div class="alert__description">
+      <% errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  </div>
+<% end %>

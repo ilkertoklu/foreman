@@ -1,0 +1,34 @@
+<% content_for :title, "#{agent_list_name(@list)} · #{Current.account.name}" %>
+<% place_in "agents" %>
+
+<main id="main" class="sheet agents" data-controller="list-filter" data-list-filter-none-value="No matching agents">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">Agents</h1>
+      <p class="sheet__lede">Agents run on their own at set times or when something new happens in a tool. They take care of repeating work and ask you in Decisions before changing anything.</p>
+    </div>
+    <div class="sheet__actions">
+      <%= link_to "New agent", agents_recipes_path, class: "btn" %>
+    </div>
+  </header>
+
+  <%= render "agents/list_tools", list: @list, query: @query %>
+  <p class="visually-hidden" role="status" data-list-filter-target="announcement"></p>
+
+  <% if @agents.any? %>
+    <%= render "agents/groups", agents: @agents, waiting_agent_ids: @waiting_agent_ids %>
+    <p class="agents__none" data-list-filter-target="none" hidden>No agent matches that name or instructions.</p>
+  <% elsif @query.present? %>
+    <p class="agents__none">No agents match “<%= @query %>”.</p>
+  <% elsif @list == "mine" %>
+    <div class="agents__empty">
+      <%= render "agents/face", size: 32 %>
+      <p>You haven’t set up an agent yet. <%= link_to "Set up your first agent", agents_recipes_path %> from a recipe, or write what you want in your own words.</p>
+    </div>
+  <% else %>
+    <div class="agents__empty">
+      <%= render "agents/face", size: 32 %>
+      <p>There are no agents yet. <%= link_to "Set up your first agent", agents_recipes_path %> from a recipe, or write what you want in your own words.</p>
+    </div>
+  <% end %>
+</main>

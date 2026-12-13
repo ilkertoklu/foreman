@@ -1,0 +1,37 @@
+<%# locals: () -%>
+<figure class="home-sample home-sheet">
+  <figcaption class="home-sample__top">
+    <span class="home-sample__agent">
+      <span class="home-sample__face home-sample__face--waiting"><%= render "agents/face", state: :expecting, size: 32, prop: true %></span>
+      <span class="home-sample__face home-sample__face--approved"><%= render "agents/face", state: :done, size: 32, prop: true %></span>
+      <span class="home-sample__face home-sample__face--denied"><%= render "agents/face", size: 32, prop: true %></span>
+      <span><b>Support requests</b> <span class="home-muted">Runs on every email sent to its own address.</span></span>
+    </span>
+    <span class="home-credit home-muted">Sample</span>
+  </figcaption>
+
+  <ol class="home-sample__log" aria-label="What the agent did">
+    <li><%= icon :check %> <span><b>Read the request.</b> “I bought a credit top-up, but the credits never showed up in my account.”</span></li>
+    <li><%= icon :check %> <span><b>Checked the records.</b> Purchase #7 was paid, but its credits were never added.</span></li>
+    <li class="home-sample__step--waiting"><%= icon :signpost %> <span><b>Asked you.</b> It’s waiting for your decision before it changes anything.</span></li>
+    <li class="home-sample__step--settled"><%= icon :check %> <span><b>Asked you.</b> You made your decision.</span></li>
+  </ol>
+
+  <div class="home-verdict" role="group" aria-label="Sample decision">
+    <p class="home-verdict__ask"><span class="home-flag"><%= Decision::KINDS.fetch(:change) %></span> Add the credits for purchase #7</p>
+    <dl class="home-verdict__facts">
+      <div><dt>Number</dt><dd>#7</dd></div>
+      <div><dt>Email</dt><dd>customer@example.com</dd></div>
+      <div><dt>Description</dt><dd>The 500-credit top-up was paid on December 4, but the credits were never added to the account.</dd></div>
+    </dl>
+    <div class="home-verdict__choices">
+      <label class="home-button home-button--quiet"><input class="visually-hidden" type="radio" name="verdict" value="denied"> Deny</label>
+      <label class="home-button"><input class="visually-hidden" type="radio" name="verdict" value="approved"> Approve</label>
+    </div>
+    <p class="home-caption home-muted home-verdict__hint">Try it: approve or deny.</p>
+    <div aria-live="polite">
+      <p class="home-verdict__outcome home-verdict__outcome--approved"><b>Approved.</b> 500 credits were added to the account.</p>
+      <p class="home-verdict__outcome home-verdict__outcome--denied"><b>Denied.</b> The agent didn’t change anything.</p>
+    </div>
+  </div>
+</figure>

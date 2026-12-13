@@ -1,0 +1,180 @@
+@layer components {
+  .plans {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    margin-block-start: var(--space-4);
+
+    @container (width >= 36rem) {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      grid-template-rows: repeat(var(--plan-count), auto) 1fr;
+      column-gap: var(--space-3);
+    }
+  }
+
+  .plan { display: contents; }
+
+  .plan__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) 2.75rem;
+    border-radius: var(--radius-lg);
+    transition: background-color var(--time-s) var(--curve-out);
+
+    & > .checkbox {
+      position: absolute;
+      inset-block-start: calc(var(--space-4) + 0.25rem);
+      inset-inline-start: var(--space-4);
+    }
+
+    & > .checkbox:focus-visible { outline: 0; }
+
+    & > span { grid-column: 1; }
+
+    & > .plan__price {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+
+    @media (any-hover: hover) {
+      &:hover:not(:has(:checked)) { background-color: var(--hover-wash); }
+    }
+
+    &:has(:checked) {
+      background-color: var(--sheet-chosen);
+      box-shadow: inset 0 0 0 1px var(--ring-line);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+      &:has(:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
+
+    @container (width >= 36rem) { grid-column: 1; }
+  }
+
+  .plan__name {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-small);
+    line-height: 1.3;
+  }
+
+  .plan__current { margin-inline-start: var(--space-2); vertical-align: 0.15em; }
+
+  .plan__credits { color: var(--muted-foreground); }
+
+  .plan__price {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    & > span {
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+  }
+
+  .plan__panel {
+    display: none;
+    align-content: start;
+    gap: var(--space-4);
+    margin-block: var(--space-1) var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background-color: var(--panel);
+
+    .plan:has(:checked) > & { display: grid; }
+
+    @container (width >= 36rem) {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      margin: 0;
+    }
+  }
+
+  .plan__cost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    color: var(--muted-foreground);
+  }
+
+  .plan__figure {
+    color: var(--foreground);
+    font-size: min(var(--text-2xl), 13cqi);
+    font-weight: 600;
+    letter-spacing: var(--tracking-large);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan__facts {
+    display: grid;
+    gap: var(--space-1);
+
+    & b { font-weight: 600; }
+  }
+
+  .plan__always {
+    display: grid;
+    gap: var(--space-1);
+
+    & li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+
+    & svg {
+      inline-size: 1rem;
+      block-size: 1lh;
+    }
+  }
+
+  .plan__total {
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+  }
+
+  .plan__choose { justify-self: start; }
+
+  .plans--sheet {
+    gap: 0;
+    margin-block-start: 0;
+    padding-block: var(--space-2);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: var(--sheet-shadow);
+
+    & .plan__row { margin: var(--space-2) var(--space-3); }
+    & .plan__panel { margin: 0 var(--space-3) var(--space-2); }
+
+    @container (width >= 36rem) {
+      padding-block: 0;
+      column-gap: 0;
+
+      & .plan:first-child > .plan__row { margin-block-start: var(--space-3); }
+
+      & .plan__panel {
+        margin: 0;
+        padding: var(--space-8);
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
+}

@@ -1,0 +1,45 @@
+<% content_for :title, "#{@joining ? "Join #{@joining.name}" : "Sign in or create an account"} · Foreman" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <% if @joining %>
+      <h1 class="auth__title">Join <%= @joining.name %></h1>
+      <p class="auth__lede">Enter your email address and we’ll send you a code. After you enter it, you type the name your team will see and join <%= @joining.name %>.</p>
+    <% else %>
+      <h1 class="auth__title">Sign in or create an account</h1>
+      <p class="auth__lede">Enter your email address and we’ll send you a code. If you have an account, you’re in. If not, we’ll create one together.</p>
+    <% end %>
+  </header>
+
+  <% if @recipe %>
+    <p class="auth__note">You picked the “<%= @recipe.name %>” recipe. Once you sign in, a new agent page opens filled in from it. Nothing runs until you save.</p>
+  <% end %>
+
+  <%= form_with url: session_path, class: "auth__form" do |form| %>
+    <div class="field">
+      <%= form.label :email_address, "Email", class: "label" %>
+      <%= form.email_field :email_address, value: @email_address, class: "input", required: true, autofocus: true, autocomplete: "username", placeholder: "name@company.example",
+            aria: ({ invalid: true, describedby: "email_address_error" } if @refused) %>
+      <% if @refused %>
+        <p class="field__error" id="email_address_error">That doesn’t look like an email address. Write it like name@company.example.</p>
+      <% end %>
+    </div>
+    <%= form.submit "Send a code", class: "btn auth__action" %>
+  <% end %>
+
+  <% if MicrosoftSignIn.available? || GoogleSignIn.available? %>
+    <div class="auth__others">
+      <p class="auth__or">or</p>
+      <% if GoogleSignIn.available? %>
+        <%= button_to session_google_sign_in_path, class: "btn btn--outline auth__action", form: { data: { turbo: false } } do %>
+          <%= brand_logo(:google) %> Sign in with Google
+        <% end %>
+      <% end %>
+      <% if MicrosoftSignIn.available? %>
+        <%= button_to session_microsoft_sign_in_path, class: "btn btn--outline auth__action", form: { data: { turbo: false } } do %>
+          <%= brand_logo(:microsoft) %> Sign in with Microsoft
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

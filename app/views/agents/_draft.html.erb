@@ -1,0 +1,13 @@
+<%# locals: (description:, error:, filled:, project: nil, focus: true) -%>
+<aside class="agent-builder" id="agent_draft" popover aria-labelledby="agent_draft_title">
+  <header class="agent-builder__head">
+    <%= render "agents/face", size: 16 %>
+    <h2 class="agent-builder__title" id="agent_draft_title">Describe it and we’ll fill in the form</h2>
+    <button type="button" class="btn btn--ghost btn--icon btn--sm agent-builder__close" popovertarget="agent_draft" popovertargetaction="hide" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+  </header>
+
+  <div class="agent-builder__talk" id="agent_draft_talk" role="log" aria-live="polite">
+    <%= render "agents/draft_talk", description: description, error: error, filled: filled %>
+  </div>
+  <%= render "agents/draft_composer", description: description, error: error, project: project, focus: focus %>
+</aside>

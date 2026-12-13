@@ -1,0 +1,8 @@
+<%# locals: (tools:, size:) -%>
+<span class="first-agent__picture first-agent__picture--<%= size %>" aria-hidden="true">
+  <% tools.each do |tool| %>
+    <%= integration_logo(tool) %>
+  <% end %>
+  <%= icon :arrow_right, class: "first-agent__arrow" if tools.any? %>
+  <%= render "agents/face", size: size %>
+</span>

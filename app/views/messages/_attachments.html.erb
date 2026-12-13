@@ -1,0 +1,22 @@
+<%# locals: (message:, chat:) -%>
+<% if message.attachments.attached? %>
+  <% images, files = message.attachments.partition(&:image?) %>
+  <ul class="message__files" aria-label="Attachments">
+    <% images.each do |attachment| %>
+      <li>
+        <%= link_to chat_attachment_path(chat, attachment), class: "message__image", target: "_blank", rel: "noopener" do %>
+          <%= image_tag chat_attachment_path(chat, attachment), alt: attachment.filename.to_s, loading: "lazy" %>
+        <% end %>
+      </li>
+    <% end %>
+    <% files.each do |attachment| %>
+      <li>
+        <%= link_to chat_attachment_path(chat, attachment), class: "file-chip", target: "_blank", rel: "noopener" do %>
+          <%= icon :file_text %>
+          <span class="file-chip__name"><%= attachment.filename %></span>
+          <span class="file-chip__size"><%= number_to_human_size(attachment.byte_size) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

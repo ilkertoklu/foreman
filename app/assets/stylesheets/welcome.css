@@ -1,0 +1,218 @@
+@layer components {
+  .welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-4) var(--space-12);
+    inline-size: min(100%, 60rem);
+    margin-block-start: var(--space-12);
+    color: var(--foreground);
+
+    @media (width >= 48rem) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+
+  .welcome__title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-small);
+    line-height: 1.45;
+  }
+
+  .welcome__beats {
+    display: grid;
+    gap: 4rem;
+    min-inline-size: 0;
+  }
+
+  .welcome__beat {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    min-inline-size: 0;
+
+    & > :is(.welcome__featured, .welcome__rows, .prompts) { justify-self: stretch; }
+  }
+
+  .welcome__say {
+    max-inline-size: 36rem;
+    font-size: var(--text-lg);
+    font-weight: 400;
+    letter-spacing: var(--tracking-text);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .welcome__write, .welcome__act, .welcome__more {
+    color: var(--link);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+
+    @media (any-hover: hover) { &:hover { text-decoration-thickness: max(2px, 0.12em); } }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) { min-block-size: var(--touch-target); }
+  }
+
+  .welcome__write[aria-pressed="true"] {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration-color: transparent;
+  }
+
+  .welcome__featured {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: var(--sheet-shadow);
+
+    @media (width < 40rem) { padding: var(--space-4) var(--space-4) var(--space-6); }
+  }
+
+  .welcome__featured-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    & > .agent-face { flex: none; }
+  }
+
+  .welcome__featured-name {
+    font-size: var(--text-base);
+    font-weight: 600;
+    letter-spacing: var(--tracking-text);
+    line-height: 1.35;
+  }
+
+  .welcome__featured-does {
+    max-inline-size: 34rem;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+
+  .welcome__logos {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+
+    & .integration-logo {
+      --logo-size: 1rem;
+      --logo-frame: var(--logo-size);
+    }
+  }
+
+  .welcome__featured-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-block-start: var(--space-2);
+
+    & .btn {
+      block-size: auto;
+      min-block-size: var(--btn-height);
+      padding-block: var(--space-1);
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
+
+  .welcome__featured-note {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+  }
+
+  .welcome__rows {
+    display: grid;
+
+    & > li + li { border-block-start: 1px solid var(--border); }
+  }
+
+  .welcome__row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+
+    & > :last-child { flex: none; margin-inline-start: auto; }
+
+    &:has(> .welcome__tool) { align-items: center; }
+  }
+
+  .welcome__row-text {
+    min-inline-size: 0;
+    text-wrap: pretty;
+  }
+
+  .welcome__name {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color var(--time-s) var(--curve-out);
+
+    @media (any-hover: hover) { &:hover { text-decoration-color: currentColor; } }
+
+    @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
+  }
+
+  .welcome__needs { color: var(--muted-foreground); }
+
+  .welcome__tool {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    font-weight: 600;
+
+    & .integration-logo {
+      --logo-size: 1.125rem;
+      --logo-frame: var(--logo-size);
+    }
+  }
+
+  .welcome__act { white-space: nowrap; }
+
+  .welcome__decisions {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375em;
+    color: var(--link);
+    text-decoration: none;
+
+    & > .welcome__decisions-label {
+      text-decoration: underline;
+      text-decoration-thickness: max(1px, 0.07em);
+      text-underline-offset: 0.15em;
+    }
+
+    & > mark.decisions-count { align-self: center; }
+
+    @media (any-hover: hover) { &:hover > .welcome__decisions-label { text-decoration-thickness: max(2px, 0.12em); } }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .welcome__where {
+    max-inline-size: 36rem;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+}

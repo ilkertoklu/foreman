@@ -1,0 +1,38 @@
+<%# locals: (agent:) -%>
+<% keepers = agent.keepers.to_a %>
+<div class="agent-facts__fact" id="keepers">
+  <dt id="keepers_title">Approvers</dt>
+  <dd>
+    <% if keepers.any? %>
+      <ul class="agent-facts__list agent-facts__list--inline" aria-labelledby="keepers_title">
+        <% keepers.each do |keeper| %>
+          <li><span class="avatar agent-facts__avatar" aria-hidden="true"><%= keeper.initials %></span><span><%= keeper.name %><% if keeper == Current.user %> <span class="agent-facts__aside">(you)</span><% end %></span></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>No approvers yet, so <%= agent.creator.name %> makes the decisions.</p>
+    <% end %>
+    <p class="agent-facts__note">They decide in Decisions on the changes the agent asks about, and they read its runs. Once one of them decides, the decision leaves everyone else’s list.</p>
+    <div data-controller="dialog">
+      <button type="button" class="agent-facts__change" data-action="dialog#open" aria-label="Change approvers">Change</button>
+      <%= dialog_tag aria: { labelledby: "keepers_dialog_title" } do %>
+        <%= form_with url: agent_keepers_path(agent), method: :patch, scope: :keepers, class: "dialog__content" do |form| %>
+          <header class="dialog__header">
+            <h2 class="dialog__title" id="keepers_dialog_title">Who approves for <%= agent.name %>?</h2>
+            <p class="dialog__description">The people you choose approve or deny changes made with your connections, and they read the runs.<% if agent.project %> Only people who can see <%= agent.project.name %> can be chosen.<% end %></p>
+          </header>
+          <fieldset class="stack gap-2">
+            <legend class="visually-hidden">Approvers</legend>
+            <%= form.collection_check_boxes :user_ids, agent.possible_keepers, :id, :name, checked: keepers.map(&:id) do |box| %>
+              <%= box.label(class: "label") { box.check_box(class: "checkbox") + box.text + (box.object == Current.user ? tag.span(" · you", class: "txt-muted") : "") } %>
+            <% end %>
+          </fieldset>
+          <footer class="dialog__footer">
+            <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+            <%= form.submit "Save", class: "btn" %>
+          </footer>
+        <% end %>
+      <% end %>
+    </div>
+  </dd>
+</div>

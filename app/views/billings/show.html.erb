@@ -1,0 +1,92 @@
+<% content_for :title, "Billing · #{Current.account.name}" %>
+<% this_month = l(Date.current, format: "%B %Y") %>
+<% chosen = @account.plan || @plans.first %>
+
+<%= render layout: "settings/page", locals: { page: :billing,
+      lede: "One credit is one US cent of model use. An answer from a powerful model takes more credits than one from a light model. When credits run out, paid models stop, and nothing is added to your bill unless you buy more." } do %>
+  <%= render layout: "settings/section", locals: { title: "Plan", id: "plans",
+        description: "You pay a fixed monthly price per person. Every plan has the same features; they differ only in how many credits each person gets.",
+        actions: (button_to("Cancel", billing_subscription_path, method: :delete, class: "btn btn--ghost btn--sm",
+                    form: { data: { turbo_confirm: "Stop the plan from renewing at the end of this period?" } }) if @subscription && !@subscription.canceled?) } do %>
+    <% if @subscription %>
+      <p class="plans__status" id="subscription_status">
+        <%= @account.plan.name %>, <%= pluralize(@subscription.seats, "person") %> · <%= @subscription.canceled? ? "ends" : "renews" %> on <%= l(@subscription.current_period_end.to_date, format: "%B %-d, %Y") %>
+      </p>
+    <% end %>
+
+    <div class="plans" style="--plan-count: <%= @plans.size %>">
+      <% @plans.each do |plan| %>
+        <%= render "billings/plan", plan: plan, chosen: plan.key == chosen.key, current: @account.plan&.key == plan.key, seats: @seats, default_model: @default_model %>
+      <% end %>
+    </div>
+
+    <% unless @subscription %>
+      <p class="plans__trial" id="trial">You haven’t chosen a plan yet. Everyone gets trial credits once, on their first account: <b><%= Plan::TRIAL_CREDITS %> credits</b>, good for <%= Plan::TRIAL_LENGTH.in_days.to_i %> days, no card needed.</p>
+    <% end %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Credits", id: "credits", description: "Credits go into one pool for the whole account: plan, trial and extra credits all land here. Light models make them last longer." } do %>
+    <% pool = @credits_spent + @credit_balance %>
+    <div class="credits">
+      <p class="credits__balance"><b id="credit_balance"><%= credits(@credit_balance) %></b> credits left</p>
+      <progress class="progress credits__meter" max="<%= [ pool, 1 ].max %>" value="<%= @credits_spent %>" aria-label="Credits used this month"></progress>
+      <p class="credits__readout"><%= credits(@credits_spent) %> of <%= credits(pool) %> credits used</p>
+    </div>
+    <div class="settings__group" id="top_up">
+      <%= render layout: "settings/row", locals: { title: "Extra credits", id: "top_up_name",
+            description: "#{credits(Plan::TOP_UP_CREDITS)} credits for #{dollars(Plan::TOP_UP_PRICE_CENTS)}. No plan needed: add them whenever you need more, and the whole team shares them.",
+            note: "Good for #{Plan::TOP_UP_VALIDITY.in_months.to_i} months" } do %>
+        <%= button_to "Add credits", billing_top_up_path, class: "btn btn--outline btn--sm", aria: { describedby: "top_up_name" } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Your usage", id: "your_usage", count: this_month } do %>
+    <dl class="settings__group settings__facts">
+      <div class="settings__fact">
+        <dt>You’ve used this month</dt>
+        <dd><span id="spending"><%= credits(Current.user.credits_spent) %></span> credits</dd>
+      </div>
+      <div class="settings__fact">
+        <dt>Your monthly limit</dt>
+        <dd class="settings__fact-value"><%= Current.user.monthly_credit_budget ? "#{credits(Current.user.monthly_credit_budget)} credits" : "No limit" %></dd>
+      </div>
+    </dl>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Usage by person", id: "usage_by_person", count: this_month, autosave: true,
+        description: "What everyone on the account has spent this month, biggest spender first. Spending stays here even when chats are deleted." } do %>
+    <div class="settings__group">
+      <% @usage.by_person.each do |row| %>
+        <%= render layout: "settings/row", locals: { row_id: (dom_id(row.person, :usage) if row.person), title: usage_person(row.person),
+              media: (tag.span(row.person.initials, class: "avatar", aria: { hidden: true }) if row.person),
+              note: "#{pluralize(row.chats, "chat")} · #{@usage.share_of(row)}%" } do %>
+          <span class="credits__amount">
+            <%= tag.span credit_spending(row.credits, row.person&.monthly_credit_budget), id: (dom_id(row.person, :spending) if row.person) %>
+            <small>credits</small>
+          </span>
+        <% end %>
+      <% end %>
+      <% if @usage.by_person.none? %>
+        <p class="settings__empty">No credits spent yet this month. What each chat and agent run spends adds up here, under the name of the person who started it.</p>
+      <% end %>
+      <%= render "accounts/credit_budget_form", account: @account %>
+    </div>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Payments", id: "purchases", count: ("Last #{@purchases.size}" if @purchases.size > 1),
+        description: "Every payment is listed here with its date and status." } do %>
+    <% if @purchases.any? %>
+      <div class="settings__group">
+        <% @purchases.each do |purchase| %>
+          <%= render layout: "settings/row", locals: { title: purchase.description,
+                note: "#{l(purchase.created_at, format: :short)} · #{purchase.status_name}" } do %>
+            <span class="credits__amount"><%= dollars(purchase.amount_cents) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="settings__empty">No payments yet.</p>
+    <% end %>
+  <% end %>
+<% end %>

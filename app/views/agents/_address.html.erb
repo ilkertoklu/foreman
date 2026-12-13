@@ -1,0 +1,20 @@
+<%# locals: (agent:, kind:) -%>
+<div class="agent-facts__fact" id="agent_<%= kind %>_address_fact" data-controller="clipboard" data-clipboard-copied-value="Copied" data-action="turbo:before-cache@document->clipboard#reset">
+  <dt id="agent_<%= kind %>_address_title"><%= kind == :webhook ? "Webhook address" : "Email address" %></dt>
+  <dd>
+    <p class="agent-facts__address">
+      <code class="agent-facts__address-value" id="agent_<%= kind %>_address" data-clipboard-target="source"><%= kind == :webhook ? agent_webhook_url(agent.token, script_name: "") : agent.email_address %></code>
+      <button type="button" class="btn btn--outline btn--sm" aria-live="polite" aria-describedby="agent_<%= kind %>_address_title" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+    </p>
+    <p class="agent-facts__note">
+      <% if kind == :webhook %>
+        Every POST request sent to this address runs the agent, with the request body as its input.
+      <% else %>
+        Every email sent or forwarded to this address runs the agent, up to <%= Agent::EMAIL_RUNS_PER_HOUR %> emails an hour.
+      <% end %>
+      In these runs from outside, every change waits for your approval. Keep the address private.
+    </p>
+    <%= button_to "Renew addresses", agent_token_path(agent), method: :patch, class: "agent-facts__renew",
+          form: { class: "agent-facts__renew-form", data: { turbo_confirm: "The old addresses will stop working. Continue?" } } %>
+  </dd>
+</div>

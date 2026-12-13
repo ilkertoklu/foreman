@@ -1,0 +1,57 @@
+@layer components {
+  .fold {
+    --fold-lines: 6;
+
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .fold__content { justify-self: stretch; }
+
+  .fold--folded > .fold__content {
+    max-block-size: calc(var(--fold-lines) * 1lh);
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, black calc(100% - 2lh), transparent);
+  }
+
+  .fold__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.5;
+
+    & svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    &[aria-expanded="true"] svg { rotate: 180deg; }
+    &[aria-expanded="true"] .fold__more,
+    &[aria-expanded="false"] .fold__less { display: none; }
+
+    @media (any-hover: hover) {
+      &:hover {
+        text-decoration: underline;
+        text-decoration-thickness: max(1px, 0.07em);
+        text-underline-offset: 0.15em;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & svg { transition: rotate var(--time-m) var(--curve-out); }
+    }
+  }
+}

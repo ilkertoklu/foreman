@@ -1,0 +1,31 @@
+<%# locals: (agent:, waiting_on_you:, runs_shown:) -%>
+<% mine, managing, pinnable = agent.editable_by?(Current.user), agent.managed_by?(Current.user), agent.accessible_to?(Current.user) %>
+<header class="sheet__header">
+  <div class="sheet__titles">
+    <h1 class="sheet__title agent-sheet__title" id="agent_title">
+      <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: waiting_on_you), size: 32, prop: true %>
+      <span id="<%= dom_id(agent, :name) %>"><%= agent.name_in_database %></span>
+    </h1>
+    <p class="agent-sheet__state">
+      <% if waiting_on_you %>
+        <%= link_to decisions_path, class: "agent-sheet__waiting" do %><mark class="mark">Waiting for your decision</mark><% end %>
+      <% end %>
+      <% if (last_run = agent.last_run)&.failed? %>
+        <span>
+          <span class="agent-sheet__failed" id="agent_failed">Its last run failed <%= time_ago(last_run.created_at) %>.</span>
+          <%= link_to "See why", agent_path(agent, anchor: dom_id(last_run)), class: "link", aria: { describedby: "agent_failed" } if runs_shown %>
+        </span>
+      <% end %>
+      <% if (state = agent_state(agent)) %>
+        <span><%= state %></span>
+      <% end %>
+    </p>
+  </div>
+  <% if mine || managing || pinnable %>
+    <div class="sheet__actions">
+      <%= link_to "Edit", edit_agent_path(agent), class: "btn btn--outline btn--sm" if mine %>
+      <%= button_to agent.paused? ? "Resume" : "Pause", agent_pause_path(agent), method: agent.paused? ? :delete : :post, class: "btn btn--outline btn--sm" if managing %>
+      <%= render "agents/menu", agent: agent, mine: mine, managing: managing, pinnable: pinnable %>
+    </div>
+  <% end %>
+</header>

@@ -1,0 +1,7 @@
+<%# locals: (model:, count:) -%>
+<span class="integration-logo"><%= model_logo(model) %></span>
+<span class="settings__row-body">
+  <span class="settings__row-title">Default model</span>
+  <span class="settings__row-text"><%= model.name %></span>
+</span>
+<span class="settings__fold-more"><%= pluralize(count, "model") %><%= icon :chevron_down %></span>

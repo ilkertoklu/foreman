@@ -1,0 +1,19 @@
+@layer components {
+  .drawer::backdrop {
+    background-color: transparent;
+    transition: display, overlay, background-color;
+    transition-behavior: allow-discrete;
+    transition-duration: var(--time-m);
+  }
+
+  .drawer:popover-open::backdrop {
+    background-color: var(--backdrop);
+
+    @starting-style { background-color: transparent; }
+  }
+
+  :root:has(.drawer:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}

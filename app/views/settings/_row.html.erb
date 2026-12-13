@@ -1,0 +1,14 @@
+<%# locals: (title:, description: nil, note: nil, id: nil, row_id: nil, media: nil, below: nil, choice: false, attention: false) -%>
+<% title_tag, text_tag, box_tag = choice ? [ :span, :span, :span ] : [ :h3, :p, :div ] %>
+<%= content_tag choice ? :label : :div, id: row_id, class: [ "settings__row", ("settings__row--choice" if choice), ("settings__row--attention" if attention) ] do %>
+  <%= media %>
+  <%= content_tag box_tag, class: "settings__row-body" do %>
+    <%= content_tag title_tag, title, class: "settings__row-title", id: id %>
+    <%= content_tag text_tag, description, class: "settings__row-text" if description %>
+    <%= content_tag text_tag, note, class: "settings__row-note" if note %>
+  <% end %>
+  <% if (actions = yield).present? %>
+    <%= content_tag box_tag, actions, class: "settings__row-actions" %>
+  <% end %>
+  <%= below %>
+<% end %>

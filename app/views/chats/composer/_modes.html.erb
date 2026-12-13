@@ -1,0 +1,18 @@
+<%# locals: (chat:, mode:, prefix:) -%>
+<% offered = Chat.permission_modes_in(Current.account) %>
+<div class="composer__modes" data-controller="<%= token_list("dropdown", "auto-submit": chat) %>">
+  <%= render "chats/permissions/trigger", chat: chat, mode: mode, prefix: prefix %>
+  <%= menu_tag id: "#{prefix}_modes", class: "composer__menu composer__modes-menu menu--sheet", data: { action: "keydown.enter->composer-menu#chooseOnEnter" } do %>
+    <div class="menu__label composer__menu-heading" id="<%= prefix %>_modes_heading">Changes</div>
+    <div role="group" aria-labelledby="<%= prefix %>_modes_heading">
+      <% Chat::PERMISSION_MODES.each do |value, choice| %>
+        <% available = offered.include?(value) %>
+        <%= render "chats/composer/choice", field: "chat[permission_mode]", choice: "permission_mode", value: value, checked: value == mode, glyph: available ? permission_mode_icon(value) : :lock,
+              label: choice.label, short: choice.short, note: (available ? choice.note : permission_mode_off_note), disabled: !available,
+              form: (dom_id(chat, :permissions) if chat), action: ("change->auto-submit#submit" if chat),
+              command: { label: "Changes: #{choice.label}", words: "approval permission mode ask change" } %>
+      <% end %>
+    </div>
+    <%= render "chats/permissions/allowed_tools", chat: chat if chat %>
+  <% end %>
+</div>

@@ -1,0 +1,37 @@
+@layer components {
+  .home-faq__row {
+    & + & { border-block-start: 1px solid var(--border); }
+
+    & summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding-block: var(--gap-md);
+      font-size: var(--type-body-md);
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+
+      & svg {
+        inline-size: 1em;
+        block-size: 1em;
+        color: var(--muted-foreground);
+        transition: rotate var(--time-s) var(--curve-out);
+      }
+    }
+
+    &:first-child summary { padding-block-start: 0; }
+
+    &[open] summary {
+      font-weight: 600;
+
+      & svg { rotate: 45deg; }
+    }
+
+    & > p {
+      max-inline-size: 40em;
+      padding-block-end: var(--gap-neutral);
+    }
+  }
+}

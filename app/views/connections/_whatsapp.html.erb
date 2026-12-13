@@ -1,0 +1,28 @@
+<%# locals: (phone:) -%>
+<% linking = if phone&.linking?
+     tag.div class: "settings__row-below service__linking", role: "status" do
+       safe_join [
+         tag.p("“Send on WhatsApp” opens WhatsApp with the message already written. Send it from the number you want to link, then refresh this page. The code works until #{l(phone.link_code_expires_at, format: :short)}."),
+         tag.p(phone.link_message, class: "service__message", id: "whatsapp_link_message")
+       ]
+     end
+   end %>
+<%= render layout: "settings/section", locals: { title: "WhatsApp", id: "whatsapp",
+      description: "Write to Foreman on WhatsApp: your questions start chats in the #{Current.account.name} account, and the answers come back to WhatsApp. These chats are listed here too." } do %>
+  <div class="settings__group">
+    <%= render layout: "settings/row", locals: { media: brand_logo(:whatsapp), id: "whatsapp_name",
+          title: safe_join([ "WhatsApp", (tag.span("Linked", class: "settings__flag settings__flag--on") if phone&.linked?) ].compact, " "),
+          description: phone&.linked? ? "#{phone.display_number} is linked. To start a new topic, send “#{Phone::NEW_CHAT_COMMAND}”." : "No number linked yet.",
+          below: linking } do %>
+      <% if phone&.linking? %>
+        <%= link_to "Send on WhatsApp", Whatsapp.chat_url(phone.link_message), class: "btn btn--sm", target: "_blank", rel: "noopener" %>
+      <% else %>
+        <%= button_to phone&.linked? ? "Link another number" : "Link WhatsApp", profile_phone_path, class: "btn btn--outline btn--sm" %>
+      <% end %>
+      <% if phone&.linked? %>
+        <%= button_to "Remove", profile_phone_path, method: :delete, class: "btn btn--ghost btn--sm", aria: { label: "Remove the WhatsApp link" },
+              form: { data: { turbo_confirm: "Unlink #{phone.display_number}? Messages from it won’t be answered anymore." } } %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,75 @@
+<%# locals: (user:, recipes:, integrations:, decisions_waiting:) -%>
+<% featured, *others = recipes %>
+<section class="welcome" aria-labelledby="welcome_title">
+  <h2 class="welcome__title" id="welcome_title">What can I do?</h2>
+
+  <div class="welcome__beats">
+    <div class="welcome__beat" id="welcome_agents">
+      <h3 class="welcome__say">I set up agents: AI helpers that work for you in the background.</h3>
+
+      <button type="button" class="welcome__write" aria-pressed="false" data-suggestions-target="agentRequest" data-action="suggestions#toggleAgentRequest">
+        Write what you need, and I’ll set up the agent
+      </button>
+
+      <% if featured %>
+        <article class="welcome__featured" aria-labelledby="welcome_featured_name">
+          <header class="welcome__featured-head">
+            <%= render "agents/face", size: 32 %>
+            <h4 class="welcome__featured-name" id="welcome_featured_name"><%= featured.recipe.name %></h4>
+            <% if (logos = recipe_to_try_logos(featured)).any? %>
+              <span class="welcome__logos" aria-hidden="true"><%= safe_join logos %></span>
+            <% end %>
+          </header>
+          <p class="welcome__featured-does"><%= featured.recipe.summary %></p>
+          <div class="welcome__featured-go">
+            <%= button_to recipe_try_label(featured), agents_recipe_trial_path(featured.key), params: { tools: featured.picks }, class: "btn",
+                  aria: { describedby: "welcome_featured_name" }, data: { turbo: featured.missing_tools.none? } %>
+            <p class="welcome__featured-note">Trying it doesn’t change anything. <%= link_to "See how it works", new_agents_recipe_setup_path(featured.key) %></p>
+          </div>
+        </article>
+      <% end %>
+
+      <% if others.any? %>
+        <ul class="welcome__rows" aria-label="More agents to try">
+          <% others.each do |pick| %>
+            <li class="welcome__row">
+              <p class="welcome__row-text">
+                <%= link_to pick.recipe.name, new_agents_recipe_setup_path(pick.key), class: "welcome__name", id: "welcome_try_#{pick.key}" %>
+                <span class="welcome__needs">— <%= recipe_to_try_needs(pick) %></span>
+              </p>
+              <%= button_to "Try it", agents_recipe_trial_path(pick.key), params: { tools: pick.picks }, class: "welcome__act",
+                    aria: { describedby: "welcome_try_#{pick.key}" }, data: { turbo: pick.missing_tools.none? } %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%= link_to "More agents", agents_recipes_path, class: "welcome__more" %>
+    </div>
+
+    <div class="welcome__beat" id="welcome_ask">
+      <h3 class="welcome__say">Or ask me something.</h3>
+      <%= render "chats/prompts_to_ask", user: user %>
+    </div>
+
+    <div class="welcome__beat" id="welcome_tools">
+      <h3 class="welcome__say">Connect your tools, and I’ll answer your questions with what’s in them.</h3>
+      <% if integrations.any? %>
+        <ul class="welcome__rows">
+          <% integrations.each do |integration| %>
+            <li class="welcome__row">
+              <span class="welcome__tool" id="welcome_connect_<%= integration.key %>"><%= integration_logo(integration) %><%= integration.name %></span>
+              <%= render "connections/connect", integration: integration, described_by: "welcome_connect_#{integration.key}", return_to: new_chat_path, classes: "welcome__act" %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <button type="button" class="welcome__more" aria-haspopup="dialog" data-action="dialog#open">More tools</button>
+    </div>
+
+    <div class="welcome__beat" id="welcome_decisions">
+      <h3 class="welcome__say">You’ll find everything waiting for you in one place: <%= link_to decisions_path, class: "welcome__decisions" do %><span class="welcome__decisions-label">Decisions</span><%= render "decisions/count", count: decisions_waiting %><% end %>.</h3>
+      <p class="welcome__where">In a chat I read and edit without asking, but I check with you before I delete, share, or send an email.</p>
+    </div>
+  </div>
+</section>

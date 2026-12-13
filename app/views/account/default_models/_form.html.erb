@@ -1,0 +1,10 @@
+<%# locals: (account:, models:, selected:, server_model:) -%>
+<%= form_with model: account, url: account_default_model_path, method: :patch, id: "default_model_form", class: "settings__fold-body", data: { autosave_target: "form" } do |form| %>
+  <p class="settings__fold-note">New chats start with this model, and each chat can pick a different one.<%= " Credit amounts are for a typical reply. Long replies and ones that use many tools spend more." if Foreman.billing? %><%= " For now, a server setting starts new chats with #{server_model.name}. The choice here takes effect once that setting is removed." if server_model %></p>
+  <div class="settings__choices" role="radiogroup" aria-label="Default model">
+    <% models.each do |model| %>
+      <%= render "profiles/assistants/default_model_choice", form: form, model: model, selected: selected %>
+    <% end %>
+  </div>
+  <%= field_error form, :default_model %>
+<% end %>

@@ -1,0 +1,25 @@
+<%# locals: (list:, projects:) -%>
+<nav class="lists" aria-label="Which chats">
+  <ul class="lists__items">
+    <% { "mine" => "Mine", "all" => "All", "archived" => "Archive" }.each do |each_list, label| %>
+      <li>
+        <%= link_to label, chats_path(list: (each_list unless default_chat_list?(each_list))), class: "lists__item", title: chat_list_name(each_list),
+              aria: { current: ("page" if each_list == list) } %>
+      </li>
+    <% end %>
+    <% if projects.any? %>
+      <li data-controller="dropdown">
+        <button type="button" class="lists__item lists__more" popovertarget="chat_projects" data-dropdown-target="trigger">Projects<span class="lists__caret" aria-hidden="true">▾</span></button>
+        <%= menu_tag id: "chat_projects", class: "lists__menu" do %>
+          <p class="lists__heading">A project’s chats</p>
+          <% projects.each do |project| %>
+            <%= link_to project.name, project, class: "menu__item", data: { dropdown_target: "item" } %>
+          <% end %>
+          <hr class="menu__separator">
+          <%= link_to "All projects", projects_path, class: "menu__item", data: { dropdown_target: "item" } %>
+          <%= link_to "New project", new_project_path, class: "menu__item", data: { dropdown_target: "item" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

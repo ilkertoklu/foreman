@@ -1,0 +1,118 @@
+<% setup = @recipe_setup %>
+<% recipe = setup.recipe %>
+<% content_for :title, "#{recipe.name} · #{Current.account.name}" %>
+<% turbo_exempts_page_from_cache %>
+<% crumbs [ "Agents", agents_path ], [ "New agent", agents_recipes_path(project_id: @project&.id) ] %>
+
+<main id="main" class="sheet sheet--narrow agent-recipe">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <p class="sheet__overline">Recipe</p>
+      <h1 class="sheet__title agent-sheet__title"><%= render "agents/face", size: 32 %><span><%= recipe.name %></span></h1>
+      <p class="sheet__lede"><%= recipe.summary %></p>
+    </div>
+  </header>
+
+  <dl class="agent-facts">
+    <div class="agent-facts__fact">
+      <dt>When</dt>
+      <dd>
+        <p><%= @agent.trigger_summary %></p>
+      </dd>
+    </div>
+    <div class="agent-facts__fact">
+      <dt>Uses</dt>
+      <dd>
+        <% if setup.slots.any? %>
+          <ul class="agent-facts__list agent-facts__list--inline">
+            <% setup.slots_each_tool_once.each do |slot| %>
+              <% if slot.picked %>
+                <li class="agent-recipe__tool"><span class="agent-facts__logo"><%= slot_tool_logo(slot.picked, slot.microsoft_service) %></span><%= slot_tool_name(slot.picked, slot.microsoft_service) %><%= recipe_tool_status(setup, slot.picked) %></li>
+              <% else %>
+                <li class="agent-recipe__tool"><%= slot.label %><span class="recipe-setup__status">Can’t be connected right now</span></li>
+              <% end %>
+            <% end %>
+          </ul>
+          <p class="agent-facts__note">It uses these tools on your behalf, and anything it would change waits for your approval first.</p>
+        <% else %>
+          <p>Nothing to connect.</p>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+
+  <% submits_by_itself = @starts_by_itself || @tries_by_itself %>
+  <% answers_outlive_a_tool_pick = (true unless submits_by_itself) %>
+  <%= form_with model: @agent, url: agents_recipe_setup_path(setup.key), method: :post, id: "recipe_setup_form", class: "agent-recipe__form",
+        data: { controller: "auto-submit", auto_submit_immediately_value: submits_by_itself } do |form| %>
+    <%= hidden_field_tag :project_id, @project.id if @project %>
+    <% setup.picks.each do |slot, tool| %>
+      <%= hidden_field_tag "tools[#{slot}]", tool, id: nil %>
+    <% end %>
+    <%= render "errors", errors: @agent.errors, title: "Couldn’t set up the agent" %>
+
+    <% if setup.choosable_slots.any? %>
+      <div class="agent-recipe__picks">
+        <% setup.choosable_slots.each do |slot| %>
+          <div class="field" role="group" aria-labelledby="recipe_slot_<%= slot.key %>">
+            <p class="label" id="recipe_slot_<%= slot.key %>"><%= slot.label %></p>
+            <ul class="agent-recipe__options">
+              <% slot.options.each do |option| %>
+                <li>
+                  <%= link_to new_agents_recipe_setup_path(setup.key, tools: setup.picks.merge(slot.key => option.key), project_id: @project&.id),
+                        class: "agent-recipe__option", id: "recipe_pick_#{slot.key}_#{option.key}", aria: { current: (true if slot.picked == option) } do %>
+                    <%= slot_tool_logo(option, slot.microsoft_service) %><%= slot_tool_name(option, slot.microsoft_service) %>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if setup.asks_for_a_time? %>
+      <div class="field">
+        <% if setup.asks_for_a_day? %>
+          <%= form.label :day_of_week, "Day and time", class: "label" %>
+          <div class="agent-recipe__when-fields">
+            <%= form.select :day_of_week, day_of_week_choices, {}, class: "input", data: { turbo_permanent: answers_outlive_a_tool_pick } %>
+            <%= form.time_field :time_of_day, value: @agent.times.first, class: "input", required: true, aria: { label: "Time" }, data: { turbo_permanent: answers_outlive_a_tool_pick } %>
+          </div>
+        <% else %>
+          <%= form.label :time_of_day, "Time", class: "label" %>
+          <div class="agent-recipe__when-fields">
+            <%= form.time_field :time_of_day, value: @agent.times.first, class: "input", required: true, data: { turbo_permanent: answers_outlive_a_tool_pick } %>
+          </div>
+        <% end %>
+        <%= field_error form, :time_of_day %>
+      </div>
+    <% end %>
+
+    <% setup.watch_inputs.each do |key, input| %>
+      <%= render "agents/watch_preset_input", agent: @agent, key: key, input: input, required: input[:required], permanent: answers_outlive_a_tool_pick %>
+    <% end %>
+
+    <footer class="agent-recipe__foot">
+      <p class="agent-recipe__aside">
+        <%= form.button "Edit the details", type: :submit, formaction: agents_recipe_draft_path(setup.key), formnovalidate: true, class: "agent-recipe__details", id: "recipe_details" %>
+        <% if (rate = credits_per_answer(@agent.chat_model)) %>
+          <span class="agent-recipe__cost"><%= rate %></span>
+        <% end %>
+      </p>
+      <div class="agent-recipe__actions">
+        <% ready = setup.missing_tools.none? || @tries_by_itself %>
+        <%= form.button recipe_start_label(setup), type: :submit, class: class_names("btn btn--sm", "btn--outline": ready), id: "recipe_start", data: { turbo_submits_with: "Setting up…" } %>
+        <%= form.button type: :submit, formaction: agents_recipe_trial_path(setup.key), class: class_names("btn btn--sm", "btn--outline": !ready), id: "recipe_try", disabled: !ready,
+              aria: { describedby: ("recipe_try_note" unless ready) }, data: { turbo_submits_with: "Starting…", auto_submit_target: ("submitter" if @tries_by_itself) } do %>
+          <%= ready ? recipe_try_label(setup) : "Try it" %>
+        <% end %>
+      </div>
+    </footer>
+    <% if ready %>
+      <p class="agent-recipe__note">“<%= recipe_try_label(setup) %>” runs the agent once in a new chat without setting it up, and doesn’t change anything.</p>
+    <% else %>
+      <p class="agent-recipe__note" id="recipe_try_note">To try it, first connect <%= missing_tools_to_connect(setup) %>.</p>
+    <% end %>
+  <% end %>
+</main>

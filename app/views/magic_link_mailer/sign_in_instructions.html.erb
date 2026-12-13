@@ -1,0 +1,4 @@
+<p>Hi,</p>
+<p>Here’s your code to sign in to Foreman:</p>
+<p style="font-size: 24px; font-weight: 600; letter-spacing: 4px;"><%= @magic_link.code %></p>
+<p>The code works for <%= MagicLink::EXPIRATION_TIME.in_minutes.to_i %> minutes. If you didn’t ask for it, you can ignore this email.</p>

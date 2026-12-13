@@ -1,0 +1,16 @@
+budget:
+  account: acme
+  creator: mike_acme
+  name: 2026 budget
+
+acme_hq:
+  account: acme
+  creator: amy_acme
+  name: Acme
+  hq: true
+
+globex_hq:
+  account: globex
+  creator: zoe_globex
+  name: Globex
+  hq: true

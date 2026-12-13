@@ -1,0 +1,53 @@
+<%# locals: (service:, category:, connection:, failed: nil, open: false) -%>
+<% integration = service.integration %>
+<% terms = [ service.name, integration.name, category.name ].uniq.join(" ") %>
+<% if connection %>
+  <div class="settings__row service" id="integration_<%= service.key %>" data-list-filter-target="item" data-terms="<%= terms %>">
+    <%= integration_logo(integration, service: service.name) %>
+    <div class="settings__row-body">
+      <h4 class="settings__row-title"><span class="service__name" id="integration_<%= service.key %>_name"><%= service.name %></span> <%= tag.span connection.broken? ? "Broken" : "Connected", class: [ "settings__flag", connection.broken? ? "settings__flag--broken" : "settings__flag--on" ] %></h4>
+      <p class="settings__row-text"><%= service.description %></p>
+      <%= render "connections/account", connection: connection, service: service %>
+    </div>
+    <div class="settings__row-actions">
+      <% if connection.broken? %>
+        <%= button_to connection.uses_oauth? ? "Reconnect" : "Try again", connection_reconnection_path(connection), class: "btn btn--outline btn--sm",
+              form: { data: { turbo: false, controller: "submit-once", action: "submit-once#submit pageshow@window->submit-once#reset" } } %>
+      <% end %>
+      <%= button_to "Disconnect", connection, method: :delete, class: "btn btn--ghost btn--sm",
+            aria: { label: "Disconnect #{connection.display_name}" },
+            form: { data: { turbo_confirm: [ "Disconnect #{connection.display_name}?",
+                                             ("#{connection.integration.services.to_sentence} will all be disconnected." if service.name != connection.display_name),
+                                             "Its access details will be deleted." ].compact.join(" ") } } %>
+    </div>
+  </div>
+<% elsif integration.needs_form? && integration.available? %>
+  <%= tag.details class: "settings__row service service--form", id: "integration_#{service.key}", open: failed.present? || open,
+        data: { list_filter_target: "item", terms: terms } do %>
+    <summary class="service__summary">
+      <%= integration_logo(integration, service: service.name) %>
+      <span class="settings__row-body">
+        <span class="settings__row-title"><span class="service__name" id="integration_<%= service.key %>_name"><%= service.name %></span></span>
+        <span class="settings__row-text"><%= service.description %></span>
+      </span>
+      <span class="settings__row-actions"><span class="btn btn--outline btn--sm service__toggle">Connect</span></span>
+    </summary>
+    <div class="settings__row-below">
+      <%= render "connections/token_form", integration: integration, service: service,
+            connection: failed || Current.user.connections.new(integration_key: integration.key) %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="settings__row service" id="integration_<%= service.key %>" data-list-filter-target="item" data-terms="<%= terms %>">
+    <%= integration_logo(integration, service: service.name) %>
+    <div class="settings__row-body">
+      <h4 class="settings__row-title"><span class="service__name" id="integration_<%= service.key %>_name"><%= service.name %></span><% unless integration.available? %> <span class="settings__flag">Not available yet</span><% end %></h4>
+      <p class="settings__row-text"><%= service.description %></p>
+    </div>
+    <% if integration.available? %>
+      <div class="settings__row-actions">
+        <%= render "connections/connect", integration: integration, service: service, described_by: "integration_#{service.key}_name" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

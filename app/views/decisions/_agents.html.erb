@@ -1,0 +1,19 @@
+<%# locals: (agents:) -%>
+<% shown = agents.first(5) %>
+<section class="sheet__section decisions-agents" aria-labelledby="your_agents_title">
+  <h2 class="sheet__heading">
+    <span id="your_agents_title"><%= link_to "Your agents", agents_path, class: "decisions-agents__all" %> <span class="sheet__note"><%= agents.size %></span></span>
+    <%= link_to "New agent", agents_recipes_path, class: "link sheet__note", id: "your_agents_new" %>
+  </h2>
+  <ul class="decisions-agents__rows">
+    <% shown.each do |agent| %>
+      <li class="decisions-agents__row">
+        <%= render "agents/list_row", agent: agent, waiting_on_you: false %>
+        <%= button_to "Run now", agent_runs_path(agent), class: "btn btn--outline btn--sm", form_class: "decisions-agents__run", aria: { describedby: dom_id(agent, :row) } %>
+      </li>
+    <% end %>
+    <% if (more = agents.size - shown.size).positive? %>
+      <li class="decisions-agents__more"><%= link_to "#{more} more #{"agent".pluralize(more)}", agents_path, class: "link" %></li>
+    <% end %>
+  </ul>
+</section>

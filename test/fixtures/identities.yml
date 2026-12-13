@@ -1,0 +1,19 @@
+amy:
+  email_address: amy@acme.example
+  microsoft_tenant_id: tenant-acme
+  microsoft_user_id: oid-amy
+
+mike:
+  email_address: mike@acme.example
+
+zoe:
+  email_address: zoe@globex.example
+
+customer:
+  email_address: morgan@client.example
+
+dana:
+  email_address: dana@globex.example
+
+bob:
+  email_address: bob@acme.example

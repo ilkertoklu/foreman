@@ -1,0 +1,4 @@
+<% content_for :title, "New agent · #{Current.account.name}" %>
+<% crumbs [ "Agents", agents_path ] %>
+
+<%= render "agents/gallery", gallery: @gallery, connections: @connections, project: @project %>

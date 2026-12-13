@@ -1,0 +1,6 @@
+<%# locals: (user:, current: user.account == Current.account) -%>
+<%= link_to account_page_path(user), class: "menu__item", id: dom_id(user.account, :menu), title: user.account.name, data: { dropdown_target: "item" }, aria: { current: ("true" if current) } do %>
+  <span class="bar__account-mark" aria-hidden="true"><%= user.account.initials %></span>
+  <%= tag.span user.account.name, class: "bar__account-name", data: { account_name: (true if current) } %>
+  <%= icon :check, class: "menu__shortcut" if current %>
+<% end %>

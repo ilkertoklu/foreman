@@ -1,0 +1,111 @@
+class Chat::Timeline
+  Decision = Data.define(:label, :state, :decider)
+  Change = Data.define(:name, :label, :state)
+
+  attr_reader :run, :credits
+
+  def self.of(run)
+    self.for([ run ]).fetch(run.id)
+  end
+
+  def self.for(runs)
+    ids = runs.map(&:id)
+    calls = RubyLLM::ActiveRecord::ToolCall.where(message: Message.where(chat_id: ids)).includes(:result, :message, :decided_by).order(:id).group_by { it.message.chat_id }
+    credits = CreditCharge.where(chat_id: ids).group(:chat_id).sum(:amount)
+    connections = User.where(id: runs.map(&:creator_id).uniq).index_by(&:id).transform_values { it.available_connections.to_a }
+    last_said = Message.where(id: Message.where(chat_id: ids).where.not(role: "system").group(:chat_id).select("MAX(id)")).index_by(&:chat_id)
+    runs.index_by(&:id).transform_values do |run|
+      new(run, tool_calls: calls.fetch(run.id, []), credits: credits.fetch(run.id, 0), connections: connections.fetch(run.creator_id), last_said: last_said[run.id])
+    end
+  end
+
+  def initialize(run, tool_calls:, credits:, connections:, last_said:)
+    @run, @tool_calls, @credits, @connections, @last_said = run, tool_calls, credits, connections, last_said
+  end
+
+  def stopped?
+    run.idle? && @last_said&.stops_the_reply?
+  end
+
+  def activity
+    @activity ||= Chat::ToolActivity.new(@tool_calls, connections: @connections, chat: run, running: run.responding?)
+  end
+
+  def decisions
+    @decisions ||= @tool_calls.filter_map do |tool_call|
+      state = if run.awaiting_decision_on?(tool_call) then :waiting
+      elsif tool_call.asked_person? then answer_state(tool_call)
+      elsif tool_call.server_question_declined? then :denied
+      elsif tool_call.server_question_answered? then :approved
+      elsif tool_call.decided? then tool_call.approval.to_sym
+      end
+      Decision.new(label: tool_label(tool_call.name), state: state, decider: tool_call.decided_by&.name) if state
+    end
+  end
+
+  def changes
+    @changes ||= @tool_calls.select(&:changed_without_asking?).map do |tool_call|
+      Change.new(name: tool_source(tool_call.name)&.display_name, label: tool_label(tool_call.name), state: change_state(tool_call))
+    end
+  end
+
+  def approved?
+    decisions.any? { it.state == :approved }
+  end
+
+  def running_call
+    if run.responding?
+      @tool_calls.reverse.find { it.result.nil? && !it.denied? && !run.awaiting_decision_on?(it) }
+    end
+  end
+
+  def watched_connection
+    if run.triggered_by_watch? && (id = run.agent&.watch_connection_id)
+      @connections.find { it.id == id }
+    end
+  end
+
+  def connection_named(name)
+    @connections.find { it.display_name == name }
+  end
+
+  def stage(name)
+    case name
+    when :trigger then :done
+    when :working then run.responding? ? :current : :done
+    when :asking
+      if run.waiting_for_approval? then :current
+      elsif decisions.any? then :done
+      elsif run.responding? then :pending
+      else :skipped
+      end
+    when :finished
+      if run.failed? then :failed
+      elsif run.idle? then :done
+      else :pending
+      end
+    end
+  end
+
+  private
+    def answer_state(tool_call)
+      (tool_call.question_dismissed? ? :denied : :approved) if tool_call.decided_by_id
+    end
+
+    def change_state(tool_call)
+      result = tool_call.result
+
+      if result.nil? then run.responding? ? :running : :unfinished
+      elsif result.tool_error_message then :failed
+      else :done
+      end
+    end
+
+    def tool_label(tool_name)
+      Chat::Approvals.tool_label(tool_name, source: tool_source(tool_name))
+    end
+
+    def tool_source(tool_name)
+      @connections.find { it.owns_tool?(tool_name) }
+    end
+end

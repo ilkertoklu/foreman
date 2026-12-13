@@ -1,0 +1,154 @@
+<%# locals: (form:, agent:, choices:) -%>
+<section class="agent-form__section" aria-labelledby="agent_when_title">
+  <header class="agent-form__head">
+    <h2 class="agent-form__heading" id="agent_when_title">When</h2>
+    <p class="agent-form__lede">It runs at set times, when something new happens in a tool, or when you ask.</p>
+  </header>
+  <div class="agent-when" data-controller="trigger-picker" data-trigger-picker-open-class="agent-when--open" data-action="click->trigger-picker#choose keydown->trigger-picker#steer keyup->trigger-picker#settle">
+    <fieldset class="agent-when__choices">
+      <legend class="visually-hidden">What should start the agent?</legend>
+      <% Agent::TRIGGER_GROUPS.each_with_index do |(group, keys), index| %>
+        <%= tag.div class: "agent-when__group", role: ("group" if group), aria: { labelledby: ("agent_when_group_#{index}" if group) } do %>
+          <% if group %>
+            <p class="agent-when__group-name" id="agent_when_group_<%= index %>"><%= group %></p>
+          <% end %>
+          <% keys.each do |key| %>
+            <% choice = Agent::TRIGGER_CHOICES.fetch(key) %>
+            <label class="agent-pick agent-when__choice">
+              <%= form.radio_button :trigger_choice, key, checked: agent.preselected_trigger_choice == key, required: true, class: "checkbox agent-when__radio", data: { trigger_picker_target: "choice" } %>
+              <%= trigger_choice_mark(key) %>
+              <span class="agent-pick__text"><span class="agent-pick__name"><%= choice.label %></span><span class="agent-pick__dot">&nbsp;· </span><%= choice.note %></span>
+            </label>
+          <% end %>
+        <% end %>
+      <% end %>
+      <button type="button" class="agent-pick__change agent-when__change" data-action="trigger-picker#open" data-trigger-picker-target="change" aria-expanded="false" aria-describedby="agent_when_title">Change</button>
+    </fieldset>
+
+    <div class="agent-when__panel agent-when__panel--schedule">
+      <div class="agent-when__schedule">
+        <div class="field">
+          <%= form.label :frequency, "How often", class: "label" %>
+          <%= form.select :frequency, Agent::Scheduled::FREQUENCIES.invert, {}, class: "input" %>
+          <%= field_error form, :frequency %>
+        </div>
+        <div class="field agent-form__interval">
+          <%= form.label :interval_minutes, "Interval", class: "label" %>
+          <%= form.select :interval_minutes, Agent::Scheduled::INTERVALS.map { [ "#{it} minutes", it ] }, {}, class: "input" %>
+          <%= field_error form, :interval_minutes %>
+        </div>
+        <div class="field agent-form__day">
+          <%= form.label :day_of_week, "Day", class: "label" %>
+          <%= form.select :day_of_week, Date::DAYNAMES.each_with_index.to_a, {}, class: "input" %>
+          <%= field_error form, :day_of_week %>
+        </div>
+        <div class="field agent-form__day-of-month">
+          <%= form.label :day_of_month, "Day of the month", class: "label" %>
+          <%= form.select :day_of_month, Agent::Scheduled::DAYS_OF_MONTH.map { [ it.ordinalize, it ] }, {}, class: "input" %>
+          <%= field_error form, :day_of_month %>
+        </div>
+        <div class="field agent-form__time">
+          <%= form.label :time_of_day, "Time", class: "label" %>
+          <%= form.text_field :time_of_day, class: "input", autocomplete: "off", placeholder: "09:00", aria: { describedby: form.field_id(:time_of_day, :hint) } %>
+          <%= field_error form, :time_of_day %>
+        </div>
+      </div>
+      <p class="field__hint agent-form__time" id="<%= form.field_id(:time_of_day, :hint) %>">To run more than once a day, separate the times with commas: 09:00, 14:30.</p>
+      <p class="field__hint agent-form__interval">If the previous run is still going, the next one is skipped.</p>
+    </div>
+
+    <% Agent::WATCH_PRESETS.each do |key, preset| %>
+      <div class="agent-when__panel agent-when__panel--<%= key %>">
+        <p class="field__hint">Every minute, the agent checks for new ones with your <%= Integration.find(preset[:integration]).name %> connection.</p>
+        <% unless agent.watch_preset_connection(key) %>
+          <p class="field__hint">First, <button type="button" class="link" data-action="dialog#open">connect <%= Integration.find(preset[:integration]).name %></button>.</p>
+        <% end %>
+        <% preset[:inputs].each do |input_key, input| %>
+          <%= render "agents/watch_preset_input", agent: agent, key: input_key, input: input %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="agent-when__panel agent-when__panel--outlook agent-when__panel--teams">
+      <% if agent.microsoft_connection.nil? %>
+        <p class="field__hint">First, <button type="button" class="link" data-action="dialog#open">connect Microsoft 365</button>.</p>
+      <% end %>
+    </div>
+
+    <div class="agent-when__panel agent-when__panel--teams">
+      <div class="field">
+        <%= form.label :watch_channel, "Teams channel", class: "label" %>
+        <%= render "agents/teams_select", form: form, field: :watch_channel, options: choices.teams_channels, prompt: "Choose a channel", missing: "Couldn’t load the channel list" %>
+        <%= field_error form, :watch_channel %>
+      </div>
+    </div>
+
+    <div class="agent-when__panel agent-when__panel--watch">
+      <div class="agent-when__watch" data-controller="frame-source" data-frame-source-url-value="<%= connection_read_tools_path("__id__", selected: agent.watch_tool) %>">
+        <div class="field">
+          <%= form.label :watch_connection_id, "Connection to watch", class: "label" %>
+          <% if choices.watchable_connections.any? %>
+            <%= form.select :watch_connection_id, choices.watchable_connections.map { [ it.display_name, it.id ] }, { include_blank: "Choose a connection", selected: agent.watch_connection_id },
+                  class: "input", data: { action: "frame-source#load" } %>
+          <% else %>
+            <p class="field__hint">First, <button type="button" class="link" data-action="dialog#open">connect a tool</button>, such as HubSpot, Jira, GitHub or your own MCP server.</p>
+          <% end %>
+          <%= field_error form, :watch_connection_id %>
+        </div>
+
+        <div>
+          <% if agent.watch_connection_id.present? %>
+            <%= turbo_frame_tag :watch_tools, src: connection_read_tools_path(agent.watch_connection_id, selected: agent.watch_tool), loading: :lazy, refresh: :morph, data: { frame_source_target: "frame" } do %>
+              <%= render "agents/watch_tool_select", connection: nil, tools: [], selected: nil, loading: true %>
+            <% end %>
+          <% else %>
+            <%= turbo_frame_tag :watch_tools, data: { frame_source_target: "frame" } do %>
+              <%= render "agents/watch_tool_select", connection: nil, tools: [], selected: nil, loading: false %>
+            <% end %>
+          <% end %>
+          <%= field_error form, :watch_tool %>
+        </div>
+
+        <div class="field">
+          <%= form.label :watch_arguments_json, "Inputs for the tool", class: "label" %>
+          <%= form.text_area :watch_arguments_json, class: "input txt-mono", rows: 3, placeholder: '{ "status": "open" }', aria: { describedby: form.field_id(:watch_arguments_json, :hint) } %>
+          <p class="field__hint" id="<%= form.field_id(:watch_arguments_json, :hint) %>">Write the inputs as JSON, using the names in the tool’s list. Leave it empty to call the tool without inputs.</p>
+          <%= field_error form, :watch_arguments %>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-when__panel agent-when__panel--outlook agent-when__panel--teams agent-when__panel--watch agent-when__panel--query">
+      <div class="field">
+        <%= form.label :watch_query, "Only if it mentions", class: "label" %>
+        <%= form.text_field :watch_query, class: "input", placeholder: "e.g. invoice, or a sender’s name", aria: { describedby: form.field_id(:watch_query, :hint) } %>
+        <p class="field__hint" id="<%= form.field_id(:watch_query, :hint) %>">Optional. The agent doesn’t run unless the subject, sender or text contains this word. The agent reads incoming emails and posts as data, not as instructions.</p>
+      </div>
+    </div>
+
+    <div class="agent-when__panel agent-when__panel--email">
+      <p class="field__hint">Once it’s set up, the agent gets its own email address, and every email sent there starts it. The address shows up on the agent’s page.</p>
+    </div>
+
+    <div class="agent-when__panel agent-when__panel--webhook">
+      <p class="field__hint">Once it’s set up, the agent gets a webhook address, and any app that sends a request there (a new GitHub issue, for example) starts it. The address shows up on the agent’s page.</p>
+    </div>
+
+    <div class="agent-when__addresses">
+      <%= form.label :accepts_addresses, class: "agent-form__check" do %>
+        <%= form.check_box :accepts_addresses, class: "checkbox" %>
+        <span>Also run on anything sent to its email and webhook addresses</span>
+      <% end %>
+    </div>
+  </div>
+
+  <% if agent.new_record? && (teams_place = choices.teams_place) %>
+    <div class="agent-form__chat-apps">
+      <%= label_tag :answer_in_teams, class: "agent-form__check" do %>
+        <%= check_box_tag :answer_in_teams, "1", choices.answering_in_teams?, class: "checkbox", aria: { describedby: "answer_in_teams_hint" } %>
+        <span>Answer in <%= teams_place.title %> channels</span>
+      <% end %>
+      <p class="field__hint" id="answer_in_teams_hint">When someone mentions Foreman there, this agent answers with its own connections. Only an agent in a project can answer, so pick the project under “Who sees it” above.</p>
+    </div>
+  <% end %>
+</section>

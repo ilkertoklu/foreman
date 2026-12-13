@@ -1,0 +1,29 @@
+<% content_for :title, "Chats · #{Current.account.name}" %>
+<% place_in "chats" %>
+
+<main id="main" class="sheet sheet--narrow chats">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <p class="sheet__overline"><%= Current.account.name %> · Guest</p>
+      <h1 class="sheet__title">Chats shared with you</h1>
+      <p class="sheet__lede">The <%= Current.account.name %> team shared these chats with you. You can read the replies, but not the tools or links behind them.</p>
+    </div>
+  </header>
+
+  <% if @chats.any? %>
+    <nav class="sheet__rows" aria-label="Chats shared with you">
+      <% @chats.each do |chat| %>
+        <%= link_to chat, class: "chats__link" do %>
+          <span class="chats__title"><%= chat.display_title %></span>
+          <span class="chats__credit"><%= chat_row_credit chat, chat.project.name %></span>
+        <% end %>
+      <% end %>
+    </nav>
+    <%= render "older_page", label: "Older chats", page: @next_page %>
+  <% else %>
+    <div class="empty">
+      <h2 class="empty__title">No chats have been shared with you yet</h2>
+      <p class="empty__description">When the team shares a project chat with guests, it shows up here.</p>
+    </div>
+  <% end %>
+</main>

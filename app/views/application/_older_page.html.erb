@@ -1,0 +1,4 @@
+<%# locals: (label:, page:, list: nil) -%>
+<% if page %>
+  <p class="older-page"><%= link_to label, url_for(page: page, list: list), class: "link" %></p>
+<% end %>

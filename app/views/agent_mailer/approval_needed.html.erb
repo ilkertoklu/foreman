@@ -1,0 +1,15 @@
+<p>Hi <%= @decider.name %>,</p>
+<% if @question %>
+  <p>"<%= @run.agent.name %>" has a question for you: <strong><%= @question.text %></strong></p>
+  <p><a href="<%= @url %>">Open the question and answer it</a></p>
+  <p>The agent waits in this run until you answer. It won’t pick an option on its own.</p>
+<% else %>
+  <p>"<%= @run.agent.name %>" is waiting for your approval to take an action. To see the details and approve or deny it:</p>
+  <p><a href="<%= @url %>">Open the action waiting for approval</a></p>
+<% end %>
+<% if @run.outside_input? %>
+  <p><%= outside_input_warning(@run) %></p>
+<% end %>
+<% unless @question %>
+  <p>The agent won’t make any other changes in this run until you approve.</p>
+<% end %>

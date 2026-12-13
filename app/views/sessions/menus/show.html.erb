@@ -1,0 +1,22 @@
+<% content_for :title, "Choose an account · Foreman" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <h1 class="auth__title">Which account do you want to open?</h1>
+    <p class="auth__lede">You’re signed in as <%= Current.identity.email_address %>.</p>
+  </header>
+
+  <nav class="auth__accounts" aria-label="Accounts">
+    <% @accounts.each do |account| %>
+      <%= link_to root_url(script_name: account.slug), class: "auth__account" do %>
+        <span class="auth__mark" aria-hidden="true"><%= account.initials %></span>
+        <span class="auth__account-name"><%= account.name %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <footer class="auth__footer auth__footer--split">
+    <%= link_to "Open a new account", new_signup_path, class: "link" %>
+    <%= button_to "Sign out", session_path, method: :delete, class: "auth__link", form: { data: { turbo: false } } %>
+  </footer>
+<% end %>

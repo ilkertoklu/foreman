@@ -1,0 +1,13 @@
+_fixture:
+  model_class: RubyLLM::ActiveRecord::Model
+
+fake:
+  model_id: fake-model
+  name: Fake Model
+  provider: fake
+  family: fake
+  context_window: 100000
+  max_output_tokens: 4000
+  capabilities: <%= %w[ function_calling streaming ].to_json %>
+  modalities: <%= { input: %w[ text ], output: %w[ text ] }.to_json %>
+  pricing: <%= { text_tokens: { standard: { input_per_million: 1, output_per_million: 2 } } }.to_json %>

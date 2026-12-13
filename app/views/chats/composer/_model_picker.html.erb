@@ -1,0 +1,70 @@
+<%# locals: (form:, picker:, selected:, effort: nil, prefix: "composer", standalone: false) -%>
+<% effort = effort.to_s.presence_in(selected.efforts).to_s %>
+<% costlier_open = picker.costlier.any? { it.key == selected.key } %>
+<% model_label = standalone ? "Change model" : "Model" %>
+<% rate = credits_per_answer(selected) %>
+<%= tag.div class: "model-picker", data: { controller: token_list("dropdown model-picker", "composer-menu": standalone), model_picker_model_label_value: model_label, model_picker_effort_label_value: "thinking level" } do %>
+  <button type="button" class="model-picker__trigger" id="<%= prefix %>_models_trigger" popovertarget="<%= prefix %>_models" data-dropdown-target="trigger"
+          <%= tag.attributes(title: (rate unless standalone), aria: { describedby: ("#{prefix}_models_rate" if standalone && rate) }) %> aria-label="<%= model_label %>: <%= [ selected.name, ("thinking level: #{ChatModel::EFFORTS.fetch(effort.to_s).label}" if effort.present?) ].compact.join(", ") %>"
+          data-model-picker-target="trigger">
+    <% picker.all.map(&:maker).uniq.each do |maker| %>
+      <%= model_logo(picker.all.find { it.maker == maker }, hidden: maker != selected.maker, data: { model_picker_target: "logo", maker: maker }) %>
+    <% end %>
+    <% if standalone %><span class="model-picker__change" aria-hidden="true">Change</span><% end %>
+    <span class="model-picker__name" data-model-picker-target="name"><%= selected.name %></span><span class="model-picker__effort-name" data-model-picker-target="effortName"><%= ChatModel::EFFORTS.fetch(effort.to_s).label if effort.present? %></span><% if standalone %><% if rate %><span class="model-picker__rate-name" id="<%= prefix %>_models_rate" data-model-picker-target="rate"><%= rate %></span><% end %>
+    <% else %>
+      <%= icon :chevron_down %>
+    <% end %>
+  </button>
+
+  <%= menu_tag id: "#{prefix}_models", class: "composer__menu model-picker__menu menu--sheet", data: { action: "keydown.enter->composer-menu#chooseOnEnter" } do %>
+    <div role="group" aria-label="Models">
+      <% picker.everyday.each do |model| %>
+        <%= render "chats/composer/model", form: form, model: model, selected: selected, recommended: picker.recommended, command: !standalone %>
+      <% end %>
+    </div>
+
+    <% unless standalone %>
+      <div class="model-picker__efforts" data-controller="disclosure" data-model-picker-target="efforts" <%= tag.attributes(hidden: selected.efforts.empty?) %>>
+        <hr class="menu__separator">
+        <button type="button" class="menu__item" aria-expanded="false" aria-controls="<%= prefix %>_efforts" data-dropdown-target="item" data-disclosure-target="button" data-action="disclosure#toggle">
+          <%= icon :brain %>
+          <span class="composer__menu-name">Thinking level</span>
+          <span class="composer__menu-value" data-model-picker-target="effortValue"><%= ChatModel::EFFORTS.fetch(effort.to_s).label %></span>
+          <%= icon :chevron_right, class: "composer__menu-caret" %>
+        </button>
+        <div class="composer__choices" id="<%= prefix %>_efforts" role="group" aria-label="Thinking level" data-disclosure-target="content" hidden>
+          <% ChatModel.effort_choices.each do |value, choice| %>
+            <label class="menu__item composer__choice" data-model-picker-target="effortLevel" data-effort="<%= value %>" <%= tag.attributes(hidden: value.present? && selected.efforts.exclude?(value)) %>>
+              <%= form.radio_button :thinking_effort, value, checked: value == effort, id: nil, class: "visually-hidden",
+                    data: { dropdown_target: "item", label: choice.label, action: "click->composer-menu#choose click->model-picker#chooseEffort click->disclosure#collapse" } %>
+              <span class="composer__menu-name"><%= choice.label %><% if choice.note %> <span class="composer__menu-note"><%= choice.note %></span><% end %></span>
+              <%= icon :check, class: "composer__choice-check" %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if picker.costlier.any? %>
+      <div data-controller="disclosure">
+        <hr class="menu__separator">
+        <button type="button" class="menu__item" aria-expanded="<%= costlier_open %>" aria-controls="<%= prefix %>_costlier_models" data-dropdown-target="item" data-disclosure-target="button" data-action="disclosure#toggle">
+          <%= icon :ellipsis %>
+          <span class="composer__menu-name">More models</span>
+          <%= icon :chevron_right, class: "composer__menu-caret" %>
+        </button>
+        <div id="<%= prefix %>_costlier_models" data-disclosure-target="content" <%= tag.attributes(hidden: !costlier_open) %>>
+          <% if Foreman.billing? %>
+            <div class="menu__label composer__menu-heading" id="<%= prefix %>_costlier_heading">Use credits faster</div>
+          <% end %>
+          <%= tag.div role: "group", aria: Foreman.billing? ? { labelledby: "#{prefix}_costlier_heading" } : { label: "More models" } do %>
+            <% picker.costlier.each do |model| %>
+              <%= render "chats/composer/model", form: form, model: model, selected: selected, recommended: picker.recommended, command: !standalone %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,10 @@
+<%# locals: (account:) -%>
+<%= form_with model: account, url: account_path, id: "member_credit_budget_form", class: "settings__field", html: { novalidate: true }, data: { autosave_target: "form" } do |form| %>
+  <%= form.label :member_credit_budget, "Monthly limit per person", class: "label" %>
+  <div class="settings__field-control">
+    <%= form.number_field :member_credit_budget, value: credits_field_value(account.member_credit_budget), class: "input", min: 1, step: "any", placeholder: "No limit",
+          aria: { describedby: "account_member_credit_budget_hint" }, data: { autosave_on_leave: true } %>
+    <%= field_error form, :member_credit_budget %>
+    <p class="field__hint" id="account_member_credit_budget_hint">Once someone spends this many credits in a month, their chats and agents stop until the month ends. Free models don’t count toward the limit.</p>
+  </div>
+<% end %>

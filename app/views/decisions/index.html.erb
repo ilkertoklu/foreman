@@ -1,0 +1,49 @@
+<% content_for :title, "Decisions · #{Current.account.name}" %>
+<% place_in "decisions" %>
+<%= turbo_stream_from Current.user, :decision_queue, channel: DecisionStreamChannel, data: { controller: "stream-catch-up", stream_catch_up_shown_value: @queue.version } %>
+
+<% if @queue.any? %>
+  <% turbo_exempts_page_from_cache %>
+  <main id="main" class="sheet sheet--wide decisions"
+        data-controller="decisions keep-begun-work" data-action="<%= token_list("keydown@document->decisions#shortcut": Current.user.single_key_shortcuts?, "turbo:before-render@document->keep-begun-work#carry": true) %>">
+    <%= render "decisions/sheet", queue: @queue, decision: @decision, view: @view %>
+  </main>
+<% else %>
+  <% turbo_exempts_page_from_preview %>
+  <main id="main" class="decisions-calm" data-controller="refresh-after-draft" data-action="turbo:before-visit@document->refresh-after-draft#holdRefresh input->refresh-after-draft#catchUp">
+    <div class="sheet sheet--narrow decisions-calm__sheet" data-controller="suggestions">
+      <header class="sheet__header decisions-calm__header">
+        <div class="sheet__titles">
+          <h1 class="sheet__title">Decisions</h1>
+          <p class="sheet__lede decisions-calm__lede">
+            <%= render "agents/face", state: :done, size: 32 %>
+            <span><strong class="decisions-calm__nothing">Nothing is waiting for you.</strong> When a chat or an agent needs you, it shows up here.</span>
+          </p>
+        </div>
+      </header>
+
+      <% if @agents.any? %>
+        <%= render "decisions/agents", agents: @agents %>
+      <% end %>
+
+      <% if (models = ChatModel.available).any? %>
+        <section class="sheet__section decisions-calm__ask" aria-labelledby="decisions_ask_title">
+          <h2 class="sheet__heading" id="decisions_ask_title">Start something new</h2>
+          <%= render layout: "connections/picker", locals: { return_to: decisions_path } do %>
+            <%= render "chats/composer", url: chats_path, scope: :chat, placeholder: "Hand over a task or ask a question", picks_model: true, starting: true, focus_on_arrival: false %>
+            <%= render "chats/services", connections: @connections %>
+          <% end %>
+          <% unless @gallery.agents_made? %>
+            <%= render "chats/prompts_to_ask", user: Current.user %>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+
+    <% unless @gallery.agents_made? %>
+      <div class="decisions-calm__more">
+        <%= render "agents/recipes", gallery: @gallery, browse_in_place: false %>
+      </div>
+    <% end %>
+  </main>
+<% end %>

@@ -1,0 +1,6 @@
+<%# locals: (form:, model:, selected:) -%>
+<%= render layout: "settings/row", locals: { choice: true, media: tag.span(model_logo(model), class: "integration-logo"),
+      title: safe_join([ model.name, tag.span("Default", class: "stamp settings__chosen-stamp"), (tag.span("Recommended", class: "stamp") if model.default?) ].compact, " "),
+      description: model.description, note: credits_per_answer(model) } do %>
+  <%= form.radio_button :default_model, model.key, checked: model.key == selected.key, class: "checkbox" %>
+<% end %>

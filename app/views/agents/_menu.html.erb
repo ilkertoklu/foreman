@@ -1,0 +1,29 @@
+<%# locals: (agent:, mine:, managing:, pinnable:) -%>
+<% owner = Current.user.owner? %>
+<div data-controller="dropdown">
+  <button type="button" class="btn btn--ghost btn--icon btn--sm" popovertarget="agent-menu" data-dropdown-target="trigger" aria-label="Agent options" title="Agent options">
+    <%= icon :ellipsis %>
+  </button>
+  <%= menu_tag id: "agent-menu", class: "menu--sheet" do %>
+    <%= render "agents/pins/menu_item", agent: agent, pinned: agent.pinned_by?(Current.user) if pinnable %>
+    <% if mine %>
+      <%= button_to agent_runs_path(agent), params: { run: { rehearsal: "1" } }, class: "menu__item", data: { dropdown_target: "item" } do %>
+        <%= icon :shield_check %><span>Run a rehearsal <span class="txt-muted">· changes nothing</span></span>
+      <% end %>
+    <% end %>
+    <% if owner && agent.can_answer_in_teams? %>
+      <%= button_to agent_teams_answer_path(agent), method: agent.answers_in_teams? ? :delete : :post, class: "menu__item", data: { dropdown_target: "item" } do %>
+        <%= brand_logo(:teams) %> <%= agent.answers_in_teams? ? "Stop answering in Teams" : "Answer in Teams" %>
+      <% end %>
+    <% end %>
+    <% if managing %>
+      <% if owner %>
+        <button type="button" class="menu__item" aria-haspopup="dialog" commandfor="handover_dialog" command="show-modal" data-dropdown-target="item" data-action="dropdown#close">
+          <%= icon :users %> Change owner
+        </button>
+      <% end %>
+      <hr class="menu__separator">
+      <%= render "agents/delete_menu_item", agent: agent %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,253 @@
+@layer components {
+  .run-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .run-card + .run-card { border-block-start: 1px solid var(--border); }
+
+    &:has(> .run-card) > .empty { display: none; }
+  }
+
+  .run-card {
+    --face-column: 3rem;
+    --stage-inset: calc(var(--face-column) + var(--space-3));
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-small);
+    line-height: 1.5;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 1px calc(var(--space-3) * -1);
+      z-index: -1;
+      border-radius: var(--radius-lg);
+      background-color: transparent;
+      transition: background-color var(--time-s) var(--curve-out);
+    }
+
+    @media (any-hover: hover) {
+      &:hover::before { background-color: var(--hover-wash); }
+      &:hover .run-card__link { text-decoration-color: currentColor; }
+    }
+
+    &:has(.run-card__link:focus-visible)::before {
+      outline: 2px solid var(--ring);
+      outline-offset: 0;
+    }
+  }
+
+  .run-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+
+    & > .agent-face { flex: 0 0 var(--face-column); }
+
+    & .agent-status { margin-inline-start: auto; }
+
+    @media (width < 40rem) {
+      display: grid;
+      grid-template-columns: var(--face-column) minmax(0, 1fr) auto;
+      row-gap: 0;
+
+      & > .agent-face { grid-row: span 2; }
+      & .agent-status { grid-column: 3; grid-row: 1; }
+      & > .run-card__meta { grid-column: 2 / -1; }
+    }
+  }
+
+  .run-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .run-card__title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-small);
+    line-height: 1.5;
+  }
+
+  .run-card__link {
+    color: inherit;
+    text-decoration: underline transparent;
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+    outline: none;
+    transition: text-decoration-color var(--time-s) var(--curve-out);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+
+      @media (pointer: coarse) { z-index: 1; }
+    }
+  }
+
+  .run-card__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+
+    & > svg {
+      flex: none;
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+    }
+  }
+
+  .run-card__stages {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0 0 0 var(--stage-inset);
+    list-style: none;
+  }
+
+  .run-stage {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-4);
+    min-inline-size: 0;
+
+    & > :not(.run-stage__title) { grid-column: 2; }
+
+    @media (width < 40rem) {
+      grid-template-columns: minmax(0, 1fr);
+
+      & > :not(.run-stage__title) { grid-column: 1; }
+    }
+  }
+
+  .run-stage__steps {
+    display: grid;
+    gap: var(--space-0-5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .run-stage__title {
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+    line-height: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .run-stage__step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      inline-size: 0.375rem;
+      block-size: 0.375rem;
+      border-radius: 50%;
+      background-color: var(--status-hue, var(--input));
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+    }
+  }
+
+  .run-stage__name { color: var(--foreground); }
+
+  :is(.run-stage__step, .run-card__trigger) {
+    & .integration-logo {
+      --logo-size: 0.875rem;
+      --logo-frame: var(--logo-size);
+
+      flex: none;
+      align-self: center;
+      color: var(--foreground);
+    }
+  }
+
+  .run-stage__step > svg {
+    flex: none;
+    align-self: center;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  .run-stage__step--done,
+  .run-stage__step--approved { --status-hue: var(--hue-green); }
+  .run-stage__step--busy { --status-hue: var(--hue-blue); }
+  .run-stage__step--failed { --status-hue: var(--destructive); }
+  .run-stage__step--denied { --status-hue: var(--muted-foreground); }
+
+  .run-stage__text { min-inline-size: 0; }
+
+  .run-stage__note { color: var(--muted-foreground); }
+
+  .run-stage__action {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, (100% - var(--touch-target)) / 2);
+      }
+    }
+  }
+
+  :is(.run-card__outcome, .run-card__footer) { padding-inline-start: var(--stage-inset); }
+
+  .run-card__outcome { color: var(--muted-foreground); }
+
+  .run-card--failed .run-card__outcome { color: var(--destructive); }
+
+  .run-card__footer {
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .run-stage__step--busy::before { animation: status-pulse 1.6s var(--curve-in-out) infinite; }
+
+    .run-stage__step--busy .run-stage__text {
+      background: linear-gradient(90deg, var(--muted-foreground) 0 40%, var(--foreground) 50%, var(--muted-foreground) 60% 100%) 100% 0 / 250% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: chat-sweep 1.4s linear infinite;
+    }
+
+    .run-stage__step--busy .run-stage__name { color: inherit; }
+  }
+}

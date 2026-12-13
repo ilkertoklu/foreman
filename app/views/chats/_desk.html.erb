@@ -1,0 +1,59 @@
+<%# locals: (decisions:, recent_chats:, projects:, agent_counts:, decision_counts:) -%>
+<div class="home__desk">
+  <% if decisions.now.any? %>
+    <section class="home__pile sheet" aria-labelledby="home_waiting">
+      <h2 class="sheet__heading" id="home_waiting">
+        <span><mark class="mark"><%= pluralize(decisions.now.size, "decision") %></mark> waiting for you</span>
+        <%= link_to "Open them all", decisions_path, class: "link home__heading-link" %>
+      </h2>
+      <div class="sheet__rows">
+        <% decisions.now.first(4).each do |decision| %>
+          <%= link_to decision_view_path(decision, decisions.view_of(decision)), class: "sheet__row home__decision" do %>
+            <span>
+              <span class="sheet__row-name"><%= decision.summary %></span>
+              <span class="home__from"><span class="stamp"><%= decision.kind_label %></span> <%= decision.source_name %></span>
+            </span>
+            <span class="sheet__row-note"><%= time_ago_short(decision.waiting_since) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if recent_chats.any? %>
+    <section class="home__pile" aria-labelledby="home_recent">
+      <h2 class="sheet__heading" id="home_recent">
+        <span>Recent chats</span>
+        <%= link_to "All", chats_path, class: "link home__heading-link" %>
+      </h2>
+      <div class="sheet__rows">
+        <% recent_chats.each do |chat| %>
+          <%= link_to chat, class: "sheet__row" do %>
+            <span class="sheet__row-name home__chat"><%= chat.display_title %></span>
+            <span class="sheet__row-note"><%= safe_join([ ("Pinned" if chat.pinned?), chat.project&.name, time_ago_short(chat.updated_at) ].compact, " · ") %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if projects.any? %>
+    <section class="home__pile home__pile--wide" aria-labelledby="home_projects">
+      <h2 class="sheet__heading" id="home_projects">
+        <span>Projects</span>
+        <%= link_to "New project", new_project_path, class: "link home__heading-link" %>
+      </h2>
+      <div class="home__projects">
+        <% projects.each do |project| %>
+          <%= link_to project, class: "home__project" do %>
+            <span class="sheet__row-name"><%= project.name %></span>
+            <span class="sheet__row-note"><%= pluralize(project.chats_count, "chat") %> · <%= pluralize(agent_counts.fetch(project.id, 0), "agent") %></span>
+            <% if (count = decision_counts.fetch(project.id, 0)).positive? %>
+              <mark class="mark home__project-waiting"><%= pluralize(count, "decision") %> waiting</mark>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

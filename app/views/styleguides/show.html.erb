@@ -1,0 +1,839 @@
+<% content_for :title, "Styleguide" %>
+<% content_for :without_app_shell, "1" %>
+<% sample = @styleguide %>
+
+<main id="main" class="sheet styleguide">
+  <header class="sheet__header styleguide__header">
+    <div class="sheet__titles">
+      <p class="sheet__overline">Foreman</p>
+      <h1 class="sheet__title">Styleguide</h1>
+      <p class="sheet__lede">Every component of the app, with its markup as it is today. Each sample from a screen is the very partial that screen uses; the records it draws are made for this page and rolled back once the page is drawn. A piece drawn on the front page looks, behaves and speaks the same here; when the two drift apart, the app follows the front page. The styles live in <code>app/assets/stylesheets/</code>, one file per component.</p>
+    </div>
+  </header>
+
+  <section class="styleguide__chapter">
+    <h2>How this page is drawn</h2>
+    <p class="txt-muted">The samples are the app’s own partials, rendered with records made for this page: <code>Styleguide.draw</code> opens a transaction, makes an account (Acme, with Sarah Miller as its owner and reader, David Clark and Emma Brown as members, Olivia Davis as a guest), their projects, connections, chats, decisions and agents (<code>Styleguide::Chats</code>, <code>::Decisions</code>, <code>::Agents</code>), renders the page as Sarah and rolls everything back. So a sample can’t drift from its screen: change the partial and the sample changes with it. A piece a page draws inline is moved into a partial before it is sampled here. What has no partial (tokens, type, buttons, form controls, stamps, the sheet’s anatomy, the sign-in sheet, the front page’s parts) is drawn below as a specimen of its classes. A sample’s links lead nowhere: the records they name are gone once the page is drawn.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Tokens</h2>
+    <p class="txt-muted">Colors, type, sizes, corners, shadows and motion come from <code>_global.css</code>, each color written once with <code>light-dark()</code>; no component writes its own dark mode. Both schemes side by side:</p>
+    <% swatches = %w[ background card sheet-up secondary panel accent sheet-chosen sheet-flag border input control-line foreground muted-foreground fg-dim link ring highlight agent-face destructive pending pending-sheet hue-green hue-blue hue-orange ] %>
+    <div class="styleguide__swatches">
+      <% { "light" => "Light", "dark" => "Dark" }.each do |scheme, name| %>
+        <div class="styleguide__scheme styleguide__scheme--<%= scheme %>" role="group" aria-labelledby="sg_swatches_<%= scheme %>">
+          <p class="styleguide__scheme-title" id="sg_swatches_<%= scheme %>" lang="en"><%= name %></p>
+          <ul class="styleguide__swatch-list">
+            <% swatches.each do |token| %>
+              <li class="styleguide__swatch" style="--styleguide-swatch: var(--<%= token %>)"><span class="styleguide__chip" aria-hidden="true"></span><code>--<%= token %></code></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+
+    <p class="txt-muted">What each token is for, and where it may not go:</p>
+    <ul class="styleguide__rules txt-muted">
+      <li><code>--background</code>: <span class="txt-medium">The desk.</span> Each place tints it: <code>.place--*</code> on <code>body</code> sets <code>--background</code> on the root to one of the <code>--paper-*</code> tokens (Decisions peach, Chats sky, Agents lilac, Projects rose, settings gray, home and the front page mint; one night paper in the dark), so the paper under a page says where you are and every color mixed from it follows. Every color of the app and the front page is a token in <code>_global.css</code>; other files only use them. Only sheets, the bar and floating things stand on it.</li>
+      <li><code>--card</code>: <span class="txt-medium">A sheet of paper.</span> White, held by <code>--sheet-shadow</code> (a 1 px ring and a soft shadow), 12 px corners. One per page; never one sheet inside another.</li>
+      <li><code>--secondary</code>, <code>--panel</code>: <span class="txt-medium">An inset inside a sheet.</span> Something set apart on a sheet (an alert, a note, a well) is a paper-colored area with 8 px corners and no shadow. <code>--secondary</code> (and <code>--accent</code>, the ghost button’s hover) is the page’s own paper darkened with a little ink, so an inset on Agents is lilac and on Chats blue; <code>--panel</code> stays a neutral gray.</li>
+      <li><code>--sheet-up</code>, <code>--popover</code>: <span class="txt-medium">What floats.</span> Menus, dialogs and the jump panel, on <code>--lift-menu</code>.</li>
+      <li><code>--accent</code>, <code>--sheet-chosen</code>, <code>--sheet-flag</code>: <span class="txt-medium">Hover, choice and the flag.</span> <code>--accent</code> washes a row under the pointer; the blue wash <code>--sheet-chosen</code> marks a chosen row or tile; <code>--sheet-flag</code> is the stamp’s ground, which still reads on the chosen wash.</li>
+      <li><code>--border</code>, <code>--input</code>, <code>--control-line</code>: <span class="txt-medium">Hairline; firmer hairline; a control’s ring.</span> Rows are split by <code>--border</code>; fields are edged by <code>--input</code>; switches, checkboxes and radios by <code>--control-line</code> (half the ink in the dark, so they don’t read as disabled).</li>
+      <li><code>--foreground</code>, <code>--muted-foreground</code>, <code>--fg-dim</code>: <span class="txt-medium">Ink, secondary ink, the quietest ink.</span> All three keep 4.5:1 on the desk, a sheet and an inset.</li>
+      <li><code>--link</code>: <span class="txt-medium">A link.</span> Blue and underlined, in running text and on <code>a.link</code> and <code>button.link</code>. Blue fill (<code>--primary</code>) is kept for the one primary button of a view.</li>
+      <li><code>--ring</code>, <code>--focus-ring</code>: <span class="txt-medium">Keyboard focus.</span> A 2 px outline 2 px out in the link’s blue; <code>--focus-ring</code> is the two-ring shadow for what draws its edge with <code>box-shadow</code>.</li>
+      <li><code>--highlight</code>: <span class="txt-medium">The yellow marker.</span> Only on what waits for the person reading: the count in the bar, "Waiting for you", a decision’s status line. Never decoration.</li>
+      <li><code>--pending</code>, <code>-border</code>, <code>-sheet</code>: <span class="txt-medium">Amber.</span> The edge and the tint of a decision card that waits for the reader, the credit ring nearing its limit, a run bead waiting on you.</li>
+      <li><code>--hue-green</code>, <code>--hue-blue</code>, <code>--hue-orange</code>: <span class="txt-medium">State.</span> Green done, blue working, orange used up; <code>--agent-face</code> draws the agent faces in <code>--hue-blue</code> in the light theme and in ink in the dark. A dot or a bead, always beside a word. <code>--destructive</code> is red: errors, an expired question, red buttons.</li>
+      <li><code>--sheet-shadow</code>, <code>--lift</code>, <code>--lift-menu</code>: <span class="txt-medium">Paper and what floats over it.</span> Sheets lie on the desk with <code>--sheet-shadow</code>; toasts, menus and dialogs lift.</li>
+      <li><code>--space-0-5</code> to <code>--space-12</code>: <span class="txt-medium">2, 4, 6, 8, 12, 16, 24, 32, 48 px.</span> Every gap, padding and margin is one of them; a raw length is left only where it is not a gap (an icon’s size, a calculation, the 1rem that keeps iOS from zooming a field).</li>
+      <li><code>--text-2xs</code> to <code>--text-3xl</code>: <span class="txt-medium">The type sizes.</span> 13 px is <code>--text-xs</code>, 15 px the body.</li>
+      <li><span class="txt-medium">Breakpoints:</span> three widths only, 40, 48 and 64rem, written as ranges (<code>width &lt; 40rem</code>, <code>width &gt;= 48rem</code>, <code>width &gt;= 64rem</code>); a short window is <code>height &lt;= 50rem</code>. Script reads the same values (<code>side_panel</code>'s <code>(width &gt;= 64rem)</code>).</li>
+      <li><span class="txt-medium">Colors outside the stylesheets:</span> <code>Palette</code> reads the tokens from <code>_global.css</code>, so the browser’s <code>theme-color</code> (<code>ThemesHelper</code>, the paper of the page’s place) and the mail layout use the same values. The static error pages in <code>public/</code> share <code>public/error.css</code>, written with the same token names; a test holds its colors to <code>Palette</code>.</li>
+      <li><code>--font-sans</code>, <code>--font-mono</code>, <code>--font-credit</code>: <span class="txt-medium">Inter, Geist Mono, IBM Plex Mono.</span> Inter for everything read; Geist Mono for keys and code; IBM Plex Mono only through <code>--credit</code> and <code>--credit-small</code>, the small labels.</li>
+      <li><code>--time-xs/s/m/l</code>, <code>--curve-out</code>, <code>--curve-in-out</code>: <span class="txt-medium">80, 150, 220, 400 ms.</span> Transitions on hover and focus; anything that moves by itself only under <code>prefers-reduced-motion: no-preference</code>.</li>
+      <li><code>--radius-sm/md/lg/xl</code>: <span class="txt-medium">3, 6, 8, 12 px.</span> Stamps 3, buttons 6, fields and insets 8, sheets, menus, dialogs and toasts 12. The pointer comes from <code>reset.css</code> for every label, summary and button; a component never sets <code>cursor</code>.</li>
+    </ul>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Typography</h2>
+    <p class="sheet__title">A page title, 27 px at 600</p>
+    <p class="sheet__heading">A section heading, 19 px at 600</p>
+    <h3>A smaller heading, 17 px at 600</h3>
+    <p>Body text is Inter at 15 px; 400 and 600 do the separating, never a third weight for emphasis. Titles are big and left-aligned. A <a href="#">link inside a paragraph</a> is blue and underlined, and so is any <code>a.link</code>.</p>
+    <p class="txt-muted">Muted text for what supports the line above it.</p>
+    <p>Geist Mono is for keys and code: <kbd class="kbd">Z</kbd> on a key, inline <code>code</code>. The small labels are IBM Plex Mono, through <code>--credit</code> (13 px) and <code>--credit-small</code> (11 px); see Credit labels below. A <code>.label</code> that wraps onto a second line keeps 1.4 between its lines while a one-line label stays as tall as before.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Brand</h2>
+    <p class="txt-muted">The logo is a hard hat and the name: the hat in two yellow masses, shell and brim, in <code>--brand-hat</code>, the marker’s yellow, on either theme, then "foreman" drawn as outlines in <code>currentColor</code> (<code>layouts/_brand_wordmark</code>). The hat stands a little taller than the letters and dips just under their baseline. <code>layouts/_brand</code> links it; <code>--brand-height</code> sets its height. It stands at the left of the bar and above the sign-in sheet.</p>
+    <div class="cluster">
+      <%= render "layouts/brand", path: "#sg_brand_icons" %>
+    </div>
+    <p class="txt-muted" id="sg_brand_icons">Where the name has no room, the app icon is the hat alone on a near-black tile, in fixed colors. <code>icon.svg</code>, <code>icon-32.png</code>, <code>icon-192.png</code> and <code>icon.png</code> keep the rounded tile; <code>apple-touch-icon.png</code> and <code>icon-maskable.png</code> are full squares for the home screen, which cuts the shape itself. The app draws no icon of its own.</p>
+    <div class="cluster">
+      <%= image_tag "/icon.svg", width: 32, height: 32, alt: "icon.svg" %>
+      <%= image_tag "/icon-32.png", width: 32, height: 32, alt: "icon-32.png" %>
+      <%= image_tag "/apple-touch-icon.png", width: 60, height: 60, alt: "apple-touch-icon.png" %>
+      <%= image_tag "/icon-maskable.png", width: 64, height: 64, alt: "icon-maskable.png" %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Buttons</h2>
+    <p class="txt-muted">One blue primary button per view, at the end of what it acts on; the rest are outline or ghost, and a link is often better than either. 36 px tall, 6 px corners, words rather than icons; pressed, a button sinks half a pixel. <code>--sm</code> is 32 px with 13 px type (the size beside a heading or in a row), <code>--xs</code> 24 px; under a coarse pointer every button grows to 44 px. Focus is a 2 px blue outline 2 px out, the edge itself never changes. Order: the primary first in a card’s answer (Approve, then Deny), last at the foot of a form (Cancel, then Save). A <code>button.link</code> looks like <code>a.link</code>.</p>
+    <div class="cluster">
+      <button class="btn">Save</button>
+      <button class="btn btn--outline">Edit</button>
+      <button class="btn btn--ghost">Snooze</button>
+      <button class="btn btn--destructive">Delete account</button>
+      <button class="btn btn--outline btn--destructive-text">Delete project</button>
+      <button class="btn btn--link">Try again</button>
+      <a class="btn btn--outline" href="#">A link that looks like a button</a>
+      <button type="button" class="link">A button that looks like a link</button>
+    </div>
+    <div class="cluster">
+      <button class="btn btn--xs">Try it</button>
+      <button class="btn btn--sm">New chat here</button>
+      <button class="btn">New agent</button>
+      <button class="btn" disabled>Send</button>
+      <button class="btn btn--ghost btn--icon btn--sm" aria-label="Close" title="Close"><%= icon :x %></button>
+    </div>
+    <p class="txt-muted">The layout’s first element is <code>.btn.skip-link</code>, a link to <code>#main</code> that appears when tabbed to; every page’s <code>&lt;main&gt;</code> has <code>id="main"</code>.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Stamps and badges</h2>
+    <p class="txt-muted">A stamp names a kind: a decision’s (<code>Decision#kind_label</code>), a rehearsal run, the default model. 13 px at 500 in <code>--link</code> on the flag wash (<code>--sheet-flag</code>, the landing’s flag), 3 px corners, so it still reads on a chosen row’s <code>--sheet-chosen</code>. The option a question recommends says “Recommended” on a neutral badge (<code>.badge</code>), never on the marker, which stays for what waits for the reader.</p>
+    <div class="cluster">
+      <% Decision::KINDS.each_value do |kind| %><span class="stamp"><%= kind %></span><% end %>
+      <span class="stamp">Rehearsal</span>
+      <span class="badge">Recommended</span>
+    </div>
+    <p class="txt-muted">A badge is a plain state in a row: the current plan, a role, who may see a layer. The same flag in ink on a 7% ink wash; <code>--outline</code> drops the wash for a ring in the muted ink. A row says a state as a credit word with <code>.settings__flag</code>: a person’s role (<code>role_flag</code>), a connection’s Connected after a green dot or Broken in red.</p>
+    <div class="cluster">
+      <span class="badge">Current</span>
+      <span class="badge badge--outline">Only you</span>
+      <%= role_flag sample.teammate %>
+      <span class="settings__flag settings__flag--on">Connected</span>
+      <span class="settings__flag settings__flag--broken">Broken</span>
+    </div>
+    <p>A keyboard shortcut is <kbd class="kbd">Z</kbd> <kbd class="kbd">Enter</kbd>, in mono, and hidden on touch screens.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>The marker</h2>
+    <p class="txt-muted">The yellow marker (<code>mark.mark</code>, <code>--highlight</code>; purple in the dark) is the loudest thing in the app and is spent on one meaning: something waits for the person reading. A hard-edged stroke behind ink at 600, never rounded, never a chip. It marks the count of decisions in the bar (<code>decisions/count</code>), "N decisions are waiting for you" on home, "Waiting for you" on a chat’s row and an agent’s state, the waiting group on Agents, a project’s waiting decisions, Now’s count on Decisions and the status line of a decision card that is the reader’s to decide. Someone else’s decision, a decided card, a heading or a feature never carry it.</p>
+    <div class="cluster">
+      <%= render "decisions/count", count: 4 %>
+      <%= render "decisions/count", count: 0 %>
+      <mark class="mark">Waiting for you</mark>
+    </div>
+    <p><mark class="mark">2 decisions</mark> are waiting for you. A marker inside a sentence marks only the words that wait.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Credit labels</h2>
+    <p class="txt-muted">The small labels of the app are credits, like the attribution line under a quote: IBM Plex Mono through <code>font: var(--credit)</code> (13 px) or <code>var(--credit-small)</code> (11 px), always with <code>letter-spacing: 0</code>, in <code>--muted-foreground</code>. They carry counts, times, sources, a row’s note and a section’s note (<code>.sheet__note</code>, <code>.sheet__row-note</code>). Uppercase only on a short static label that names a group, such as the overline over a title (<code>.sheet__overline</code>), a period on Chats or a group of the agent form’s triggers; never on a status, a value, a name, an email or a sentence, which keep their own case.</p>
+    <div class="styleguide__credits">
+      <p class="sheet__overline">Step 1 of <%= FirstAgent::STEPS %></p>
+      <p class="sheet__note">12 chats · 3 agents</p>
+      <p class="sheet__row-note">Sarah Miller · 4m</p>
+      <p class="sheet__note">sarah@acme.example</p>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Forms</h2>
+    <p class="txt-muted">A form reads like a well-set paper form: a label, the field, one plain sentence of help under it (<code>.field__hint</code>), and one blue primary action at the end. A field is a white well with a firmer hairline (<code>--input</code>) and 8 px corners; the label, the well and the blue focus outline carry it, not its edge. A select’s arrow is drawn in <code>--muted-foreground</code>, so it reads in the dark. A checkbox or a radio is always the app’s own <code>.checkbox</code>, never the browser’s, ringed in <code>--control-line</code>. A select that should read as text keeps the real <code>select</code> on top at opacity 0, as the reply box’s model does.</p>
+    <p class="txt-muted">A form the server sends back with errors needs only <code>&lt;%= field_error form, :name %&gt;</code> under each field: the field itself gets <code>aria-invalid="true"</code> and points at that message (<code>&lt;field id&gt;_error</code>, after a hint it already points at) by itself (<code>config/initializers/field_error_proc.rb</code>). The first field to fix also gets <code>autofocus</code>, and the <code>autofocus</code> controller around it puts the cursor there again each time the server sends the form back, since a page that morphs in doesn’t focus by itself. <code>application/errors</code> sums the errors up above the form:</p>
+    <% refused = sample.account.agents.new(name: "").tap(&:validate) %>
+    <div class="styleguide__form">
+      <%= render "errors", errors: refused.errors, title: "Couldn’t set up the agent" %>
+      <%= sample_leaving_the_page_unfocused do %>
+        <%= form_with model: refused, url: "#", class: "styleguide__form" do |form| %>
+          <div class="field">
+            <%= form.label :name, "Name", class: "label" %>
+            <%= form.text_field :name, class: "input" %>
+            <%= field_error form, :name %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    <form class="styleguide__form" action="#">
+      <div class="field">
+        <label class="label" for="sg_email">Email</label>
+        <input class="input" type="email" id="sg_email" placeholder="name@company.example" aria-describedby="sg_email_hint">
+        <p class="field__hint" id="sg_email_hint">Your sign-in code goes to this address.</p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="sg_role">Role</label>
+        <select class="input" id="sg_role">
+          <% User::ROLES.each_value do |role| %><option><%= role %></option><% end %>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="sg_notes">Note</label>
+        <textarea class="input" id="sg_notes" placeholder="Is there anything the agent should know?"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="label" for="sg_disabled">Account</label>
+        <input class="input" type="text" id="sg_disabled" value="Only owners can change this" disabled>
+      </div>
+
+      <label class="label"><input class="checkbox" type="checkbox" checked> Also tell me about decisions by email</label>
+      <label class="label"><input class="checkbox" type="checkbox"> Send the weekly summary</label>
+      <label class="label"><input class="checkbox" type="radio" name="sg_plan" checked> Monthly</label>
+      <label class="label"><input class="checkbox" type="radio" name="sg_plan"> Yearly</label>
+      <label class="label"><input class="switch" type="checkbox" role="switch" checked> Web search</label>
+      <label class="label"><input class="switch" type="checkbox" role="switch"> Edit without asking</label>
+
+      <div class="cluster">
+        <button class="btn btn--outline" type="reset">Cancel</button>
+        <button class="btn" type="button">Save</button>
+      </div>
+    </form>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Progress</h2>
+    <p class="txt-muted">A 6 px bar with round ends: <code>--primary</code> over a 9% ink track. A meter that warns (the usage limits) recolors the fill and nothing else; the credits pool on Billing, the context used beside a chat and the instructions' length use the same bar.</p>
+    <progress class="progress" max="100" value="40" aria-label="Usage"></progress>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Signing in</h2>
+    <p class="txt-muted">Signed out, the pages (sign in, the code, the account choice, sign up, joining, and the payment simulation in development) are <code>render layout: "auth" do … end</code> (<code>application/_auth</code>): the wordmark at the top left of the desk and one narrow sheet (<code>main.sheet.auth__sheet</code>, 28rem) under it. Inside: <code>.auth__header</code> with a 27 px <code>h1.auth__title</code> and a muted <code>.auth__lede</code>, a paper-colored <code>.auth__note</code> when something needs saying, the <code>.auth__form</code> whose one blue button fills the width at 44 px (<code>.auth__action</code>), "or" between hairlines before Google or Microsoft where they are set up (<code>.auth__or</code>), and the <code>.auth__footer</code>. Accounts to choose from are rows with a hairline between (<code>.auth__account</code>, initials on a tile). Every title and button speaks plainly ("Sign in", "Send code", "Sign in with Google"). A refused address or code stays on the page, marked on its field in red with the reason under it (<code>aria-invalid</code>, <code>.field__error</code>), never only in a slip; the reason never says whether an account exists. A join link followed while signed out titles the sign in after the account being joined, and a recipe link for someone in several accounts asks which account to set the agent up in. The static error pages in <code>public/</code> are the same sheet drawn without the asset pipeline, on <code>public/error.css</code>: wordmark, a credit "Error 404", a plain title, one sentence and an underlined way home. These pages own their <code>&lt;main&gt;</code>, so they are drawn here as a specimen:</p>
+    <div class="auth styleguide__auth">
+      <div class="sheet auth__sheet">
+        <header class="auth__header">
+          <p class="auth__title">Sign in or create an account</p>
+          <p class="auth__lede">Enter your email address and we’ll send you a code. If you have an account, you’ll sign in. If not, we’ll set one up together.</p>
+        </header>
+        <form class="auth__form" action="#">
+          <div class="field">
+            <label class="label" for="sg_auth_email">Email</label>
+            <input class="input" type="email" id="sg_auth_email" placeholder="name@company.example">
+          </div>
+          <button type="button" class="btn auth__action">Send code</button>
+        </form>
+        <div class="auth__others">
+          <p class="auth__or">or</p>
+          <button type="button" class="btn btn--outline auth__action"><%= brand_logo(:google) %> Sign in with Google</button>
+        </div>
+      </div>
+      <div class="sheet auth__sheet">
+        <header class="auth__header">
+          <p class="auth__title">Which account do you want to open?</p>
+          <p class="auth__lede">You’re signed in as <%= sample.identity.email_address %>.</p>
+        </header>
+        <nav class="auth__accounts" aria-label="Sample accounts">
+          <% sample.identity.memberships.each do |membership| %>
+            <a class="auth__account" href="#"><span class="auth__mark" aria-hidden="true"><%= membership.account.initials %></span><span class="auth__account-name"><%= membership.account.name %></span></a>
+          <% end %>
+        </nav>
+        <footer class="auth__footer auth__footer--split">
+          <a class="link" href="#">Create a new account</a>
+          <button type="button" class="auth__link">Sign out</button>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Alerts and insets</h2>
+    <p class="txt-muted">Nothing white and shadowed sits inside a sheet. Something set apart on a sheet is an inset: a paper-colored area (<code>--secondary</code>, or <code>--panel</code> where it must stand out more) with 8 px corners and no shadow, as the shortcuts list, a note above a form or a decision’s reasons. An alert (<code>.alert</code>) is a 16 px icon in the muted ink, a title at 600 and a muted sentence; a destructive one turns only its icon and title <code>--destructive</code>, and the form errors of <code>application/errors</code> (<code>.alert.errors</code>, under Forms above) sit on the red wash. Inside a sheet an alert becomes such an inset (an agent’s broken connection on its page); on the desk, where home shows the credit warning and a broken connection, it is a small white sheet of its own. Alerts are written inline where they show, so these are specimens:</p>
+    <div class="desk styleguide__desk">
+      <div class="desk__page styleguide__page">
+        <div class="alert" role="status">
+          <%= icon :info %>
+          <p class="alert__title"><%= credit_usage_headline(User::CreditUsage::Limit.new(kind: :account, spent: 900, total: 1_000, renews_on: Date.current.next_month.beginning_of_month)) %></p>
+          <div class="alert__description"><p>100 credits left. <a class="link" href="#">Add credits</a>.</p></div>
+        </div>
+        <div class="sheet sheet--narrow stack">
+          <div class="alert alert--destructive" role="alert">
+            <%= icon :circle_alert %>
+            <p class="alert__title">Connection broken: <%= sample.broken_connection.display_name %></p>
+            <div class="alert__description"><p>The agent is running without these tools. <a class="link" href="#">Reconnect on the Connections page</a>.</p></div>
+          </div>
+          <div class="alert" role="status">
+            <%= icon :info %>
+            <p class="alert__title">No model is available right now</p>
+            <div class="alert__description"><p>Try again in a little while.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Empty state</h2>
+    <p class="txt-muted">An empty list says what would be there and how it fills, in place of the rows: inside a sheet <code>.empty</code> is plain and left-aligned, a 17 px title at 600 (<code>.empty__title</code>, left out when the heading above already names the thing) over a muted sentence (<code>.empty__description</code>) that may end in a link to the first step. Standing alone on the desk it becomes a centered white sheet. The page’s own button stays in its header. Its only drawing is one of ours, an agent’s face (32 px) where agents would be (<code>.agents__empty</code> on Agents, <code>agents/runs</code> under an agent that hasn’t run); never a generic icon in a tile. In a settings section the empty state is one muted sentence, <code>.settings__empty</code>. Decisions' empty Snoozed (<code>decisions/none</code>), then two specimens:</p>
+    <%= render "decisions/none", view: "snoozed" %>
+    <div class="empty">
+      <h3 class="empty__title">No chats yet</h3>
+      <p class="empty__description">Hand over a task or ask a question, and the answers draw on what’s in the tools you connect. <a class="link" href="#">Start a new chat</a>.</p>
+    </div>
+    <p class="settings__empty">No MCP servers yet. Add a server your company runs or a provider gives you by its address.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter" id="sg_shell">
+    <h2>Shell: the desk, the bar and the jump panel</h2>
+    <p class="txt-muted">Nothing runs down the side of the page, and there is no app bar. A signed-in page is a desk (<code>desk_tag</code> in <code>layouts/application</code>, its paper tinted by the place through <code>.place--*</code> on <code>body</code>) with a plain bar along the top (<code>layouts/bar</code>) and one white sheet lying on it (<code>.desk__page</code> holding <code>main.sheet</code>). The bar holds the wordmark on the left; the places in the middle (<code>.bar__place</code>: Decisions, Chats, Agents, Projects), the one you are in drawn as a small white sheet with <code>aria-current="page"</code> (a 1 px frame in forced colors); and on the right "Search or jump to" (<code>.bar__jump</code>, a white field with ⌘ K, a square below 64rem that keeps the name in its <code>aria-label</code>), the credit label and the person’s initials, which open the person’s menu (Settings, Keyboard shortcuts, Help and support, the person’s accounts from <code>layouts/bar/accounts</code>, New account, Sign out). Decisions carries the number of decisions waiting for the reader in the yellow marker (<code>decisions/count</code>, counted in SQL by <code>User#decisions_waiting_count</code> without loading them; with none waiting, "None waiting" is left to screen readers), broadcast to every <code>.decisions-count</code> on the reader’s pages. The place marked, and the paper’s tint, follow where the page lives: its first parent in <code>crumbs</code> (a chat an agent ran is under Agents, a project’s chat under Projects), or on a page without parents the place it names itself, <code>place_in "agents"</code>; a page that names none is home (<code>SheetHelper#place</code>). The bar is <code>--bar-height</code> tall (on <code>:root</code>, so the toaster outside the desk reads it too). Below 64rem the places move to a row of their own that scrolls sideways and the bar grows to two 44 px rows; under a finger every target is 44 px. A guest’s bar holds only Chats, the search and their initials, on one row on a phone too. Here is the real one, for Sarah, over a page with one parent:</p>
+    <div class="styleguide__desk">
+      <%= desk_tag sample.reader do %>
+        <%= render "layouts/bar" %>
+        <%= render "layouts/jump_panel" %>
+        <div class="desk__page">
+          <nav class="crumbs" aria-label="Breadcrumbs"><a class="crumbs__sheet" href="#">Projects</a></nav>
+          <div class="sheet sheet--narrow project">
+            <header class="sheet__header">
+              <div class="sheet__titles">
+                <p class="sheet__title"><%= sample.budget.name %></p>
+                <p class="project__audience"><%= project_audience(sample.budget) %></p>
+                <p class="project__description"><%= sample.budget.description %></p>
+              </div>
+            </header>
+          </div>
+        </div>
+        <%= render "layouts/keyboard_shortcuts" %>
+      <% end %>
+    </div>
+
+    <p class="txt-muted">"Search or jump to" in the bar above (or ⌘ K) opens the real jump panel (<code>layouts/jump_panel</code>, made by <code>drawer_tag</code>; the <code>jump-panel</code>, <code>list-filter</code> and, per project, <code>disclosure</code> controllers; a guest’s is <code>layouts/guest_jump_panel</code>): one white sheet 40rem wide under the bar, the full width less 16 px on a phone, with two sheets peeking out below it like the brief on the front page, fading in 8 px down over <code>--time-s</code> (still under reduced motion). It is a modal dialog: a backdrop covers the desk, which holds still and is <code>inert</code>; focus starts in the search; Escape empties the search first and closes the panel second; Tab out of either end, a click on the backdrop, ⌘ K again or the one "Close" close it too, and focus goes back to where it was, or to the bar’s button. The search (<code>list-filter</code>) narrows the list by names as you type (a credit such as a project’s name never matches), word by word; a project stays when its name or one of its rows matches, a closed project opens while you search, and when nothing matches a sentence says so (<code>.jump-panel__nothing</code>) and Enter searches every chat. With a query, Enter and the first ↓ go to the best match. Typing on a row goes back into the search. ↓ from the search steps into the rows, ↑ from the first row goes back; J and K open the panel from anywhere and walk it; → and ← open and close a project; the dot opens the focused row’s menu; ⌥ ↓ and ⌥ ↑ open the next and the previous chat in its order without opening it.</p>
+    <p class="txt-muted">The head holds the search, a borderless line at 19 px underlined in the focus blue, "Close" with Esc beside it, and under them the All · Chats · Agents choice as words (<code>.jump-panel__view</code>, radios named in <code>JumpPanel::VIEWS</code>; the chosen one underlined on the head’s rule, remembered in a cookie; it changes only the list, never the page). Then Pinned, and the list: All is the projects, each a name at 600 over its agents and newest chats, then the chats in no project; Chats and Agents are the newest first. Every list ends in an underlined <code>.jump-panel__more</code> link. Group labels (<code>.jump-panel__label</code>) are credits and name their <code>nav</code> through <code>aria-labelledby</code>; they are not headings. Rows (<code>.jump-panel__row</code>) are ruled by hairlines like the sheet’s lists: a name, an agent’s face, and in mono the project it lives in when the list is not the project’s own, and "Paused". Actions are words, never icons (<code>.jump-panel__action</code>): a chat or an agent has "Edit", which opens its menu; a project has "New chat", "New agent", "Settings" for whoever manages it and "Hide" or "Show" (<code>.jump-panel__toggle</code>, remembered in a cookie); the list of projects has "New project". With a pointer they show while the row is pointed at, focused or its menu open; a closed project keeps its "Show"; under a finger they always show, a project’s on a line under its name. Rename and move load their form from the server (<code>chats/titles/edit</code>, <code>chats/projects/edit</code>, <code>agents/names/edit</code>, <code>agents/projects/edit</code>) into the panel’s one dialog (<code>layouts/jump_panel/dialogs</code>, its <code>turbo-frame#dialog_form</code>), which opens once the form has arrived and closes when the form is accepted. The open page’s row is the chosen sheet (<code>--sheet-chosen</code>) with its name at 600; a focused row is ringed; pointing underlines the name. A project shows, in the marker (<code>.jump-panel__waiting</code>), how many decisions wait for the reader inside it. Names change live through <code>NavigationNamesChannel</code> (a project’s name everywhere it shows, <code>[data-project-name]</code>, the credits of rows in other lists too) and a chat’s title through its stream.</p>
+
+    <p class="txt-muted">The credit label (<code>layouts/bar/credit_label</code>, inside <code>layouts/bar/credit</code>) stands in the bar between the search and the person and says in mono words what is left of the more pressing of the account’s credits and the person’s monthly limit (<code>User::CreditUsage#most_pressing</code>): "20,500 credits left" (only the number and "credits" on a narrow phone), muted. It warns only when it must: <code>--pending-text</code> from 90% or under 50 credits (<code>--low</code>), <code>--hue-orange-text</code> with "Out of credits" or "Monthly limit reached" when used up (<code>--out</code>). An account with no plan and no credit reads a calm "No plan". A click opens the credit usage as a light popover like the person’s menu (<code>.usage-panel</code>, a <code>.menu</code>, a bottom sheet under 40rem): the plan, "Credit usage", each limit (<code>.usage-limit</code>) with when it renews, a <code>.progress</code> bar, the share used and the credits in mono; without a plan or credit, one sentence that says so. For an owner, the usage details and, without a plan, Choose a plan. The label for a limit with plenty left, one running low, an account used up and a budget used up:</p>
+    <div class="cluster">
+      <% sample.credit_limits.each do |limit| %>
+        <%= render "layouts/bar/credit_label", limit: limit %>
+      <% end %>
+    </div>
+
+    <p class="txt-muted">Keyboard shortcuts (<code>shortcuts</code> controller on the desk, listening before the page’s own keys) are listed in <code>layouts/keyboard_shortcuts</code>, a <code>.dialog.shortcuts</code> opened by <kbd class="kbd">?</kbd> or "Keyboard shortcuts" in the person’s menu above (<code>commandfor</code> and <code>command="show-modal"</code>): groups (<code>.shortcuts__group</code>) of <code>.shortcuts__row</code>s, each a label and its <code>.kbd</code>s from <code>shortcut_keys</code> (alternatives joined by "or") or <code>shortcut_pair</code> (forward, back). ⌘ and ⌥ read Ctrl and Alt off a Mac. Single keys work only outside text fields, menus and dialogs; the ⌥ and ⌘ chords work while typing. G and a letter go to a place; on Decisions, J and K move through the queue instead of the jump panel, and the card’s own keys stay as they are. A person can turn single keys off on their profile; then only the chords, Esc, Enter and the arrows work, and the list, the person’s menu and the Decisions card show only those.</p>
+    <div class="cluster">
+      <button type="button" class="btn btn--outline btn--sm" commandfor="keyboard_shortcuts" command="show-modal" aria-haspopup="dialog">Open keyboard shortcuts</button>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Sheet, crumbs and rows</h2>
+    <p class="txt-muted">Every page is one sheet: <code>&lt;main id="main" class="sheet"&gt;</code>, 60rem for lists and overviews, <code>.sheet--narrow</code> (46rem) for documents, forms and conversations, <code>.sheet--wide</code> (78rem) only when two columns truly need it (Decisions). Its padding grows with the window from 16 to 48 px. A page may instead lay several small sheets on the desk when they are separate things, as home does; it never puts a white box inside a white sheet.</p>
+    <p class="txt-muted">A page with a parent names it in the view, <code>crumbs [ "Projects", projects_path ], [ project.name, project ]</code> (<code>SheetHelper#crumbs</code>, whose first parent is one of Decisions, Chats, Agents, Projects and Settings); a top-level page names its place with <code>place_in</code>. The parents peek out above the sheet as stacked tabs of paper (<code>.crumbs__sheet</code>), the nearer one wider, and open their page. Settings pages get theirs from <code>settings/page</code>. In a chat only the nearest parent shows on a phone or a short window.</p>
+    <p class="txt-muted">Inside: <code>.sheet__header</code> holds <code>.sheet__titles</code> (an optional <code>.sheet__overline</code> credit, the 27 px <code>.sheet__title</code> that names the thing, an optional muted 17 px <code>.sheet__lede</code> that says what you do here) and <code>.sheet__actions</code> at the top right, small buttons or the page’s one primary. Then <code>.sheet__section</code>s 48 px apart, each under a 19 px <code>.sheet__heading</code> that may end in a credit <code>.sheet__note</code> or a link. Lists are <code>.sheet__rows</code>: rows divided by hairlines, never boxes; a <code>.sheet__row</code> is a link or a line with the name at 600 (<code>.sheet__row-name</code>, underlined under the pointer) and a credit note at the end (<code>.sheet__row-note</code>). Lists that switch between subsets put plain words over the rows (<code>.lists</code>, the current one washed, at 600; Chats underlines it instead) beside a search (<code>.list-search</code>); a list that runs on ends in <code>application/older_page</code>. The anatomy, as a specimen:</p>
+    <div class="desk styleguide__desk">
+      <div class="desk__page">
+        <nav class="crumbs" aria-label="Sample breadcrumbs">
+          <a class="crumbs__sheet" href="#">Projects</a>
+        </nav>
+        <div class="sheet sheet--narrow">
+          <header class="sheet__header">
+            <div class="sheet__titles">
+              <p class="sheet__overline">An overline</p>
+              <p class="sheet__title">The page’s name</p>
+              <p class="sheet__lede">A sentence that says what you do on this page.</p>
+            </div>
+            <div class="sheet__actions"><a class="btn btn--outline btn--sm" href="#">Settings</a></div>
+          </header>
+          <div class="sheet__section">
+            <p class="sheet__heading"><span>A section</span> <a class="link sheet__note" href="#">All</a></p>
+            <div class="sheet__rows">
+              <a class="sheet__row" href="#"><span class="sheet__row-name">A row</span><span class="sheet__row-note">Sarah Miller · 4m</span></a>
+              <a class="sheet__row" href="#"><span class="sheet__row-name">Another row</span><span class="sheet__row-note">Yesterday</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Settings</h2>
+    <p class="txt-muted">Settings (<code>profiles/show</code>) is an index on one narrow sheet: two groups, You and the account, each a heading, one sentence on whom it affects and entries that read as sentences (<code>.settings-index__entry</code>: the page’s name as a link at 600, a dash, what you do there, and its state as a credit at the end). Every settings page is <code>render layout: "settings/page", locals: { page: :security, lede:, actions: } do … end</code>, naming itself by its key in <code>personal_settings_pages</code> or <code>account_settings_pages</code>: a <code>.sheet.sheet--narrow.settings</code> under the "Settings" crumb, its name as the title and its lede in the sheet’s header, its sections, and at its foot the other pages as plain links in their two groups (<code>settings/pages</code>, <code>.settings-pages</code>, the open one in ink at 600). That layout owns the page’s <code>&lt;main&gt;</code>, so the sample below draws its header by hand around the real sections and <code>settings/pages</code>.</p>
+    <p class="txt-muted">A section is <code>render layout: "settings/section", locals: { title:, description:, count:, actions:, id:, autosave:, destructive: }</code>: a 19 px heading with its count (a credit) or small buttons at the end, one muted sentence, then usually a <code>.settings__group</code>, rows split by hairlines with nothing around them. A section that deletes or leaves (<code>destructive: true</code>) is named as a noun phrase ("Deleting the account", "Deleting the project", "Leaving the account"), says in one sentence what is lost, and puts its outlined destructive button under that sentence, never beside the heading; "Delete account" opens a dialog that asks for the account’s name (<code>accounts/deletion</code>, <code>accounts/deletion_form</code>). A row is <code>render layout: "settings/row", locals: { title:, description:, note:, id:, row_id:, media:, below:, choice:, attention: }</code> with its control in the block: <code>choice: true</code> makes the whole row the label of its switch, checkbox or radio; <code>media:</code> puts a logo or an <code>.avatar</code> before the text; <code>note:</code> is a credit; <code>below:</code> opens under the row. On People a person’s row (<code>users/member</code>, <code>users/guest</code>) holds their role as a credit word (<code>role_flag</code>) and, for whoever may manage them (<code>User#manageable_by?</code>), a "…" menu (<code>users/member_menu</code>: Make owner or Make member, Remove from account). A field is a <code>.settings__field</code> (a label, then <code>.settings__field-control</code> with its hint), a group’s last row may be a <code>.settings__footer</code> (a sentence and a quiet button, as under the join link), a <code>details.settings__fold</code> folds a choice into one row that says what is chosen (the default model), and the irreversible ones go last in a <code>destructive: true</code> section.</p>
+    <p class="txt-muted">With <code>autosave: true</code> (<code>autosave_data</code>) every form in the section marked <code>data-autosave-target="form"</code> saves itself through Turbo (<code>requestSubmit()</code>) and has no save button: a switch, checkbox, radio, select or file at once, text once typing pauses (600 ms) or the field loses focus, one save at a time. The credit beside the heading says "Saving…", then "Saved" or "Not saved", and a screen reader hears it once. The controller answers with the <code>Autosave</code> concern: its <code>update</code> turbo stream with 200, or with 422 when refused, and that stream morphs the form back in with <code>field_error</code> and <code>aria-invalid</code>; a form with no stream gets 204 or 422. A morph never overwrites a form with changes not yet sent, nor the field being typed in. Only a server that can’t be reached shows a red sentence under the group with "Try again". Changes not yet sent when the page goes away leave with <code>navigator.sendBeacon</code>. Autosaving forms with constraints carry <code>novalidate</code>, so the server, not the browser, says what’s wrong. A form whose half-typed value would be refused or sent, such as an address or a secret, keeps its button.</p>
+
+    <div class="sheet sheet--narrow settings">
+      <header class="sheet__header">
+        <div class="sheet__titles">
+          <p class="sheet__title"><%= settings_page(:people).name %></p>
+          <p class="sheet__lede">Here you see the members and guests of the <%= sample.account.name %> account.</p>
+        </div>
+      </header>
+
+      <%= render layout: "settings/section", locals: { title: "In this account", id: "members", count: pluralize(sample.account.users.active.count, "person", plural: "people") } do %>
+        <div class="settings__group">
+          <%= render partial: "users/member", collection: sample.account.members.alphabetically, as: :user %>
+          <%= render partial: "users/guest", collection: sample.account.users.guest, as: :guest %>
+        </div>
+      <% end %>
+
+      <%= render "users/join_link" %>
+
+      <%= render layout: "settings/section", locals: { title: "Account name", id: "account", autosave: true } do %>
+        <%= render "accounts/name_form", account: sample.account %>
+      <% end %>
+
+      <%= render layout: "settings/section", locals: { title: "Default model", id: "default_model", autosave: true } do %>
+        <div class="settings__group">
+          <details class="settings__fold" open>
+            <summary class="settings__row">
+              <%= render "profiles/assistants/default_model_summary", model: sample.account.default_chat_model, count: ChatModel.available.size %>
+            </summary>
+            <%= render "account/default_models/form", account: sample.account, models: ChatModel.available, selected: sample.account.default_chat_model, server_model: nil %>
+          </details>
+        </div>
+      <% end %>
+
+      <%= render "accounts/deletion" %>
+
+      <%= render "settings/pages", current: settings_page(:people) %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Connections</h2>
+    <p class="txt-muted">Connections (<code>connections/index</code>) is a settings page: a search that narrows the services as you type (<code>list-filter</code>, <code>.search</code>), then a credit per category over a <code>.settings__group</code> of service rows (<code>connections/services</code>, a <code>connections/service</code> per row). A connected row says Connected or Broken with a <code>.settings__flag</code> after its name and holds its account line, "Reconnect" when broken and "Remove"; any other row holds Connect, which opens <code>connections/connect</code>: what the service’s sign-in page will ask, what happens to what it reads, Cancel · Continue. A service that takes a token opens its form under the row (<code>details.service--form</code>). A chat offers the same services in <code>connections/picker</code>, a wide dialog with its own search. In a row the logo sits on a small white tile held by the sheet’s ring; elsewhere <code>.integration-logo</code> is bare. Logos are each brand’s own full-color mark (<code>integration_logo</code>, <code>brand_logo</code>), never recolored. Sarah’s, with GitHub and HubSpot connected and Jira broken:</p>
+    <div class="sheet sheet--narrow settings">
+      <%= render "connections/services", connections: sample.connections_by_integration %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Billing</h2>
+    <p class="txt-muted">Billing (<code>billings/show</code>) chooses a plan with one component (<code>plans.css</code>): selectable rows (<code>.plans</code>, a <code>billings/plan</code> each, <code>.plan__row</code>, the chosen one on the blue wash, its radio the app’s <code>.checkbox</code>) beside a quieter panel with the price as a figure, what the plan gives, what every plan has, the total for the team and the button. The front page draws the same picker as a sheet of its own on the paper (<code>.plans--sheet</code>, <code>pages/home/pricing</code>), its panel flush with the sheet’s right edge; the picker breaks to two columns on a container query (<code>min-width: 36rem</code>), so it fits wherever it lies. The pool is one meter (<code>.credits</code>): what is left as a figure, a thin <code>progress</code>, what was spent as a credit line. Figures that are read, not compared, are <code>.settings__fact</code>s; an amount at the end of a row is <code>.credits__amount</code>. Acme on Standard, three people:</p>
+    <div class="sheet sheet--narrow settings">
+      <div class="plans" style="--plan-count: <%= Plan.all.size %>">
+        <% Plan.all.each do |plan| %>
+          <%= render "billings/plan", plan: plan, chosen: plan.key == sample.account.plan.key, current: plan.key == sample.account.plan.key,
+                seats: sample.account.seats, default_model: sample.account.default_chat_model %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Projects</h2>
+    <p class="txt-muted">Projects (<code>projects/index</code>) is a list sheet: each project a row (<code>projects/row</code>, <code>.projects__row</code>) of its name at 600, the marker when decisions wait inside it, its description, and a credit of who sees it, its chats and its agents; the account’s own project comes first. A project (<code>projects/show</code>) is a narrow sheet under the "Projects" crumb: its name as the title, who sees it as a credit (<code>.project__audience</code>), its description, "Settings" at the top right for whoever manages it; then Chats, Agents, People (or "People and guests") and "Instructions and templates" as sections whose heading carries a count and the section’s own action (<code>.project__heading</code>: "New chat here" is the page’s one primary, "New agent here" an outline button), rows of <code>.sheet__rows</code>, and a muted sentence under the people on what they can read (<code>.project__hint</code>). Its settings (<code>projects/edit</code>, <code>projects/fields</code>) save as you type, the status in the header’s actions; who sees it is a pair of radio rows (<code>.project-form__choice</code>), the people a list of checkbox rows (<code>projects/person</code>), and deleting it is a last, separate section.</p>
+    <nav class="sheet__rows projects__list" aria-label="Sample projects">
+      <% sample.projects_listed.each do |project, waiting, agents| %>
+        <%= render "projects/row", project: project, waiting: waiting, agents: agents %>
+      <% end %>
+    </nav>
+    <%= form_with model: sample.budget, url: "#", class: "styleguide__form" do |form| %>
+      <%= render "projects/fields", form: form, project: sample.budget %>
+    <% end %>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Instructions</h2>
+    <p class="txt-muted">What a person, a project or the account tells the assistant is written in the same <code>.instructions</code> form (<code>profiles/assistants/instructions</code>, through <code>profiles/instructions/form</code>, <code>projects/instructions/form</code> and <code>account/instructions/form</code>), on Assistant, a project’s Instructions and the account’s own: a plain textarea with a placeholder of examples, and under it, while it is empty, a sentence offering headings with an inline link-button "Add these headings" that keeps the line height (<code>instructions</code> controller), and how much of the limit is used as a thin bar and a credit. It saves itself (<code>autosave</code>). Assistant also lists what the assistant remembered as rows with "Forget" and "Forget all" in the group’s footer, and folds what the account sets for everyone into rows (<code>.settings__fold</code>).</p>
+    <div class="styleguide__form">
+      <%= render "profiles/instructions/form", user: sample.reader %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Dialog and menu</h2>
+    <div class="cluster">
+      <div data-controller="dialog">
+        <button class="btn btn--outline" data-action="dialog#open">Change your name</button>
+        <%= dialog_tag aria: { labelledby: "sg_dialog_title" } do %>
+          <div class="dialog__content">
+            <header class="dialog__header">
+              <h2 class="dialog__title" id="sg_dialog_title">Change your name</h2>
+              <p class="dialog__description">Your team sees this name in chats and decisions.</p>
+            </header>
+            <div class="field">
+              <label class="label" for="sg_dialog_name">Full name</label>
+              <input class="input" type="text" id="sg_dialog_name" value="<%= sample.reader.name %>">
+            </div>
+            <footer class="dialog__footer">
+              <button class="btn btn--outline" data-action="dialog#close">Cancel</button>
+              <button class="btn" data-action="dialog#close">Save</button>
+            </footer>
+            <button class="dialog__close" data-action="dialog#close" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+          </div>
+        <% end %>
+      </div>
+
+      <%= button_to "Delete (asks first)", "#", class: "btn btn--destructive", form: { data: { turbo_confirm: "Delete this item? You can’t undo this." } } %>
+
+    </div>
+    <p class="txt-muted">A dialog is <code>dialog_tag</code> inside <code>data-controller="dialog"</code>; a sheet that slides over the page as a popover, such as the jump panel or a chat’s side panel, is <code>drawer_tag</code>, which holds focus inside it while it is open and closes it before Turbo caches the page or when its button is gone; a menu is <code>menu_tag id:</code> inside <code>data-controller="dropdown"</code>, its trigger naming it in <code>popovertarget</code>; it opens under the button that opened it, or above it, or to its other side, whichever has the room (CSS anchor positioning in <code>menu.css</code>; <code>--menu-inline-size</code> sets its width), and fades in over 150 ms moving away from that button (<code>dropdown</code> marks one that opened above it <code>menu--above</code>) and closes at once; a <code>menu--sheet</code> rises from the bottom on a phone. The real menus on this page: the person’s menu and the credit panel in the bar under Shell, the Projects menu on Chats, a person’s "…" on People, an agent’s "…" (<code>agents/menu</code>) on its page, and the reply box’s. A menu item that opens a dialog says <code>commandfor</code> and <code>command="show-modal"</code> and closes the menu first, so focus comes back to the menu’s button; one whose form needs the record loads it from the server with <code>data-turbo-frame="dialog_form"</code>. A long form takes <code>data: unsaved_changes_guard</code> (<code>dirty: true</code> when it opens already changed); once edited, leaving the page asks first. A form with <code>data-turbo-confirm</code> asks in the same dialog (<code>layouts/confirm</code>): the first sentence is the title, the rest the description, and the button repeats the pressed one’s label, red when the form deletes. Both are white sheets on <code>--lift-menu</code> with 12 px corners. A dialog is 32rem at most, 32 px inside (24 px on a phone), its title 19 px at 600 and its sentence muted, all left-aligned; the buttons sit at the end, stacked full width on a phone with the primary on top. A menu’s rows are 15 px with a 16 px muted icon, washed 6% ink under the pointer or the keyboard; the current one is at 600, a group’s name is a credit (<code>.menu__heading</code>), a delete is <code>--destructive</code> on its own wash.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Toasts</h2>
+    <p class="txt-muted">Flash messages drop in just under the bar as a white slip of paper (<code>layouts/toast</code>): <code>--card</code> with 12 px corners, lifted by <code>--lift-ramp</code>, its marks in <code>--hue-green</code> and <code>--hue-orange-text</code>. It sits <code>--bar-height</code> down, and while the page is at its top the page moves down to make room for it (<code>--toaster-room</code>, set by the <code>toast</code> controller), so it covers neither the bar nor the parents nor the title; 15 px 500, a tick for a notice and a ringed mark for an alert, and close by themselves after 10 seconds unless focus is inside. Shown in place here:</p>
+    <div class="styleguide__column">
+      <%= render "layouts/toast", type: :notice, message: "#{sample.agent.name} was created.", duration: 0 %>
+      <%= render "layouts/toast", type: :alert, message: "The file couldn’t be uploaded.", duration: 0 %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Home</h2>
+    <p class="txt-muted">Home (<code>chats/new</code>, <code>.home</code>) is the one page that lays several small sheets on the desk instead of one. At the top, straight on the desk, one question to the reader by first name (<code>.chat-start__greeting</code>, 38 px at 600, 27 px on a phone), the credit and broken-connection alerts as small white sheets, the reply box, and under it one quiet sentence naming the tools the assistant can look at (<code>chats/services</code>: "The assistant can look at these tools of yours: GitHub and HubSpot." or that it can look at none yet, then "Connect a tool" opening the service picker). Then the desk (<code>chats/desk</code>, two columns from 48rem only while the decisions sheet has the latest chats beside it; otherwise every pile takes the full width): the decisions waiting now as a sheet whose heading carries the marker (<code>.home__pile.sheet</code>), each opening in its own list on Decisions, the latest chats as rows straight on the desk, pinned first, and the projects as small cards (<code>.home__project</code>) with their counts and the marker when something waits inside. Each pile’s "Open all", "All" or "New project" is an ordinary underlined blue link (<code>.home__heading-link</code>). Last, until the person has an agent, <code>chats/welcome</code> says what the assistant can do; afterwards the recipes take its place.</p>
+    <div class="desk styleguide__desk">
+      <div class="home styleguide__home" data-controller="dialog">
+        <div class="chat-start home__start">
+          <header class="chat-start__opening">
+            <p class="chat-start__greeting">What should we work on today, <%= sample.reader.first_name %>?</p>
+          </header>
+          <%= render "chats/services", connections: sample.reader.available_connections.alphabetically %>
+        </div>
+        <%= render "chats/desk", decisions: sample.decision_queue, recent_chats: sample.recent_chats, projects: sample.reader.visible_projects.hq_first.alphabetically,
+              agent_counts: sample.reader.agent_counts_by_project, decision_counts: sample.reader.pending_decision_counts_by_project %>
+      </div>
+    </div>
+    <p class="txt-muted"><code>chats/welcome</code> (<code>.welcome</code>, also opened from the box’s "What can Foreman do?") is laid out like a section of the landing page, as wide as the desk above it: "What can I do?" at 19 px on the left, and the beats on the right, each opened by one plain sentence at 19 px 400 (an <code>h3</code>), 64 px apart. Agents first: "Write what you need, and I’ll set up the agent" is a blue underlined line that writes "Set up an agent for me: " into the box and takes it back when pressed again (pressed, it turns ink at 600); one recipe on a white sheet with the blinking face, its name and its tools' logos on one line, its summary, the one primary that tries it and "Trying it doesn’t change anything"; more recipes as hairline rows, the name an underlined ink link to its setup, a dash and what it still needs, and "Try it" as a word at the end. Then things to ask (<code>chats/prompts_to_ask</code>, the same rows as Decisions': underlined ink name, a dash and the question), tools to connect with "Connect" as a word, and last the sentence that leads to Decisions with its count on the marker, closed by a muted line about permissions. Actions are words, never boxed chips or outline buttons; no mono sentences. On a phone it is one column.</p>
+    <div class="desk styleguide__desk">
+      <div class="home styleguide__home">
+        <%= render "chats/welcome", user: sample.reader, recipes: Agent::RecipeSetup.to_try_for(sample.reader), integrations: sample.reader.unconnected_integrations.first(2),
+              decisions_waiting: sample.decision_queue.now.size %>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Reply box</h2>
+    <p class="txt-muted"><code>chats/composer</code> is the same box wherever something is asked: home, a chat, an agent’s page, an empty Decisions. What it offers comes from <code>Chat::Composer</code> (the model picker and the chosen model, the approval mode, whether web search is offered and on, the projects to start in), and what was typed comes back from the controller (<code>content:</code>). The box is a white well edged like a field (<code>--card</code>, an <code>--input</code> ring, 8 px corners); with focus inside, the ring turns <code>--ring</code> blue with a soft halo, and dragging a file over it washes it <code>--sheet-chosen</code>. Under it runs the bar of quiet 13 px word controls (<code>.composer__control</code>, a 6% wash under the pointer): "Add" opens a menu (<code>chats/composer/menu</code>: Attach files, Scan a document on touch screens, Dictate, Model and Approvals when the box is too narrow to show them, Project before a chat starts with its groups folding open (<code>disclosure</code>), Connections, Search the web where the account allows it, What can Foreman do?); "Web ×" while web search is on; "Changes: Ask first" for the approval mode where the chat and the account allow changes (<code>chats/composer/modes</code>); the model with its maker’s logo (<code>chats/composer/model_picker</code>: each model with its description, a neutral "Recommended" badge and its credits per answer, Thinking level and More models opening in place); then Dictate and "Send ↑", the one blue button, gray while the box is empty; "Stop" takes its place while an answer streams. Below 28rem the words fold into their icons. On a phone these menus rise as a sheet from the bottom (<code>.menu--sheet</code>). A "/" at the start of an empty box opens the command list (<code>chats/composer/commands</code>, anchored above the box with CSS anchor positioning): every control that carries <code>data-command-menu-target="command"</code> with its <code>data-label</code>, actions first, then the choices (Changes, the models); "New agent" before a chat starts, "Move to a project" and "Set up an agent from this chat" in one. What follows the slash filters it, ↑ ↓ move, Enter runs, Esc closes. <kbd class="kbd">⌘</kbd><kbd class="kbd">/</kbd> reaches the box from anywhere.</p>
+    <div class="styleguide__column">
+      <%= render "chats/composer", url: "#", scope: :message, placeholder: "Reply…", picks_model: true, prefix: "sg_composer" %>
+    </div>
+
+    <p class="txt-muted">The states the server draws, each the same partial: written (a draft the controller kept), with a file the app can’t read refused (<code>error:</code>; the same red line the <code>attachments</code> controller writes when a dropped file is refused), while an answer streams (a chat that is responding, with <code>stop_url:</code>, so a dark Stop takes send’s place under <code>chats/status</code>), while the chat waits for a decision (the status line above the box says so), and, before a chat starts, with "Allow edits" chosen and web search on (the Web chip, and a line about what searches cost). The states the browser adds stay with their controllers and are not drawn here: picked files as chips with a × (<code>attachments</code>), Turbo disabling send and marking the form busy while a message is on its way, and the microphone turning red and breathing while it listens (<code>dictation</code>).</p>
+    <div class="styleguide__column">
+      <figure class="styleguide__state">
+        <figcaption class="styleguide__caption" lang="en">Written</figcaption>
+        <%= render "chats/composer", url: "#", scope: :written, prefix: "sg_written", placeholder: "Reply…", content: "Summarize last week’s support requests by channel." %>
+      </figure>
+      <figure class="styleguide__state">
+        <figcaption class="styleguide__caption" lang="en">A file refused</figcaption>
+        <%= render "chats/composer", url: "#", scope: :refused, prefix: "sg_refused", placeholder: "Reply…", error: "report.exe #{Upload::UNSUPPORTED}" %>
+      </figure>
+      <% [ [ "Answering", sample.chat_in("responding") ], [ "Waiting for a decision", sample.chat_in("waiting_for_approval") ] ].each do |caption, chat| %>
+        <figure class="styleguide__state">
+          <figcaption class="styleguide__caption" lang="en"><%= caption %></figcaption>
+          <div class="chat-main styleguide__chat">
+            <%= render "chats/status", chat: chat, viewer: sample.reader %>
+            <%= render "chats/composer", url: "#", scope: caption.parameterize(separator: "_"), prefix: "sg_#{chat.status}", placeholder: "Reply…", stop_url: "#", chat: chat %>
+          </div>
+        </figure>
+      <% end %>
+      <figure class="styleguide__state">
+        <figcaption class="styleguide__caption" lang="en">Mode and Web</figcaption>
+        <%= render "chats/composer", url: "#", scope: :web, prefix: "sg_web", placeholder: "Hand over a task or ask a question", picks_model: true, starting: true, permission_mode: "edits", web_search: true %>
+      </figure>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Chat</h2>
+    <p class="txt-muted">A chat (<code>chats/show</code>) is one narrow sheet as tall as the window, under its parent’s crumb (Chats, the project or the agent): <code>chats/head</code> with the title as a button that renames it in place and "Details" at the right, which opens the side panel (<code>layouts/side_panel_toggle</code>), then a credit line of context (<code>.chat-head__context</code>: the project, who started it, who else reads it); the messages scroll in <code>.chat-scroll</code> in a 40rem column (<code>chats/messages</code>, a partial per message from <code>Message#to_partial_path</code>), the queue and the status follow, and the reply box sits at the sheet’s foot (<code>.chat-footer</code>). "Jump to the end" floats over the foot when the reader has scrolled up: a 32 px pill whose touch area grows to 44 px with <code>::after</code>, ending at the top of the reply box on a phone (<code>--chat-jump-overhang</code>). Read by someone who cannot write in it, the chat has no reply box (<code>.chat-main--readonly</code>). Every same-page refresh morphs, and a live stream survives it.</p>
+    <% chat = sample.conversation %>
+    <div class="desk styleguide__desk">
+      <div class="desk__page">
+        <div class="sheet sheet--narrow chat-main styleguide__chat-page">
+          <%= render "chats/head", chat: chat, mine: true, panel: false, panel_open: false %>
+          <div class="chat-reader">
+            <div class="chat-scroll">
+              <%= render "chats/messages", chat: chat, viewer: sample.reader %>
+              <%= render "chats/queue", chat: chat.tap { sample.queued_message }, viewer: sample.reader %>
+              <%= render "chats/status", chat: chat, viewer: sample.reader %>
+            </div>
+          </div>
+          <div id="composer" class="chat-footer">
+            <%= render "chats/composer", url: "#", scope: :chat_message, placeholder: "Reply…", picks_model: true, model: chat.chat_model, chat: chat %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="txt-muted">The asker’s message (<code>messages/user</code>) opens with a credit line, who asked and then the message’s actions, over an inset on the paper color with a hairline ring (<code>.message__said</code>, 17 px), its files as chips (<code>messages/attachments</code>). A new question sits 32 px under the answer before it. An answer (<code>messages/assistant</code>) is <code>.prose</code> straight on the sheet (<code>&lt;%= markdown(text) %&gt;</code>, sanitized), its headings starting at <code>h2</code> whatever level the model starts at; code wraps instead of scrolling and a table wider than the column scrolls sideways (<code>messages</code> controller). A message’s actions are words in credit type (<code>.message__action</code>): an answer’s Copy · Good answer · Bad answer · Answer again, a question’s Copy · Ask again, both asking before they drop what follows (<code>messages/retry</code>). The latest answer always shows its own; the rest appear while the pointer is over their message or it holds the focus. A message sent while an answer runs waits in the queue under the messages (<code>chats/queue</code>, <code>messages/queued_message</code>), drawn only for whoever sent it: the same inset with a plain hairline in the muted ink, "Queued · sent when the answer finishes" and "Undo".</p>
+    <p class="txt-muted">A step that called tools (<code>messages/tool_calls</code>) shows a <code>.tool-activity</code> line per tool while the answer is written (<code>messages/tool_activity</code>, from <code>Chat::ToolActivity</code>); the busy one carries the face of what it does and a passing light. A line is a <code>details.tool-group</code> that opens onto each <code>.tool-call</code> (<code>messages/tool_call</code>), its input as <code>.approval__fields</code> and its result. Once the answer is there the lines fold into <code>.tool-activity--folded</code> above it, under a summary that counts what it folds: the number of tools listed, then the searches, reads and code the visible lines ran ("Used 3 tools · 1 search · 1 read"). A finished turn never says "working…": a call that never got its result reads "didn’t finish". Under the answer (<code>messages/sources</code>) the links it used fold into <code>details.sources--folded</code>, files the answer’s code made stand as chips (<code>messages/output_files</code>, a picture above them), and a fact it remembered sits with "Forget" (<code>messages/memories</code>). A change that waits for a decision follows as its card (see Decision cards), and the status line under the messages says what the chat waits for (<code>chats/status</code>).</p>
+
+    <p class="txt-muted">A run opens with what started it instead of the instruction Foreman sent (<code>.message--event</code> in <code>messages/user</code>, from <code>run_start</code>): the trigger’s service logo bare at 14 px, or its icon when no service started it, "· Rehearsal" on a rehearsal; what came in folds under "Incoming data". The run of an agent’s, opened:</p>
+    <div class="messages styleguide__column">
+      <% sample.runs.first.transcript.each do |message| %>
+        <%= render message_partial_for(message, sample.reader), message: message, viewer: sample.reader %>
+      <% end %>
+    </div>
+
+    <p class="txt-muted">Under the messages, <code>chats/status</code> says what the chat is doing. Work in progress is a credit line with a typing face that a light passes over (1.4 s, only with motion allowed). A wait is a quiet line (<code>Chat::Wait</code>): to whoever answers or decides it carries the 32 px expecting face with its question mark and asks them in ink ("Waiting for your approval.", "Waiting for your answer."); the marker stays on the card above it. Everyone else reads whose answer or approval it waits on in the muted ink, without a face. A stopped answer says so; a failed one is an inset alert with "Try again". The working line is under Answering in the reply box above, the reader’s own wait in the chat above; someone else’s wait and a failure:</p>
+    <div class="styleguide__column">
+      <%= render "chats/status", chat: sample.chat_waiting_on_others, viewer: sample.reader %>
+      <%= render "chats/status", chat: sample.chat_in("failed"), viewer: sample.reader %>
+    </div>
+
+    <p class="txt-muted">Read by someone other than the person who asked, a call through that person’s own connection is a <code>.tool-call--withheld</code> row that doesn’t open, and the answer ends in <code>.sources--withheld</code>: whose sources it used, and "Ask again with my own sources", which opens a chat of the reader’s; once asked, a link leads there. David’s chat, read by Sarah:</p>
+    <div class="messages styleguide__column">
+      <% sample.withheld_answer.chat.transcript.each do |message| %>
+        <%= render message_partial_for(message, sample.reader), message: message, viewer: sample.reader %>
+      <% end %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Chats</h2>
+    <p class="txt-muted">The chats list (<code>chats/index</code>) is a list sheet: the title with a credit of how many (none when the list is empty, the empty state says it), "New chat" as its one primary, then Mine · All · Archive and a Projects menu (<code>chats/list_switcher</code>, <code>.lists</code>) beside the search; the chosen list is underlined at 2 px and the pointer only draws a hairline underline, so pointing never looks like choosing. In Mine the pinned chats come first under their own "Pinned" heading; then chats go under uppercase credit periods (<code>chats/groups</code>, <code>.chats__period</code>) as hairline rows (<code>chats/list_row</code>): the title, and a credit line with the marker "Waiting for you" when the chat waits for the reader, then Pinned (in All), the project, who started it and when; the context gives way with an ellipsis so the time always shows whole (<code>chat_row_credit</code>). "Archive" and "Delete" appear as credit words while the row is pointed at or focused, and always under a finger. A search shows each hit with the matched words at 600 and the line it was found in (<code>.chats__result</code>).</p>
+    <div class="sheet chats">
+      <div class="list-tools">
+        <%= render "chats/list_switcher", list: "mine", projects: sample.reader.visible_projects.alphabetically %>
+      </div>
+      <%= render "chats/groups", chats: sample.reader.chats.conversations.unarchived.recent, list: "mine", waiting: sample.reader.waiting_chat_ids %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Decision cards</h2>
+    <p class="txt-muted">A change, a draft, a question or an agent proposal that waits for a decision is one card (<code>messages/decision_card</code>, which picks <code>messages/approval</code>, <code>messages/tool_calls/ask_person</code>, <code>messages/tool_calls/propose_agent</code>, <code>messages/tool_calls/connect_service</code> or <code>messages/server_question</code>), an inset in the chat or on Decisions, never a shadowed box: on the paper color with 8 px corners. Its top (<code>messages/approval_top</code>) is one line of a 16 px sender (the connection’s logo, the agent’s face, a question mark) and the status, then the request as a 17 px heading at 600; then a note when the card needs one (<code>approval_note</code>: outside input, someone else’s project instructions, a fork), what it will do as term and value rows split by hairlines (<code>approval_rows</code>), "Technical details" folded, "Deny with a reason" folded (<code>messages/denial_reason</code>), and at the foot one line of assurance and the answer: Approve (the card’s one blue button) then Deny (ghost), and "Allow for this chat" where the chat may allow it. Only the one who decides (<code>Chat#deciders</code>) gets the amber: the card takes <code>--pending-sheet</code> with a <code>--pending-border</code> ring and the words of its status that say it waits for them ("Waiting for your approval", "A question for you"; <code>.approval__state</code>) the marker, with the source after it in muted text (" · GitHub"). Everyone else reads "Waiting for &lt;X&gt; to approve" in muted text on the plain paper card without buttons (<code>.approval--others</code>). Each reader gets the card drawn for them, a broadcast one on their own stream of the chat. A begun reason, an edited draft or an open "Why am I being asked?" survives a refresh (<code>keep-begun-work</code>). The card drifts in over 220 ms only with motion allowed; in forced colors its edge is an outline.</p>
+
+    <div class="styleguide__column">
+      <%= render "messages/decision_card", chat: sample.change.chat, tool_call: sample.change.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">Waiting on someone else: no marker, no decision buttons. David’s change, read by Sarah:</p>
+      <%= render "messages/decision_card", chat: sample.change_for_others.chat, tool_call: sample.change_for_others.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">A draft is a mail: address lines, then its text in <code>.approval__editor</code>, which whoever decides may change before approving it (<kbd class="kbd">E</kbd> on Decisions); the approval sends the text as changed. Everyone else, and the card once decided, read it as <code>.approval__mail-text</code> with its line breaks kept.</p>
+      <%= render "messages/decision_card", chat: sample.draft.chat, tool_call: sample.draft.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">An agent proposal (<code>Agent::Proposal</code>): the agent’s face as sender, its settings as facts, the instruction folded, Approve · Edit · Deny. Its status line says "Waiting for your approval" to whoever approves it; everyone else reads "Waiting for &lt;X&gt; to approve" on a quiet card without the buttons.</p>
+      <%= render "messages/decision_card", chat: sample.proposal.chat, tool_call: sample.proposal.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">A question (<code>Chat::Question</code>): its deadline, the sources it read, numbered options (a number key picks one on Decisions) with the recommended one carrying a “Recommended” badge and, inside the same option, its reason; "Write something else" for an answer of one’s own, and Deny, which closes it unanswered. Pointed at, an option takes the blue wash. Past its deadline the status keeps its marker (“A question for you”) and only the deadline line turns red, the one place that says so; it can still be answered.</p>
+      <%= render "messages/decision_card", chat: sample.question.chat, tool_call: sample.question.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", chat: sample.overdue_question.chat, tool_call: sample.overdue_question.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">The same question read by someone it doesn’t wait on: quiet, saying whose answer it waits on, the options as plain boxes, no way to answer, and a past deadline without the red.</p>
+      <%= render "messages/decision_card", chat: sample.question_for_others.chat, tool_call: sample.question_for_others.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">A question an MCP server asks while it works on a call (<code>messages/server_question</code>, <code>Chat::ServerQuestion</code>) goes to whoever decides for that connection, with the connection as sender and "A question for you · &lt;source&gt;". Its fields come from the server: text, a number, yes or no, one choice (a select, or numbered buttons when it is the only field), several choices (checkboxes). Send answers, Deny (ghost, after it) declines with an optional reason, the same box as a change’s. The reason goes to the model, never to the server.</p>
+      <%= render "messages/decision_card", chat: sample.server_question.chat, tool_call: sample.server_question.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">A server may ask the person to open a page instead: the whole address, since the server chose it, and "I opened the page" once they have.</p>
+      <%= render "messages/decision_card", chat: sample.page_to_open.chat, tool_call: sample.page_to_open.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">When a question needs a service the person hasn’t connected, the answer stops on a connect card (<code>messages/tool_calls/connect_service</code>): the service’s logo as sender, "Waiting for you to connect", and the same Connect as the connections page (<code>connections/connect</code>), which comes back to the chat, then "Not now". A broken connection offers "Reconnect" instead. Once the service is connected the answer carries on by itself.</p>
+      <%= render "messages/decision_card", chat: sample.connect_request.chat, tool_call: sample.connect_request.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">The same server question read by someone it doesn’t wait on: quiet, "Waiting for &lt;X&gt; to answer · &lt;source&gt;", what it asks for as a list, nothing to fill in.</p>
+      <%= render "messages/decision_card", chat: sample.server_question_for_others.chat, tool_call: sample.server_question_for_others.tool_call, viewer: sample.reader %>
+
+      <p class="txt-muted">Once decided, a change, a draft or a proposal stays where it was as the record (<code>signed: true</code>, <code>.approval--signed</code>): no paper, only a 2 px rule in <code>--input</code> down its left, the request at 500, the verdict in the status line ("Approved", "Denied") and who decided underneath (<code>tool_call_status</code>); no marker, no buttons. A question decided becomes a line: the folded activity reads “Question · Sarah Miller answered” beside a question mark, and opens on the question, its options and what was chosen in words (<code>ToolCallsHelper#tool_call_fields</code>), never its raw input.</p>
+      <% [ sample.approved, sample.denied ].each do |tool_call| %>
+        <%= render "messages/decision_card", chat: tool_call.message.chat, tool_call: tool_call, viewer: sample.reader, signed: true %>
+      <% end %>
+
+      <p class="txt-muted">A rehearsal (an agent’s Rehearsal, or a try before the agent exists) changes nothing: each change it would make stands as the same quiet record with "Rehearsal" in the status line and no buttons, saying it wasn’t made because this was a rehearsal (<code>rehearsed: true</code>).</p>
+      <%= render "messages/approval", chat: sample.rehearsed.message.chat, tool_call: sample.rehearsed, viewer: sample.reader, rehearsed: true %>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Decisions</h2>
+    <p class="txt-muted">Decisions (<code>decisions/index</code>) is one wide sheet (<code>decisions/sheet</code>): the title, and a lede that marks how many wait (<code>decisions_waiting_sentence</code>). Under it <code>.decisions__desk</code> holds the chosen card on the left, the URL (<code>?selected=</code>) saying which, and from 64rem the queue in a narrow column at its right behind a hairline (<code>decisions/queue</code>), sticky as the card scrolls; narrower the queue follows the card. The card (<code>decisions/card</code>, <code>article.decision</code>) opens on a head of the kind’s stamp, where it comes from and when, and Previous · 1 / N · Next (a step with nowhere to go stays as muted text hidden from screen readers, never a dead link); then the decision card itself, drawn larger and without its paper (the request at up to 27 px); then Snooze · Skip · Open chat as ghost buttons; then, for a change or a proposed agent, "Why am I being asked?" (<code>decisions/why</code>). Single keys: Enter or A approves, D denies, E edits a draft, 1–9 pick an option, Z snoozes, S skips, O opens the chat, J and K move, W opens the reasons; a swipe steps on a phone (<code>swipe</code>); below 48rem the keys are not shown.</p>
+    <p class="txt-muted">The queue’s two views are words, Now and Snoozed, each with its count in credit type, the current one at 600 with only its word underlined (<code>.decisions-queue__name</code>), and Now’s count on the marker whenever anything waits now, whichever view is open (<code>.decisions-queue__count--waiting</code>, <code>?view=snoozed</code>). What waits now is one rule, <code>Decision::Queue#now</code>: the bar’s count, home’s and Now’s all count it, and a snoozed decision counts only under Snoozed until its hour is up, when <code>Decision::Snooze::ReturnJob</code> brings it back and recounts. A link that names a decision opens that decision in the list it is in, whatever view the link says (<code>Decision::Queue#pick</code> and <code>#view_of</code>; the URL is corrected to the decision’s list); without a named decision a view opens the first of its own list. Skip and Snooze stay in the list they are pressed in. When the chosen list is empty while the other is not, the card’s place says so in plain words (<code>decisions/none</code>), never a card from the other list. A row (<code>decisions/item</code>, <code>.decision-row</code>) is what it does at 600, then a credit line of the kind’s stamp, its source and how long it has waited, then its target, its deadline ("Due tomorrow at 17:00", or "Was due November 30 at 17:00" once past, in the same muted type), or "Snoozed until 11:10". The target is clipped to one line here; the open decision shows it whole. The chosen row carries <code>aria-current</code> and the blue wash; the stamp keeps its flag on it. A snoozed card says the same at the end of its head (“· Snoozed until 11:10”). With nothing waiting the page is a calm narrow sheet: the done face and "Nothing is waiting for you.", the person’s agents with "Run now" (<code>decisions/agents</code>), and a reply box to give new work. Before the first agent, things to ask follow the box as rows split by hairlines (<code>chats/prompts_to_ask</code>, <code>.prompts</code>, shared with home’s welcome): the name as an underlined ink button that writes its question into the box (<code>suggestions</code> controller), a dash and the question itself in muted text (<code>StarterPrompt#gloss</code>); never boxed chips.</p>
+    <div class="sheet sheet--wide decisions" data-controller="decisions keep-begun-work">
+      <%= render "decisions/sheet", queue: sample.decision_queue, decision: sample.decision_queue.pick(sample.opened.id), view: "now" %>
+    </div>
+    <p class="txt-muted">"Open chat" (<kbd class="kbd">O</kbd>) opens the chat at the card itself (<code>#decision_&lt;card id&gt;</code>, a name only this link uses). There the <code>linked-decision</code> controller unfolds the steps of that turn that ran before it, each with its input and result, and holds the card in view, its foot at the foot of the chat, but never higher than the middle, so the last steps stay in view above it, through late broadcasts and catch-up, until the person scrolls, taps or presses a key. Opened any other way, a plain <code>#&lt;card id&gt;</code> such as a connection’s way back included, the chat starts as it always does, every step folded.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter" aria-labelledby="sg_agent_face">
+    <h2 id="sg_agent_face">Agent face</h2>
+    <p class="txt-muted">An agent is a box with two eyes, and nothing else: at 16 px there is room for no more, and it reads from across the room (<code>render "agents/face", state:, size:, prop:</code>). Ten states, each told by the shape of its eyes alone. <code>Agent::Face</code> says which one a run, an agent’s row or a running tool calls for; the frames are symbols in <code>agent_faces.svg</code>, drawn from the cell art in <code>Agent::Face::Drawing</code> by <code>bin/rails agent_faces:sprite</code>.</p>
+    <% faces = {
+      calm: [ "Idle, present", "Agent rows, a decided proposal, the welcome’s recipe" ],
+      peeking: [ "Looks at you", "A calm face in a link, a button or a row, pointed at or focused; never set by hand" ],
+      pondering: [ "Thinking", "A tool line whose tool does something else (code, a question); an agent row whose run is going" ],
+      reading: [ "Reading a source", "A tool line or run that reads or fetches; the front page’s first and third steps" ],
+      searching: [ "Searching", "A tool line or run that searches, finds or lists; the front page’s second step and a scene’s first beat" ],
+      typing: [ "Writing", "“Writing the answer…”, a tool that creates, writes or sends; a scene’s second beat" ],
+      expecting: [ "Waiting for you", "Only to whoever decides: their agent row and header, a proposal they approve, the status line under their chat" ],
+      done: [ "Finished", "A finished run, the calm Decisions, the front page after approval, a scene’s last beat" ],
+      failed: [ "Failed", "An agent whose last run failed" ],
+      paused: [ "Paused or stopped", "A paused agent’s row, a stopped run; dimmed to --fg-dim" ]
+    } %>
+    <div class="styleguide__specimen">
+      <table class="styleguide__faces">
+        <caption>Every state at 16, 32 and 48 px, then at 32 and 48 with its prop.</caption>
+        <thead>
+          <tr><th>State</th><th>16</th><th>32</th><th>48</th><th>32 · prop</th><th>48 · prop</th></tr>
+        </thead>
+        <tbody>
+          <% faces.each do |state, (means, where)| %>
+            <tr>
+              <td><code><%= state %></code> <span class="txt-medium"><%= means %></span><br><span class="txt-xs txt-muted"><%= where %></span></td>
+              <% [ 16, 32, 48 ].each do |size| %><td><%= render "agents/face", state: state, size: size %></td><% end %>
+              <% [ 32, 48 ].each do |size| %><td><%= render "agents/face", state: state, size: size, prop: true %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <ul class="styleguide__rules txt-muted">
+      <li>Sizes 16, 32 and 48 only, so each cell is whole pixels. Anywhere a face stands for an agent in running text or a row of a list it is 16 px and has no prop; an agent’s own row on Agents and its page’s title carry it at 32 in its prop slot.</li>
+      <li><code>prop: true</code> draws the 24 × 16 cell slot, at 32 or 48 px only: agent rows and titles, the waiting status line, the front page’s run track and the recipe scenes. Whatever the state, the slot keeps that width, so nothing moves when the state changes.</li>
+      <li>Color is <code>--agent-face</code>: in the light theme the blue (<code>--hue-blue</code>), in the dark theme the ink; a paused face is <code>--fg-dim</code>, and inside a solid button the face takes the button’s text color. The eyes are the ground showing through the box. Every state has eyes of its own, drawn large, and the box moves with them: tall bars at rest; a little larger, with a gleam, and the box still, when pointed at; one eye tall and one narrowed, tapping, when it waits on you; small and high while it thinks; square and low, stepping along the line, while it reads; square and off to a side while it searches; flat and low, the box dipping, while it writes; arched and hopped when done; crossed and slumped when failed; shut lines and slumped when paused. No mouth: the eyes carry the expression.</li>
+      <li>A state is never told by the face’s color: the dot and the word beside it (<code>agent_status</code>) say it. Expecting is drawn only for whoever decides, like the amber, and never without its question mark.</li>
+      <li>A face’s frames sit on one reel, stepped by one animation, so they swap at once. A calm face holds still until it is pointed at, so the faces at work stand out. With less motion every face holds its first frame; in forced colors it is drawn in <code>CanvasText</code>.</li>
+    </ul>
+    <div class="cluster">
+      <a class="btn btn--outline btn--sm" href="#sg_agent_face"><%= render "agents/face", size: 16 %> Agents</a>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Agents</h2>
+    <p class="txt-muted">Agents (<code>agents/index</code>) is a list sheet: the title, a lede on what agents do and "New agent" as its primary; All agents · My agents (<code>agents/list_tools</code>, <code>.lists</code>, names from <code>AGENT_LIST_NAMES</code>) beside a search that narrows the rows by name or instructions as you type (<code>list-filter</code>) and hides a group left empty. Agents go under their state as an uppercase credit (<code>agents/groups</code>, <code>Agent.by_list_state</code>, <code>.agents__state</code>: Waiting for you on the marker, Working, Failed, Ready, Paused), each a row (<code>agents/list_row</code>, <code>.agent-row</code>): the 32 px face in its prop slot (<code>Agent::Face.of_agent</code>), the name at 600, a credit of when it runs and when it last ran ("… failed" in red when that run failed, and the row then opens the agent at that run), and its project at the end.</p>
+    <div class="sheet agents" data-controller="list-filter">
+      <%= render "agents/list_tools", list: "mine", query: nil %>
+      <%= render "agents/groups", agents: [ sample.agent, sample.quiet_agent ], waiting_agent_ids: sample.reader.waiting_agent_ids %>
+    </div>
+
+    <p class="txt-muted">An agent (<code>agents/show</code>) is a narrow sheet under the "Agents" crumb. Its header (<code>agents/header</code>) is the face in its prop slot beside the name as the title, then a line of its state ("Waiting for your decision" on the marker, linking to Decisions, when a run waits on the reader, the one marker on the page; "Its last run … failed." in red with "See why" down to that run when the last run failed; then when it runs next, when it last ran, or "Paused"), and at the right Edit, Pause or Resume for whoever manages it and the "…" menu (<code>agents/menu</code>: pin, project, owner, delete). A broken connection or a watch that stopped follows as an inset alert. Then its facts (<code>agents/facts</code>, <code>dl.agent-facts</code>, one group named after the agent): When (in words, no icon), Uses (logos and names), What it does (its instructions, folded past a few lines with the <code>fold</code> controller), Result and Who sees it for its creator, each term a credit and each with a small "Change" link into the edit form; approvers and its webhook or email address follow when they apply (the address as wrapping mono text beside "Copy", "Renew addresses" under its note). Then "Ask something or run it now" with "Run now" and the reply box (sent empty, it runs the agent), and Runs with the same tabs as every list (<code>Agent::RUN_FILTERS</code>, <code>.lists</code>), scrolling sideways on a phone instead of wrapping.</p>
+    <div class="sheet sheet--narrow agent-sheet">
+      <%= render "agents/header", agent: sample.agent, waiting_on_you: true, runs_shown: true %>
+      <%= render "agents/handovers/dialog", agent: sample.agent, successors: [ sample.teammate, sample.colleague ] %>
+      <%= render "agents/facts", agent: sample.agent, mine: true %>
+      <section class="sheet__section agent-sheet__runs" aria-labelledby="sg_runs_title">
+        <h2 class="sheet__heading" id="sg_runs_title"><span>Runs</span></h2>
+        <div class="agent-sheet__log">
+          <%= render "agents/runs", agent: sample.agent, runs: sample.runs, timelines: sample.timelines, viewer: sample.reader %>
+        </div>
+      </section>
+    </div>
+
+    <p class="txt-muted">A run (<code>agents/run</code>, <code>.run-card</code>) is drawn for each reader on their own stream: the 32 px face of how it went in its prop slot, its time as a link over the whole card, a credit of what started it (a Rehearsal stamp for a rehearsal) and its status as a dot and a word (<code>run_status</code>, <code>agent_status</code>). Below, a log on a 1 px spine (<code>Chat::Timeline</code>): "On its own" with a bead per tool step, then "Your call" ("Asks first" to a reader who doesn’t decide for the agent). A bead is green when done or approved, blue and breathing while working, red when every call failed, amber only on a change waiting for the reader, plain otherwise. A run waiting on the reader says "Waiting for you" in ink at 600 and "Answer in Decisions" links there, with no marker of its own (the page header carries the one marker); to everyone else it says "Waiting for approval". What it cost closes the card as a credit. The statuses:</p>
+    <div class="cluster">
+      <%= agent_status "Working", :busy %>
+      <%= agent_status "Waiting for you", :awaiting %>
+      <%= agent_status "Waiting for approval" %>
+      <%= agent_status "Done", :finished %>
+      <%= agent_status "Failed", :failed %>
+      <%= agent_status "Stopped" %>
+    </div>
+
+    <p class="txt-muted">New agent (<code>agents/recipes/index</code>, <code>agents/gallery</code>) is a narrow sheet: "What should your agent do?", the reply box already saying "Set up an agent for me: " (it starts a chat where the assistant proposes the agent on a card), until the first agent a few examples to start from, then the recipes (<code>agents/recipes</code>, <code>Agent::RecipeGallery</code>): "For you" as recipe items, then until the first agent the areas with three recipes each and "All N recipes", and "All recipes". A recipe (<code>agents/recipe_card</code>) reads like the front page’s: its name as an underlined ink link, a dash and a plain gloss, then a credit line in words, its parts kept whole and parted by middle dots: when it runs, the tools it works with (named when one or two, "Any …" when more), why it is picked for you, and whether it is ready (green dot, "Ready") or what it still needs. The areas of "All" are the same tabs as every list (<code>.lists</code>). A recipe opens its setup (<code>agents/recipes/setups/new</code>, <code>Agent::RecipeSetup</code>): the same facts, the tools to pick or connect, and one "Set up the agent".</p>
+    <%= render "agents/recipes", gallery: sample.gallery, browse_in_place: false %>
+
+    <p class="txt-muted">The agent form (<code>agents/form</code>, on "Set up an agent yourself" and "Edit the agent"; its sections in <code>agents/form/_when</code>, <code>_uses</code>, <code>_does</code> and <code>_delivery</code>, what they list from <code>Agent::FormChoices</code>, which the controller hands over) is sections, each a heading over one plain sentence: When (one list of choice rows, <code>.agent-pick</code>: a radio, the mark, the name in 600 and "· what starts it" in muted text, the chosen row on the selected sheet’s wash like the plan picker’s; the first two without a heading, then the tool triggers under "In a tool" and the agent’s own addresses under "The agent’s addresses" in mono caps, from <code>Agent::TRIGGER_GROUPS</code>; once chosen the list folds to that one row, radio still filled, with "Change" at its right and its settings under it; <code>trigger-picker</code> controller), Uses (the person’s connections as the same rows with a tick box, signed-in account beside the name, ticked rows washed without the ring and joined into one band when neighbours; then one sentence naming the tools not yet connected with "Connect a tool", which opens the connect picker) and the model as the same row unwashed, its logo in the mark column, "· … per answer" beside its name and "Change" opening the reply box’s model menu, What it should do (the instructions with examples and, before the agent exists, "Try it first", which runs it once as a rehearsal), Result (where the result goes and when it tells you, two radio groups of the same rows) and Changes (named "Changes and web search" only where the account offers web search). A tool whose connection broke stays on its row, chosen if the agent uses it, saying "Broken" with "Reconnect" to Connections, so saving the form never drops it. Below 40rem a row’s name and note take a line each, without the dot. A form sent back with errors leaves the focus on the first field to fix, not on the side box. A sticky bar at the foot names the agent, credits what is filled in (CSS counters, no script) and holds Cancel beside the one blue "Set up the agent" or "Save"; on a phone it keeps only the credit and the button. Deleting the agent is a last, separate section of the edit page in the app’s one pattern: "Deleting the agent", a sentence of what is lost, the outlined "Delete agent" under it. Beside the new form on a wide screen, behind a button on a phone, "Set it up in a chat" fills the form from a description (<code>agents/draft</code>). The form shares its ids with the agent page above, so it is not drawn on this page; open an agent’s Edit to see it.</p>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>Public site</h2>
+    <p class="txt-muted">The front page sets its layout on <code>.site</code> (<code>site.css</code> and the <code>site_*.css</code> files) and takes every color, tracking and font from the app’s tokens: one blue for every action, a marker for emphasis, white sheets with a ring and a soft shadow instead of borders. Every type size and gap is a multiple of <code>--u</code>, which follows the window’s width, so type never changes size at a breakpoint; only the layout, the gutter and the pause between sections do. A section is <code>section.home-section &gt; .home-bounds</code>; a heading beside its text is <code>.home-prose</code>. Its plan picker is the app’s (Billing above). Its parts, as a specimen:</p>
+    <div class="styleguide__specimen">
+      <div class="site styleguide__site">
+        <div class="home-prose">
+          <h3 class="home-heading">A question the section answers?</h3>
+          <div class="home-prose__body">
+            <p class="home-lead">The short answer, a size up.</p>
+            <p>The longer answer in running text, with <mark class="home-mark">the marker</mark> on the words that matter, <a class="home-link" href="#sg_home">a link</a> and <a class="home-link home-link--ink" href="#sg_home">a link in a list of links</a>.</p>
+            <p class="home-caption home-muted">A caption under it.</p>
+          </div>
+        </div>
+
+        <div class="cluster" id="sg_home">
+          <a class="home-button home-button--signup" href="#sg_home"><%= render "agents/face", size: 32 %> Sign up</a>
+          <a class="home-button home-button--page" href="#sg_home">In a page</a>
+          <a class="home-button" href="#sg_home">In the bar</a>
+          <a class="home-button home-button--quiet" href="#sg_home">Quiet</a>
+          <span class="home-flag">Change</span>
+          <span class="home-credit">Credit</span>
+          <span class="home-credit home-credit--small home-muted">Small credit</span>
+        </div>
+
+        <div class="home-sheet styleguide__site-sheet">
+          <p class="home-subheading">A sheet</p>
+          <p>White on the page’s paper, held by a ring and a shadow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="separator">
+
+  <section class="styleguide__chapter">
+    <h2>First agent</h2>
+    <p class="txt-muted">The wizard a newcomer lands on (<code>first_agents/show</code>) is drawn without the bar: the wordmark at the top left, the steps already taken peeking out above as crumbs (each opens that step), and one narrow sheet per step (<code>first_agents/roles</code>, <code>first_agents/picks</code>, <code>first_agents/setup</code>) with a "Step 2 of 3" overline, the question as its title and one sentence under it. Roles and agents are hairline rows that read as links (<code>.first-agent__row</code>: the name at 600 and a muted gloss, an agent’s tools on a small picture before it, <code>first_agents/picture</code>); the last step puts the agent’s few fields and one blue "Start" on the sheet. "Skip, I’ll just chat" waits under the sheet as a plain link. The second step for someone in software:</p>
+    <div class="desk styleguide__desk">
+      <div class="desk__page">
+        <nav class="crumbs" aria-label="Sample earlier steps">
+          <a class="crumbs__sheet" href="#">What kind of work do you do?</a>
+        </nav>
+        <div class="sheet sheet--narrow first-agent__sheet">
+          <%= render "first_agents/picks", first_agent: sample.first_agent %>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

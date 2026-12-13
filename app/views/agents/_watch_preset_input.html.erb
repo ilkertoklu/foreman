@@ -1,0 +1,10 @@
+<%# locals: (agent:, key:, input:, required: false, permanent: nil) -%>
+<div class="field">
+  <%= label_tag "agent_watch_preset_inputs_#{key}", input[:label], class: "label" %>
+  <%= text_field_tag "agent[watch_preset_inputs][#{key}]", agent.watch_preset_input(key), id: "agent_watch_preset_inputs_#{key}",
+        class: "input", placeholder: input[:example], required: required, autocomplete: "off",
+        aria: { describedby: ("agent_watch_preset_inputs_#{key}_hint" if input[:hint]) }, data: { turbo_permanent: permanent } %>
+  <% if input[:hint] %>
+    <p class="field__hint" id="agent_watch_preset_inputs_<%= key %>_hint"><%= input[:hint] %></p>
+  <% end %>
+</div>

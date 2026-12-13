@@ -1,0 +1,32 @@
+<%# locals: () -%>
+<% waiting = [
+  { kind: :change, ask: "Add the credits for purchase #7", agent: "Support requests", since: "9 minutes ago" },
+  { kind: :change, ask: "Merge pull request: Fix the total on credit top-ups", agent: "Support requests", since: "25 minutes ago" },
+  { kind: :question, ask: "Which expense category should this receipt go under?", agent: "Expense receipts", since: "about 1 hour ago" },
+  { kind: :draft, ask: "Draft a reply", agent: "Support email replies", since: "about 2 hours ago" }
+] %>
+<section class="home-section" id="decisions" aria-labelledby="decisions_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="decisions_title">Where do you look while dozens of agents work?</h2>
+    <div class="home-prose__body">
+      <p class="home-lead">You look at Decisions, and nowhere else.</p>
+      <p>The changes agents want to make, the drafts they write and the questions they ask you all land in one queue. Each card says what the agent wants to do, what it will work with and which sources it read. You approve, deny with a reason or snooze it for later, on the web or on your phone.</p>
+
+      <figure class="home-queue home-sheet">
+        <figcaption class="home-queue__top">
+          <b>Decisions</b>
+          <span class="home-muted"><%= waiting.size %> decisions are waiting for you</span>
+          <span class="home-credit home-muted">Sample</span>
+        </figcaption>
+        <ol class="home-queue__rows">
+          <% waiting.each do |decision| %>
+            <li class="home-queue__row">
+              <span class="home-queue__kind"><span class="home-flag"><%= Decision::KINDS.fetch(decision[:kind]) %></span></span>
+              <span class="home-queue__ask"><b><%= decision[:ask] %></b> <span class="home-caption home-muted"><%= decision[:agent] %> · <%= decision[:since] %></span></span>
+            </li>
+          <% end %>
+        </ol>
+      </figure>
+    </div>
+  </div>
+</section>

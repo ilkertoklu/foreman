@@ -1,0 +1,5 @@
+<%# locals: (chat:, viewer: nil) -%>
+<% queued = viewer ? chat.queued_by(viewer).with_attached_attachments : [] %>
+<%= tag.div id: dom_id(chat, :queue), class: "queue", hidden: queued.none? do %>
+  <%= render partial: "messages/queued_message", collection: queued, locals: { chat: chat } %>
+<% end %>

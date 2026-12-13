@@ -1,0 +1,6 @@
+<%# locals: (project:) -%>
+<%= form_with model: project, id: "project_settings_form", class: "project-form__form", html: { novalidate: true }, data: { autosave_target: "form" } do |form| %>
+  <%= render layout: "projects/fields", locals: { form: form, project: project } do %>
+    <%= link_to "Done", project, class: "btn" %>
+  <% end %>
+<% end %>

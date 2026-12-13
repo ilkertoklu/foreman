@@ -1,0 +1,3 @@
+<%# locals: (message:, label:, confirmation:) -%>
+<%= button_to label, chat_message_retry_path(message.chat, message), class: "message__action", form_class: "message__retry",
+      form: { data: { controller: "picked-model", picked_model_model_picker_outlet: "#composer .model-picker", action: "formdata->picked-model#include", turbo_confirm: confirmation } } %>

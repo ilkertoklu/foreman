@@ -1,0 +1,23 @@
+<%# locals: (message:, viewer:) -%>
+<% turns = tool_turns_of(message.chat, viewer) %>
+<% if message.user? %>
+  <div id="<%= dom_id(message) %>" class="message message--user">
+    <header class="message__credit"><span class="message__by"><%= message.chat.creator.name %></span></header>
+    <div class="message__said">
+      <% if message.content.present? %>
+        <div class="message__text"><%= turns.disclosed(message) %></div>
+      <% end %>
+      <% if message.attachments.attached? %>
+        <ul class="message__files" aria-label="Attachments">
+          <% message.attachments.each do |attachment| %>
+            <li class="file-chip"><%= icon :file_text %><span class="file-chip__name"><%= turns.disclosed(message, attachment.filename.to_s) %></span></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <div id="<%= dom_id(message) %>" class="message <%= message.tool_call? ? "message--tools" : "message--assistant" %>" <%= tag.attributes(hidden: message.tool_call? && message.content.blank?) %>>
+    <div class="message__content prose" id="<%= dom_id(message, :content) %>"><%= markdown(message.content, disclosure: turns.disclosure(message)) if message.content.present? %></div>
+  </div>
+<% end %>

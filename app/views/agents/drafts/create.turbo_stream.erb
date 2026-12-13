@@ -1,0 +1,5 @@
+<%= turbo_stream.update "agent_draft_talk", partial: "agents/draft_talk", locals: { description: @description, error: @error, filled: @error.nil? } %>
+<%= turbo_stream.replace "agent_draft_composer", partial: "agents/draft_composer", locals: { description: @description, error: @error, project: @project } %>
+<% unless @error %>
+  <%= turbo_stream.replace "agent_form", partial: "agents/form", locals: { agent: @agent, choices: @choices, drafted: true, trial_url: agents_trials_path } %>
+<% end %>

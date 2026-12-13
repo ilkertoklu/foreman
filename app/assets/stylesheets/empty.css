@@ -1,0 +1,39 @@
+@layer components {
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+    text-align: start;
+
+    &:not(.sheet *) {
+      justify-items: center;
+      inline-size: min(100%, 46rem);
+      margin-inline: auto;
+      padding: var(--space-12) var(--space-6);
+      border: 1px solid transparent;
+      border-radius: var(--radius-xl);
+      background-color: var(--card);
+      box-shadow: var(--sheet-shadow);
+      text-align: center;
+    }
+  }
+
+  .empty > .agent-face { margin-block-end: var(--space-3); }
+
+  .empty__title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: var(--tracking-small);
+    text-wrap: balance;
+  }
+
+  .empty__description {
+    max-inline-size: 36rem;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+}

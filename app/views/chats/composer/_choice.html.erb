@@ -1,0 +1,10 @@
+<%# locals: (field:, value:, checked:, glyph:, label:, choice:, short: nil, note: nil, disabled: false, form: nil, action: nil, command: nil, keeps_menu_open: false) -%>
+<%= tag.label class: "menu__item composer__choice",
+      data: ({ command_menu_target: "command", on_hint: "Current", **command } if command) do %>
+  <%= radio_button_tag field, value, checked, id: nil, disabled: disabled, form: form, class: "visually-hidden",
+        data: { dropdown_target: "item", choice: choice, label: label, short: short, composer_menu_keeps_menu_open_param: (true if keeps_menu_open),
+                action: [ "click->composer-menu#choose", action ].compact.join(" ") } %>
+  <%= icon glyph %>
+  <span class="composer__menu-name"><%= label %><% if note %> <span class="composer__menu-note"><%= note %></span><% end %></span>
+  <%= icon :check, class: "composer__choice-check" %>
+<% end %>

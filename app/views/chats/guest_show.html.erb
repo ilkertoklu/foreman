@@ -1,0 +1,27 @@
+<% content_for :title, "#{@chat.display_title} · #{Current.account.name}" %>
+<% turbo_exempts_page_from_cache %>
+<%= turbo_stream_from @chat, :messages, :guests, channel: ChatStreamChannel, data: { controller: "stream-catch-up" } %>
+<% crumbs [ "Chats", chats_path ] %>
+
+<main id="main" class="sheet sheet--narrow chat-main chat-main--readonly">
+  <p id="<%= dom_id(@chat, :announcement) %>" class="visually-hidden" aria-live="polite"></p>
+
+  <header class="chat-head">
+    <h1 class="sheet__title"><%= render "chats/title", chat: @chat %></h1>
+    <p class="chat-head__context"><span class="chat-head__fact"><%= @chat.project.name %></span><span class="chat-head__fact">Shared with you by <%= @chat.creator.name %></span><span class="chat-head__fact"><span class="badge badge--outline">Read-only</span></span></p>
+  </header>
+
+  <div class="chat-reader" data-controller="autoscroll">
+    <div class="chat-scroll" data-autoscroll-target="scroller">
+      <%= render "chats/messages", chat: @chat, viewer: Current.user %>
+      <%= render "chats/guest_status", chat: @chat %>
+    </div>
+    <div class="chat-jump" hidden data-autoscroll-target="jump">
+      <button type="button" class="btn btn--outline btn--sm" data-action="autoscroll#jump"><%= icon :arrow_down %> Jump to the end</button>
+    </div>
+  </div>
+
+  <footer class="chat-footer">
+    <p class="chat-guest-note txt-muted txt-xs">As a guest you can read the replies, but you can’t write in the chat or see its tools and links.</p>
+  </footer>
+</main>

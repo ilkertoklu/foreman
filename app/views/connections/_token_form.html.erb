@@ -1,0 +1,12 @@
+<%# locals: (integration:, service:, connection:) -%>
+<%= form_with model: connection, url: connections_path(integration: integration.key, anchor: "integration_#{service.key}"), class: "service__form", id: "token_#{service.key}",
+      data: { turbo: false, controller: "submit-once", action: "submit-once#submit pageshow@window->submit-once#reset" } do |form| %>
+  <%= render "errors", errors: connection.errors, title: "Couldn’t connect" %>
+  <%= form.label :access_token, "#{integration.name} access token", class: "label", for: "token_#{service.key}_access_token" %>
+  <div class="service__token">
+    <%= form.password_field :access_token, id: "token_#{service.key}_access_token", class: "input", required: true, autocomplete: "off",
+          aria: { describedby: "token_#{service.key}_hint" } %>
+    <%= form.submit "Connect", class: "btn btn--sm" %>
+  </div>
+  <p class="field__hint" id="token_<%= service.key %>_hint">Create an access token in your <%= integration.name %> settings and paste it here. It’s stored encrypted.</p>
+<% end %>

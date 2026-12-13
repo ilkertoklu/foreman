@@ -1,0 +1,39 @@
+<% content_for :title, "Security · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :security, lede: "See the address you sign in with and the devices you’re signed in on." } do %>
+  <%= render layout: "settings/section", locals: { title: "Sign-in", id: "sign_in" } do %>
+    <div class="settings__group">
+      <%= render layout: "settings/row", locals: { title: "Email", id: "sign_in_email",
+            description: "You sign in to all your accounts with this address." } do %>
+        <span class="settings__value"><%= Current.identity.email_address %></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Sessions", id: "sessions_section", count: pluralize(@sessions.size, "session"),
+        description: "Every sign-in to any of your accounts is listed here. If you don’t recognize one, sign it out. Sessions unused for three months sign out on their own." } do %>
+    <div class="settings__group" id="sessions">
+      <% @sessions.each do |session| %>
+        <div id="<%= dom_id(session) %>">
+          <%= render layout: "settings/row", locals: { id: dom_id(session, :name),
+                title: safe_join([ session.device_name, (tag.span("This device", class: "settings__flag") if session == Current.session) ].compact, " "),
+                note: "#{l(session.created_at, format: :short)} · #{session.ip_address} · last used #{l(session.updated_at, format: :short)}" } do %>
+            <% if session == Current.session %>
+              <%= button_to "Sign out", session_path(script_name: ""), method: :delete, class: "btn btn--outline btn--sm", form: { data: { turbo: false } } %>
+            <% else %>
+              <%= button_to "Sign out", profile_session_path(session), method: :delete, class: "btn btn--outline btn--sm",
+                    aria: { describedby: dom_id(session, :name) } %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+      <% if @sessions.many? %>
+        <footer class="settings__footer">
+          <p>You stay signed in on this device.</p>
+          <%= button_to "Sign out everywhere else", profile_other_sessions_path, method: :delete, class: "btn btn--outline btn--sm",
+                form: { data: { turbo_confirm: "Sign out of every session except this device?" } } %>
+        </footer>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

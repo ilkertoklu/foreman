@@ -1,0 +1,21 @@
+<%# locals: (chat:, list:, waiting: false) -%>
+<div class="<%= class_names("chats__row", "chats__row--waiting": waiting) %>" id="<%= dom_id(chat, :row) %>">
+  <%= link_to chat, class: "chats__link", id: dom_id(chat, :link) do %>
+    <span class="chats__title"><%= chat.display_title %></span>
+    <span class="chats__credit">
+      <% if waiting %><mark class="mark chats__waiting">Waiting for you</mark><% end %>
+      <%= chat_row_credit chat, ("Pinned" if chat.pinned? && list == "all"), chat.project&.name, (chat.creator.name if chat.creator != Current.user) %>
+    </span>
+  <% end %>
+  <% if chat.editable_by?(Current.user) %>
+    <div class="chats__actions">
+      <% if chat.archived? %>
+        <%= button_to "Unarchive", chat_archival_path(chat), method: :delete, class: "chats__action", aria: { describedby: dom_id(chat, :link) } %>
+      <% else %>
+        <%= button_to "Archive", chat_archival_path(chat), class: "chats__action", aria: { describedby: dom_id(chat, :link) } %>
+      <% end %>
+      <%= button_to "Delete", chat, method: :delete, class: "chats__action chats__action--destructive",
+            aria: { describedby: dom_id(chat, :link) }, form: { data: { turbo_confirm: "Delete this chat for good?" } } %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,38 @@
+<%# locals: (chat:, tool_call:, viewer: nil, shortcuts: false) -%>
+<% server_question, deciders = Chat::ServerQuestion.new(tool_call, chat: chat), chat.deciders %>
+<% integration = Integration.find(tool_call.arguments["service"]) %>
+<% connected, broken = chat.connected_to?(integration), chat.broken_connection_to(integration) %>
+<% answering = deciders.include?(viewer) && !connected %>
+<% if (question = server_question.question) %>
+  <section class="<%= class_names "approval connect-request", "approval--others": !answering %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+    <%= render "messages/approval_top", tool_call: tool_call, sender: integration_logo(integration), title: server_question.text,
+          status: if connected then "Connected" elsif answering then "Waiting for you to connect" else "Waiting for #{one_of(deciders)} to connect" end %>
+
+    <p class="approval__note">
+      <% if connected %>
+        The answer is picking up where it left off.
+      <% elsif answering && broken %>
+        Your <%= integration.name %> connection is broken. Once you reconnect, the question picks up where it left off on its own.
+      <% elsif answering %>
+        Once you connect, the question picks up where it left off on its own.
+      <% else %>
+        Once it’s connected, the question picks up where it left off.
+      <% end %>
+    </p>
+
+    <% if answering %>
+      <footer class="approval__actions">
+        <p class="approval__assurance">If you’d rather not connect, the assistant answers without it.</p>
+        <div class="approval__answer">
+          <% if broken %>
+            <%= button_to "Reconnect", connection_reconnection_path(broken), params: { return_to: chat_path(chat, anchor: dom_id(tool_call)) }, class: "btn btn--sm",
+                  aria: { describedby: dom_id(tool_call, :title) }, form: { data: { turbo: false, controller: "submit-once", action: "submit-once#submit pageshow@window->submit-once#reset" } } %>
+          <% else %>
+            <%= render "connections/connect", integration: integration, described_by: dom_id(tool_call, :title), return_to: chat_path(chat, anchor: dom_id(tool_call)), classes: "btn btn--sm" %>
+          <% end %>
+          <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts, label: "Not now", params: { question_id: question.id } %>
+        </div>
+      </footer>
+    <% end %>
+  </section>
+<% end %>

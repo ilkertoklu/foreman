@@ -1,0 +1,57 @@
+<%# locals: () -%>
+<%= tag.header class: class_names("bar", "bar--guest": Current.user.guest?) do %>
+  <%= render "layouts/brand", path: root_path, classes: "bar__brand" %>
+
+  <nav class="bar__places" aria-label="Main menu">
+    <% if Current.user.guest? %>
+      <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place" %>
+    <% else %>
+      <%= nav_link_to decisions_path, place: "decisions", class: "bar__place" do %>
+        Decisions <%= render "decisions/count", count: Current.user.decisions_waiting_count %>
+      <% end %>
+      <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place" %>
+      <%= nav_link_to "Agents", agents_path, place: "agents", class: "bar__place" %>
+      <%= nav_link_to "Projects", projects_path, place: "projects", class: "bar__place" %>
+    <% end %>
+  </nav>
+
+  <div class="bar__tools">
+    <button type="button" class="bar__jump" popovertarget="jump_panel" aria-label="Search or jump to" aria-keyshortcuts="Meta+K Control+K" title="<%= shortcut_title "Search or jump to", %w[ ⌘ K ] %>">
+      <%= icon :search %> <span class="bar__jump-label">Search or jump to</span>
+      <span class="bar__keys" aria-hidden="true"><%= shortcut_key "⌘" %><kbd class="kbd">K</kbd></span>
+    </button>
+    <%= render "layouts/bar/credit", usage: Current.user.credit_usage if Foreman.billing? && !Current.user.guest? %>
+    <div data-controller="dropdown">
+      <button type="button" class="bar__person" popovertarget="user-menu" data-dropdown-target="trigger" aria-label="<%= Current.user.name %>, <%= Current.account.name %>" title="Account menu">
+        <span class="avatar" aria-hidden="true"><%= Current.user.initials %></span>
+      </button>
+      <%= menu_tag id: "user-menu", class: "bar__menu" do %>
+        <div class="menu__label bar__who">
+          <b><%= Current.user.name %></b>
+          <span><span data-account-name><%= Current.account.name %></span><%= " · Guest" if Current.user.guest? %></span>
+        </div>
+        <hr class="menu__separator">
+        <% if Current.user.guest? %>
+          <%= link_to profile_path, class: "menu__item", data: { dropdown_target: "item" } do %>
+            <%= icon :user %> Profile
+          <% end %>
+        <% else %>
+          <%= nav_link_to profile_path, place: "settings", class: "menu__item", data: { dropdown_target: "item" } do %>
+            <%= icon :settings %> Settings
+          <% end %>
+          <button type="button" class="menu__item bar__shortcuts" aria-haspopup="dialog" commandfor="keyboard_shortcuts" command="show-modal" data-dropdown-target="item" data-action="dropdown#close">
+            <%= icon :keyboard %> Keyboard shortcuts<% if Current.user.single_key_shortcuts? %> <span class="menu__shortcut" aria-hidden="true">?</span><% end %>
+          </button>
+        <% end %>
+        <%= mail_to_support class: "menu__item", data: { dropdown_target: "item" } do %>
+          <%= icon :circle_help %> Help and support
+        <% end %>
+        <%= render "layouts/bar/accounts" %>
+        <hr class="menu__separator">
+        <%= button_to session_path(script_name: ""), method: :delete, class: "menu__item", data: { dropdown_target: "item" }, form: { data: { turbo: false } } do %>
+          <%= icon :log_out %> Sign out
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

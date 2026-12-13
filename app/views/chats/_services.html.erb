@@ -1,0 +1,10 @@
+<%# locals: (connections:) -%>
+<p class="chat-start__services">
+  <% if connections.any? %>
+    The assistant can look at these tools of yours:
+    <%= to_sentence(connections.map { |connection| tag.span(class: "chat-start__service", title: [ connection.display_name, connection.signed_in_as ].compact.join(" · ")) { connection.display_name } }) %>.
+  <% else %>
+    The assistant can’t look at any of your tools yet.
+  <% end %>
+  <button type="button" class="chat-start__connect-service" aria-haspopup="dialog" data-action="dialog#open">Connect a tool</button>
+</p>

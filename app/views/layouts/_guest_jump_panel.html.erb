@@ -1,0 +1,34 @@
+<%# locals: () -%>
+<%= drawer_tag id: "jump_panel", class: "jump-panel", role: "dialog", aria: { label: "Search or jump to" },
+      data: { jump_panel_target: "panel", controller: "list-filter", list_filter_filtering_class: "jump-panel--searching", action: "keydown@window->jump-panel#typeIntoSearch:capture turbo:morph@document->list-filter#filter" } do %>
+  <%= turbo_stream_from Current.user, :navigation_names, channel: NavigationNamesChannel,
+    data: { controller: "stream-catch-up", stream_catch_up_shown_value: Current.user.navigation_names_version } %>
+
+  <div class="jump-panel__sheet">
+    <header class="jump-panel__head">
+      <div class="jump-panel__search" role="search">
+        <%= render "layouts/jump_panel/search_field", label: "Search the chats shared with you" %>
+      </div>
+      <%= render "layouts/jump_panel/close" %>
+    </header>
+
+    <p class="jump-panel__nothing" data-list-filter-target="none" hidden>None of the chats shared with you has this in its name.</p>
+
+    <div class="jump-panel__content" data-action="keydown.down->jump-panel#walkList keydown.up->jump-panel#walkList">
+      <nav class="jump-panel__group" aria-labelledby="jump_panel_shown">
+        <div class="jump-panel__label" id="jump_panel_shown">Shared with you</div>
+        <% if jump_panel.chats_shown_to_guest.any? %>
+          <% jump_panel.chats_shown_to_guest.each do |chat| %>
+            <div class="jump-panel__row" data-list-filter-target="item">
+              <%= link_to chat, class: "jump-panel__item", id: dom_id(chat, :jump_panel), aria: { current: ("page" if current_page?(chat)) } do %>
+                <span class="jump-panel__name" id="<%= dom_id(chat, :jump_panel_title) %>" data-list-filter-target="name"><%= chat.display_title %></span>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="jump-panel__empty">Chats shared with you will show up here.</p>
+        <% end %>
+      </nav>
+    </div>
+  </div>
+<% end %>

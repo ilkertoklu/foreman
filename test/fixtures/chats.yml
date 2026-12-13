@@ -1,0 +1,51 @@
+greeting:
+  account: globex
+  creator: dana_globex
+  model: fake
+  title: Good morning
+  permission_mode: edits
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  updated_at: <%= 1.day.ago.to_fs(:db) %>
+
+support_tickets_failed:
+  account: globex
+  creator: dana_globex
+  agent: support_tickets
+  trigger: webhook
+  model: fake
+  title: Open a support ticket · December 9, 09:00
+  status: failed
+  reply_error: The model provider is very busy right now. Try again in a little while.
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  updated_at: <%= 1.day.ago.to_fs(:db) %>
+
+ticket_request:
+  account: globex
+  creator: dana_globex
+  model: fake
+  title: Open a ticket for the invoice problem
+  status: waiting_for_approval
+  created_at: <%= 3.hours.ago.to_fs(:db) %>
+  updated_at: <%= 3.hours.ago.to_fs(:db) %>
+
+support_tickets_run:
+  account: globex
+  creator: dana_globex
+  agent: support_tickets
+  trigger: webhook
+  model: fake
+  title: Open a support ticket · December 10, 09:00
+  status: waiting_for_approval
+  created_at: <%= 2.hours.ago.to_fs(:db) %>
+  updated_at: <%= 2.hours.ago.to_fs(:db) %>
+
+weekly_report_run:
+  account: globex
+  creator: dana_globex
+  agent: weekly_report
+  trigger: manual
+  model: fake
+  title: Weekly support report · December 10, 10:00
+  status: waiting_for_approval
+  created_at: <%= 1.hour.ago.to_fs(:db) %>
+  updated_at: <%= 1.hour.ago.to_fs(:db) %>

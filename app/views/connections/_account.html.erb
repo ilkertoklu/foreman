@@ -1,0 +1,14 @@
+<%# locals: (connection:, service:) -%>
+<% part_of_another = service.name != connection.display_name %>
+<div class="service__account" id="<%= dom_id(connection) %>_<%= service.key %>">
+  <% if connection.signed_in_as %>
+    <p class="service__who"><span class="visually-hidden">Connected account: </span><%= connection.signed_in_as %></p>
+  <% end %>
+  <% if connection.broken? %>
+    <p class="service__failure"><%= connection.failure %>. Not used in chats since <%= l(connection.broken_at, format: :short) %>.</p>
+  <% elsif part_of_another %>
+    <p class="service__use">Comes with the <%= connection.display_name %> connection and is used in your chats.</p>
+  <% else %>
+    <p class="service__use">Used in your chats.</p>
+  <% end %>
+</div>

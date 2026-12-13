@@ -1,0 +1,68 @@
+<%# locals: (decision:, queue:, view:) -%>
+<% chat, tool_call = decision.chat, decision.tool_call %>
+<% single_keys = Current.user.single_key_shortcuts? %>
+<% pile = queue.pile(view) %>
+<% at = pile.index(decision) %>
+<% previous, following = (pile[at - 1] if at.positive?), pile[at + 1] %>
+<div class="decisions__open" data-controller="swipe"
+     data-action="touchstart->swipe#start:passive touchend->swipe#end:passive touchcancel->swipe#cancel:passive swipe:left->decisions#next swipe:right->decisions#previous">
+  <article class="decision" id="<%= dom_id(tool_call, :decision) %>" tabindex="-1" aria-labelledby="<%= dom_id(tool_call, :title) %>"
+           data-decisions-target="card" data-action="keydown.enter->decisions#approve:self">
+    <div class="decision__head">
+      <p class="decision__source">
+        <span class="stamp"><%= decision.kind_label %></span>
+        <span class="decision__from"><%= [ decision.origin, decision.source_name ].compact.join(" · ") %></span>
+        <span class="decision__time"><%= time_ago decision.waiting_since %></span>
+        <% if decision.snoozed? %>
+          <span class="decision__time">· Snoozed until <%= l decision.snoozed_until, format: "%H:%M" %></span>
+        <% end %>
+      </p>
+      <nav class="decision__pager" aria-label="Move between decisions">
+        <% if previous %>
+          <%= link_to "Previous", decision_view_path(previous, view), class: "decision__step", rel: "prev", title: (shortcut_title("Previous", "K") if single_keys), aria: { keyshortcuts: ("K" if single_keys) }, data: { decisions_target: "previous" } %>
+        <% else %>
+          <span class="decision__step" aria-hidden="true">Previous</span>
+        <% end %>
+        <span class="decision__position"><span class="visually-hidden"><%= decision.snoozed? ? "Snoozed decision" : "Decision" %> </span><%= at + 1 %> / <%= pile.size %></span>
+        <% if following %>
+          <%= link_to "Next", decision_view_path(following, view), class: "decision__step", rel: "next", title: (shortcut_title("Next", "J") if single_keys), aria: { keyshortcuts: ("J" if single_keys) }, data: { decisions_target: "next" } %>
+        <% else %>
+          <span class="decision__step" aria-hidden="true">Next</span>
+        <% end %>
+      </nav>
+    </div>
+
+    <%= render "messages/decision_card", chat: chat, tool_call: tool_call, viewer: Current.user, shortcuts: single_keys %>
+
+    <div class="decision__later">
+      <%= button_to decision_snooze_path(decision.id), class: "btn btn--ghost btn--sm", form_class: "decision__snooze", aria: { keyshortcuts: ("Z" if single_keys) }, data: { decisions_target: "snooze" } do %>
+        Snooze<% if single_keys %> <kbd class="kbd">Z</kbd><% end %>
+      <% end %>
+      <% if (skipped_to = queue.after(decision)) %>
+        <%= link_to decision_view_path(skipped_to, view), class: "btn btn--ghost btn--sm", aria: { keyshortcuts: ("S" if single_keys) }, data: { decisions_target: "skip" } do %>
+          Skip<% if single_keys %> <kbd class="kbd">S</kbd><% end %>
+        <% end %>
+      <% end %>
+      <% if chat.accessible_to?(Current.user) %>
+        <%= link_to chat_path(chat, anchor: dom_id(tool_call, :decision)), class: "btn btn--ghost btn--sm", aria: { keyshortcuts: ("O" if single_keys) }, data: { decisions_target: "open" } do %>
+          Open chat<% if single_keys %> <kbd class="kbd">O</kbd><% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if decision.approval? %>
+      <%= render "decisions/why", decision: decision, shortcuts: single_keys %>
+      <% if single_keys && decision.editable_draft? %>
+        <p class="decision__keys">You can also approve the open decision with <kbd class="kbd">Enter</kbd>, and <kbd class="kbd">E</kbd> lets you edit the text. Shortcuts are off while you type the text or a reason.</p>
+      <% else %>
+        <p class="decision__keys">You can also approve the open decision with <kbd class="kbd">Enter</kbd>. Shortcuts are off while you type a reason.</p>
+      <% end %>
+    <% elsif single_keys && decision.question %>
+      <p class="decision__keys">You can also pick an option by pressing its number. Shortcuts are off while you type an answer.</p>
+    <% elsif single_keys && decision.server_question.choices %>
+      <p class="decision__keys">You can also pick an option by pressing its number. Shortcuts are off while you type a reason.</p>
+    <% elsif single_keys && !tool_call.asked_to_connect? %>
+      <p class="decision__keys">Shortcuts are off while you type an answer.</p>
+    <% end %>
+  </article>
+</div>

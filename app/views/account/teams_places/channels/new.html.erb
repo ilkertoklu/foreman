@@ -1,0 +1,17 @@
+<%= turbo_frame_tag :new_teams_channel, class: "settings__row" do %>
+  <% if @teams_channels.any? && @agents.any? %>
+    <%= form_with scope: :channel, url: account_teams_place_channels_path, class: "cluster gap-2", data: { turbo_frame: "_top" } do |form| %>
+      <%= form.label :channel, "Channel", class: "visually-hidden" %>
+      <%= form.select :channel, @teams_channels, { include_blank: "Choose a channel" }, class: "input", required: true %>
+      <%= form.label :agent_id, "Agent", class: "visually-hidden" %>
+      <%= form.select :agent_id, @agents, { include_blank: "Choose an agent" }, class: "input", required: true %>
+      <%= form.submit "Assign channel", class: "btn btn--outline btn--sm" %>
+    <% end %>
+  <% elsif @agents.none? %>
+    <p class="settings__row-text">To assign a channel, first add an agent to a project.</p>
+  <% elsif @microsoft_connected %>
+    <p class="settings__row-text">We couldn’t get your Teams channels. Try again in a little while.</p>
+  <% else %>
+    <p class="settings__row-text"><%= link_to "Connect Microsoft 365", connections_path(service: "microsoft"), class: "link", data: { turbo_frame: "_top" } %> to list your channels.</p>
+  <% end %>
+<% end %>

@@ -1,0 +1,6 @@
+<%# locals: (state: :calm, size: 16, prop: false) -%>
+<% state = state.to_sym %>
+<% sprite = image_path("agent_faces.svg") %>
+<svg class="<%= class_names "agent-face", "agent-face--#{state}" %>" viewBox="0 0 <%= Agent::Face.columns(wide: prop) %> 16" width="<%= Agent::Face.width(size, prop: prop) %>" height="<%= size %>" aria-hidden="true">
+  <g class="agent-face__reel"><% Agent::Face.reel(state, wide: prop).each_with_index do |frame, index| %><use href="<%= sprite %>#<%= frame %>" x="<%= index * Agent::Face::PITCH %>" width="<%= Agent::Face.columns(wide: frame.end_with?("-wide")) %>" height="16"/><% end %></g>
+</svg>

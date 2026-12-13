@@ -1,0 +1,16 @@
+<%# locals: (chat:) -%>
+<% allowed = chat.loosened_tool_names %>
+<div id="<%= dom_id(chat, :allowed_tools) %>">
+  <% if allowed.any? %>
+    <hr class="menu__separator">
+    <div class="chat-permissions__allowed">
+      <span class="chat-permissions__hint">Runs without asking in this chat:</span>
+      <ul class="cluster gap-1" role="list">
+        <% allowed.each do |name| %>
+          <li class="badge badge--outline"><%= chat.tool_label(name) %></li>
+        <% end %>
+      </ul>
+      <button type="submit" form="<%= dom_id(chat, :allowed_tools_reset) %>" class="btn btn--link btn--xs" data-dropdown-target="item">Reset</button>
+    </div>
+  <% end %>
+</div>

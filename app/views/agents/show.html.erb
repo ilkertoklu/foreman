@@ -1,0 +1,67 @@
+<% content_for :title, "#{@agent.name} · #{Current.account.name}" %>
+<% mine = @agent.editable_by?(Current.user) %>
+<% crumbs [ "Agents", agents_path ] %>
+
+<main id="main" class="sheet sheet--narrow agent-sheet">
+  <%= render "agents/header", agent: @agent, waiting_on_you: @waiting_on_you, runs_shown: !@runs.nil? %>
+  <%= render "agents/handovers/dialog", agent: @agent, successors: @successors if @successors %>
+
+  <% if mine && (broken = @agent.broken_connections.to_a).any? %>
+    <div class="alert alert--destructive agent-sheet__alert" role="alert" id="broken_connections">
+      <%= icon :circle_alert %>
+      <p class="alert__title">Disconnected: <%= broken.map(&:display_name).to_sentence %></p>
+      <div class="alert__description"><p>The agent is working without these tools. <%= link_to "Reconnect them on the Connections page", connections_path, class: "link" %>.</p></div>
+    </div>
+  <% end %>
+
+  <% if mine && @agent.watching? && @agent.watch_error.present? %>
+    <div class="alert alert--destructive agent-sheet__alert" role="alert">
+      <%= icon :circle_alert %>
+      <p class="alert__title">Watching has stopped</p>
+      <div class="alert__description"><p><%= @agent.watch_error %>. Once that’s fixed, the agent carries on by itself.</p></div>
+    </div>
+  <% end %>
+
+  <%= render "agents/facts", agent: @agent, mine: mine %>
+
+  <% if @agent.accessible_to?(Current.user) %>
+    <section class="sheet__section agent-sheet__ask" aria-labelledby="agent_ask_title">
+      <h2 class="sheet__heading" id="agent_ask_title">
+        <span><%= mine ? "Ask something or run it now" : "Ask the agent something" %></span>
+        <%= button_to "Run now", agent_runs_path(@agent), class: "btn btn--outline btn--sm", form_class: "agent-sheet__run", id: "agent_run_now" if mine %>
+      </h2>
+      <p class="agent-sheet__hint">
+        <% if mine %>
+          What you write goes to the agent in a new chat. Send an empty message or press “Run now” to have the agent do its usual job once, right now.
+        <% else %>
+          What you write goes to the agent in a new chat, and it answers with its own connections.
+        <% end %>
+      </p>
+      <%= render "chats/composer", url: agent_chats_path(@agent), scope: :chat, placeholder: "Ask the agent or give it a job",
+            run_url: (agent_runs_path(@agent) if mine), focus_on_arrival: false,
+            model: @agent.chat_model(Current.user), web_search: @web_search, error: @chat&.errors&.full_messages&.first, content: @content %>
+    </section>
+  <% end %>
+
+  <% if @runs %>
+    <section class="sheet__section agent-sheet__runs" aria-labelledby="runs_title">
+      <h2 class="sheet__heading" id="runs_title"><span>Runs</span></h2>
+      <%= turbo_frame_tag :agent_runs, class: "agent-sheet__log", target: "_top", data: { turbo_action: "advance" } do %>
+        <nav class="lists agent-sheet__filters" aria-label="Filter runs">
+          <ul class="lists__items">
+            <% Agent::RUN_FILTERS.each do |filter, label| %>
+              <li><%= link_to label, agent_path(@agent, filter: filter), class: "lists__item", aria: { current: ("page" if @filter == filter) }, data: { turbo_frame: :agent_runs } %></li>
+            <% end %>
+          </ul>
+        </nav>
+        <% unless @filter %>
+          <%= turbo_stream_from @agent, :runs, Current.user, channel: AgentRunsChannel, data: { controller: "stream-catch-up", page: @page } %>
+        <% end %>
+        <%= render "agents/runs", agent: @agent, runs: @runs, timelines: @timelines, viewer: Current.user, filtered: @filter %>
+        <% if @next_page %>
+          <%= link_to "Older runs", agent_path(@agent, filter: @filter, page: @next_page), class: "btn btn--outline btn--sm agent-sheet__older", data: { turbo_frame: :agent_runs } %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</main>

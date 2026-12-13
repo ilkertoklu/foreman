@@ -1,0 +1,39 @@
+<%# locals: (usage:) -%>
+<% pressing = usage.most_pressing %>
+<div class="bar__credit" data-controller="dropdown">
+  <%= render "layouts/bar/credit_label", limit: pressing %>
+
+  <%= menu_tag id: "usage_panel", class: "usage-panel menu--sheet", aria: { labelledby: "usage_panel_title" } do %>
+    <header class="usage-panel__header">
+      <p class="usage-panel__plan"><%= Current.account.plan ? "#{Current.account.plan.name} plan" : "No plan" %></p>
+      <p class="usage-panel__title" id="usage_panel_title">Credit usage</p>
+    </header>
+
+    <% if without_plan_or_credit?(pressing) %>
+      <p class="usage-panel__note">This account doesn’t have a plan or credits yet.</p>
+    <% else %>
+      <ul class="usage-panel__limits">
+        <% usage.limits.each do |limit| %>
+          <%= tag.li class: [ "usage-limit", ("usage-limit--#{credit_usage_tone(limit)}" if credit_usage_tone(limit)) ], id: "usage_limit_#{limit.kind}" do %>
+            <div class="usage-limit__label">
+              <span class="usage-limit__title"><%= credit_limit_title(limit) %></span>
+              <span class="usage-limit__when"><%= credit_limit_renewal(limit) %></span>
+            </div>
+            <div class="usage-limit__meter">
+              <progress class="progress" max="100" value="<%= limit.percent_used %>" aria-label="<%= credit_limit_title(limit) %>, used"></progress>
+              <span class="usage-limit__percent"><%= limit.percent_used %>% used</span>
+              <span class="usage-limit__amount"><%= credits(limit.spent) %> / <%= credits(limit.total) %> credits</span>
+            </div>
+          <% end %>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if Current.user.owner? %>
+      <footer class="usage-panel__footer">
+        <%= link_to "Usage details", credit_usage_details_path, class: "btn btn--outline btn--sm", data: { dropdown_target: "item" } %>
+        <%= link_to "Choose a plan", billing_path, class: "btn btn--sm", data: { dropdown_target: "item" } unless Current.account.plan %>
+      </footer>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,34 @@
+<% content_for :title, "Account · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :account, lede: safe_join([ "These settings apply to everyone in ", tag.span(Current.account.name, data: { account_name: true }), "." ]) } do %>
+  <%= render layout: "settings/section", locals: { title: "Account name", id: "account", autosave: true } do %>
+    <%= render "accounts/name_form", account: @account %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "What the assistant can do", id: "policies", autosave: true,
+        description: safe_join([ "Anything turned off here can’t be used by anyone in ", tag.span(Current.account.name, data: { account_name: true }), ", whatever they choose themselves." ]) } do %>
+    <%= form_with model: @account, url: account_path, data: { autosave_target: "form" } do |form| %>
+      <div class="settings__group">
+        <%= render layout: "settings/row", locals: { title: "Connections can make changes", choice: true,
+              description: "A new chat starts with “Allow edits”: edits happen without asking, while deleting, sharing, changing access and sending email ask first. A person can choose “Ask first” in a chat, and permission given in a chat applies only to that chat and that person’s own connections. When this is off, chats and agents only read, and tools that can make changes aren’t given to the model. Running code, and using it to make Word, Excel or PowerPoint files, isn’t affected." } do %>
+          <%= hidden_field_tag "account[changes_disabled]", "1", id: nil %>
+          <%= check_box_tag "account[changes_disabled]", "0", !@account.changes_disabled?, id: "account_changes_enabled", class: "switch", role: "switch" %>
+        <% end %>
+        <%= render layout: "settings/row", locals: { title: "Web search", choice: true,
+              description: "People turn on the Web switch in the reply box to let the model search the internet#{", and each search costs credits" if Foreman.billing?}. Agents search when it’s turned on in their settings, and Teams and WhatsApp chats search without the switch. Reading a link someone gives doesn’t depend on this setting." } do %>
+          <%= form.check_box :web_search_enabled, class: "switch", role: "switch" %>
+        <% end %>
+        <%= render layout: "settings/row", locals: { title: "Running code", choice: true,
+              description: "The assistant runs Python to do math, analyze Excel and CSV files, draw charts and make Word, Excel or PowerPoint files from your templates. The code runs in a sandbox with no internet access. It sees only the chat’s files and document templates, changes nothing anywhere and doesn’t ask for approval. When this is off, the model does the math itself and the assistant can’t make files." } do %>
+          <%= form.check_box :code_execution_enabled, class: "switch", role: "switch" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Another account", id: "new_account",
+        description: "Open one for another company or client. It has its own chats, agents and connections.",
+        actions: link_to("New account", new_signup_path(script_name: ""), class: "btn btn--outline btn--sm") } do %><% end %>
+
+  <%= render "accounts/deletion" %>
+<% end %>

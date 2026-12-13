@@ -1,0 +1,75 @@
+@layer components {
+  .toaster {
+    position: fixed;
+    inset-block-start: calc(var(--bar-height) + env(safe-area-inset-top, 0px) + var(--space-2));
+    inset-inline-start: 50%;
+    translate: -50%;
+    z-index: var(--z-toast);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    inline-size: max-content;
+    max-inline-size: min(calc(100vw - 2rem), 32rem);
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 2.75rem;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--lift-ramp);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    pointer-events: auto;
+
+    & > svg {
+      flex: none;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    @media (forced-colors: active) { border: 1px solid; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: toast-in var(--time-m) var(--curve-out) both;
+
+      &.toast--leaving { animation: toast-out var(--time-s) var(--curve-in-out) both; }
+    }
+  }
+
+  .toast--notice > svg { color: var(--hue-green); }
+  .toast--alert > svg { color: var(--hue-orange-text); }
+
+  .toast__message {
+    flex: 1;
+    min-inline-size: 0;
+    text-wrap: pretty;
+  }
+
+  .toast__close {
+    --btn-fg: var(--muted-foreground);
+    --btn-fg-hover: var(--foreground);
+    --btn-bg-hover: var(--hover-wash);
+    --btn-icon-size: 1rem;
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}

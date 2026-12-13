@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+directory="${1:-${SANDBOX_PYTHON:-$HOME/.cache/foreman/sandbox-python}}"
+requirements="$(cd "$(dirname "$0")/.." && pwd)/config/mxc/requirements.txt"
+imports=(-c "import docx, matplotlib, numpy, openpyxl, pandas, pptx, xlrd")
+
+if cmp -s "$requirements" "$directory/requirements.txt" && "$directory/bin/python" "${imports[@]}" 2> /dev/null; then
+  exit 0
+fi
+
+building="$directory.$$"
+trap 'rm -rf "$building" "$building.replaced"' EXIT
+
+python3 -m venv --clear "$building"
+"$building/bin/pip" install --no-input --no-cache-dir --disable-pip-version-check --only-binary=:all: -r "$requirements"
+"$building/bin/python" "${imports[@]}"
+cp "$requirements" "$building/requirements.txt"
+
+if [ -e "$directory" ]; then mv "$directory" "$building.replaced"; fi
+mv "$building" "$directory"

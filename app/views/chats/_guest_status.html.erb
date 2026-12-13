@@ -1,0 +1,7 @@
+<%# locals: (chat:) -%>
+<div id="<%= dom_id(chat, :status) %>" class="chat-status chat-status--<%= chat.responding? ? "responding" : "idle" %>">
+  <% if chat.responding? || chat.waiting_for_approval? %>
+    <%= render "agents/face", state: :typing, size: 16 %>
+    <span class="chat-status__typing">Writing a reply…</span>
+  <% end %>
+</div>

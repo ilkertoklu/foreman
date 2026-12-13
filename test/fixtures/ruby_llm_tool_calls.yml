@@ -1,0 +1,32 @@
+_fixture:
+  model_class: RubyLLM::ActiveRecord::ToolCall
+
+ticket_request:
+  message: ticket_request_call (Message)
+  tool_call_id: call_ticket_request
+  name: fake_tools_create_ticket
+  arguments: <%= { title: "Invoice PDF won’t open", body: "Atlas Grocers" }.to_json %>
+  approval: pending
+  sensitive: false
+  created_at: <%= (3.hours.ago + 2.seconds).to_fs(:db) %>
+  updated_at: <%= (3.hours.ago + 2.seconds).to_fs(:db) %>
+
+support_tickets_run:
+  message: support_tickets_run_call (Message)
+  tool_call_id: call_support_tickets_run
+  name: fake_tools_create_ticket
+  arguments: <%= { title: "Password reset email isn't arriving", body: "Evergreen Textiles" }.to_json %>
+  approval: pending
+  sensitive: false
+  created_at: <%= (2.hours.ago + 2.seconds).to_fs(:db) %>
+  updated_at: <%= (2.hours.ago + 2.seconds).to_fs(:db) %>
+
+weekly_report_run:
+  message: weekly_report_run_call (Message)
+  tool_call_id: call_weekly_report_run
+  name: fake_tools_create_ticket
+  arguments: <%= { title: "Bulk product upload error", body: "Metro Yards" }.to_json %>
+  approval: pending
+  sensitive: false
+  created_at: <%= (1.hour.ago + 2.seconds).to_fs(:db) %>
+  updated_at: <%= (1.hour.ago + 2.seconds).to_fs(:db) %>

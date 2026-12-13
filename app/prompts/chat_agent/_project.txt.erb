@@ -1,0 +1,3 @@
+
+<% if chat.project %>This chat is in the "<%= chat.project.name %>" project.<% else %>You're working for the "<%= chat.working_project.name %>" project.<% end %><% if chat.working_project.instructions.present? %> Follow the project's instructions:
+<%= chat.working_project.instructions %><% end %>

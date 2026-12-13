@@ -1,0 +1,3 @@
+<%= turbo_frame_tag :watch_tools do %>
+  <%= render "agents/watch_tool_select", connection: @connection, tools: @tools, selected: params[:selected] %>
+<% end %>

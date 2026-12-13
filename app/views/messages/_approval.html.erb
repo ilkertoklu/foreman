@@ -1,0 +1,63 @@
+<%# locals: (chat:, tool_call:, viewer: nil, signed: false, rehearsed: false, shortcuts: false) -%>
+<% source, deciders = chat.tool_source(tool_call.name), chat.deciders %>
+<% deciding = !signed && !rehearsed && deciders.include?(viewer) %>
+<% fields = Decision.new(tool_call).fields %>
+<section class="<%= class_names "approval", "approval--signed": signed || rehearsed, "approval--others": !signed && !rehearsed && !deciding %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+  <%= render "messages/approval_top", tool_call: tool_call, sender: approval_sender(source), title: approval_title(tool_call), source: source&.display_name,
+        status: rehearsed ? "Rehearsal" : approval_status(tool_call, signed: signed, deciding: deciding, deciders: deciders) %>
+
+  <% if !signed && !rehearsed && (note = approval_note(chat, tool_call, viewer: viewer)) %>
+    <p class="approval__note"><%= note %></p>
+  <% end %>
+
+  <% if tool_call[:arguments].present? %>
+    <% if (draft_key = Decision.draft_text_key(tool_call, chat: chat)) %>
+      <% address = fields.reject { |_, key, _| key == draft_key } %>
+      <div class="approval__mail">
+        <% if address.any? %>
+          <dl class="approval__fields approval__address"><%= approval_rows(address) %></dl>
+        <% end %>
+        <% if deciding %>
+          <%= text_area_tag :draft, tool_call.arguments[draft_key], class: "approval__editor", required: true, form: dom_id(tool_call, :approval),
+                id: dom_id(tool_call, :draft), aria: { label: Decision.argument_label(draft_key), keyshortcuts: ("E" if shortcuts) }, data: { decisions_target: "draft", **begun_work_data } %>
+        <% else %>
+          <div class="approval__mail-text"><%= approval_argument_value(draft_key, tool_call.edited_arguments[draft_key]) %></div>
+        <% end %>
+      </div>
+    <% elsif fields.any? %>
+      <dl class="approval__fields approval__params"><%= approval_rows(fields) %></dl>
+    <% end %>
+    <details class="approval__raw" <%= tag.attributes(open: fields.empty?) %>>
+      <summary class="approval__toggle">Technical details <%= icon :chevron_down %></summary>
+      <pre class="approval__arguments"><%= JSON.pretty_generate(tool_call.argument_edits ? tool_call.edited_arguments : tool_call[:arguments]) %></pre>
+    </details>
+  <% else %>
+    <p class="approval__empty">This action takes no input.</p>
+  <% end %>
+
+  <% if rehearsed %>
+    <p class="approval__outcome">This is a rehearsal, so nothing changed.</p>
+  <% elsif signed %>
+    <p class="approval__outcome"><%= tool_call_status(tool_call, chat) %></p>
+  <% elsif deciding %>
+    <%= render "messages/denial_reason", tool_call: tool_call %>
+    <footer class="approval__actions">
+      <p class="approval__assurance">It runs with exactly these details.</p>
+      <div class="approval__answer">
+        <%= button_to chat_tool_call_approval_path(chat, tool_call), class: "btn btn--sm", form: { id: dom_id(tool_call, :approval) },
+              aria: { describedby: dom_id(tool_call, :title), keyshortcuts: ("A" if shortcuts) }, data: { decisions_target: "approve" } do %>Approve<% if shortcuts %> <kbd class="kbd">A</kbd><% end %><% end %>
+        <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts %>
+      </div>
+      <% if chat.allowable_in_chat?(tool_call, by: viewer) %>
+        <div class="approval__allow">
+          <%= button_tag name: "in_chat", value: "1", form: dom_id(tool_call, :approval), class: "btn btn--ghost btn--sm",
+                aria: { describedby: dom_id(tool_call, :title), keyshortcuts: ("Shift+A" if shortcuts) }, data: { decisions_target: "approveInChat" } do %>Allow for this chat: <%= source.tool_title(tool_call.name) %><% if shortcuts %> <kbd class="kbd">⇧A</kbd><% end %><% end %>
+        </div>
+      <% end %>
+    </footer>
+  <% else %>
+    <footer class="approval__actions">
+      <p class="approval__assurance">If it’s approved, it runs with exactly these details.</p>
+    </footer>
+  <% end %>
+</section>

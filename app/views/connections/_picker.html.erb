@@ -1,0 +1,59 @@
+<%# locals: (return_to:) -%>
+<% connections = Current.user.connections.connected.index_by(&:integration_key) %>
+<div class="connect-picker" data-controller="dialog">
+  <%= yield %>
+
+  <%= dialog_tag class: "connect-picker__dialog", aria: { labelledby: "connect_picker_title" } do %>
+    <div class="connect-picker__content" data-controller="list-filter" data-list-filter-none-value="No tool has that name.">
+      <header class="connect-picker__header">
+        <div class="connect-picker__titles">
+          <h2 class="dialog__title" id="connect_picker_title">Connect a tool</h2>
+          <p class="connect-picker__lede">The assistant only looks at the tools you connect when you or your agents ask.</p>
+        </div>
+        <div class="search connect-picker__search" role="search">
+          <label class="visually-hidden" for="connect_picker_search">Search tools</label>
+          <%= icon :search, class: "search__icon" %>
+          <input type="search" id="connect_picker_search" class="input search__input" placeholder="Search tools" autocomplete="off"
+                 data-list-filter-target="input" data-action="input->list-filter#filter keydown.esc->list-filter#clear">
+        </div>
+        <button type="button" class="dialog__close" data-action="dialog#close" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+      </header>
+
+      <div class="connect-picker__body">
+        <% Integration::Category.all.each do |category| %>
+          <div class="connect-picker__category" role="group" aria-labelledby="picker_category_<%= category.key %>">
+            <h3 class="services__label" id="picker_category_<%= category.key %>"><%= category.name %></h3>
+            <ul class="connect-picker__services">
+              <% category.services.each do |service| %>
+                <% integration, connection = service.integration, connections[service.integration.key] %>
+                <li class="connect-picker__service" data-list-filter-target="item" data-terms="<%= [ service.name, integration.name, category.name ].uniq.join(" ") %>">
+                  <%= integration_logo(integration, service: service.name) %>
+                  <div class="connect-picker__about">
+                    <p class="connect-picker__name" id="picker_<%= service.key %>_name"><%= service.name %></p>
+                    <p class="connect-picker__description"><%= service.description %></p>
+                  </div>
+                  <div class="connect-picker__action">
+                    <% if connection %>
+                      <%= tag.span connection.broken? ? "Broken" : "Connected", class: [ "settings__flag", connection.broken? ? "settings__flag--broken" : "settings__flag--on" ] %>
+                    <% elsif !integration.available? %>
+                      <span class="settings__flag">Not available yet</span>
+                    <% else %>
+                      <%= render "connections/connect", integration: integration, service: service, described_by: "picker_#{service.key}_name", return_to: return_to %>
+                    <% end %>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+        <p class="settings__empty" data-list-filter-target="none" hidden>No tool has that name.</p>
+        <p class="visually-hidden" role="status" data-list-filter-target="announcement"></p>
+      </div>
+
+      <footer class="connect-picker__footer">
+        <p>You can change your connections anytime in <%= link_to "Settings › Connections", connections_path, class: "link" %>.</p>
+        <button type="button" class="btn btn--sm" data-action="dialog#close">Done</button>
+      </footer>
+    </div>
+  <% end %>
+</div>

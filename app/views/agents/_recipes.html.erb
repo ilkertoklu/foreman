@@ -1,0 +1,63 @@
+<%# locals: (gallery:, project: nil, browse_in_place: true, why: true) -%>
+<% browse = browse_in_place ? { turbo_frame: "recipe_gallery", turbo_action: "advance" } : {} %>
+<%= turbo_frame_tag :recipe_gallery, class: "recipe-gallery", target: "_top" do %>
+  <header class="recipe-gallery__head">
+    <h2 class="recipe-gallery__title">Or start from a recipe</h2>
+    <p class="recipe-gallery__lede">Pick a recipe to open the agent’s setup, where you can change its timing, tools and instructions before it starts. If none fits, <%= link_to "start with a blank form", new_agent_path(project_id: project&.id), id: "agent_blank" %>.</p>
+  </header>
+
+  <% if gallery.category %>
+    <nav class="lists recipe-gallery__areas" aria-label="Recipe areas">
+      <ul class="lists__items">
+        <li><%= link_to "For you", agents_recipes_path(project_id: project&.id), class: "lists__item", data: { turbo_frame: "recipe_gallery", turbo_action: "advance" } %></li>
+        <li><%= link_to "All", agents_recipes_path(category: "all", project_id: project&.id), class: "lists__item", aria: { current: ("page" if gallery.category == "all") }, autofocus: gallery.category == "all" && turbo_frame_request?, data: { turbo_frame: "recipe_gallery", turbo_action: "advance" } %></li>
+        <% gallery.categories.each do |category| %>
+          <li><%= link_to category.name, agents_recipes_path(category: category.key, project_id: project&.id), class: "lists__item", aria: { current: ("page" if gallery.category == category.key) }, autofocus: gallery.category == category.key && turbo_frame_request?, data: { turbo_frame: "recipe_gallery", turbo_action: "advance" } %></li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <% gallery.shown_categories.each do |category| %>
+      <% setups = gallery.setups_in(category) %>
+      <section class="recipe-gallery__section" aria-labelledby="recipe_category_<%= category.key %>">
+        <h3 class="recipe-gallery__subtitle" id="recipe_category_<%= category.key %>"><%= category.name %> <span class="recipe-gallery__persona"><%= category.persona %> · <%= pluralize(setups.size, "recipe") %></span></h3>
+        <ul class="recipe-cards">
+          <% setups.each do |setup| %>
+            <li><%= render "agents/recipe_card", setup: setup, project: project %></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  <% else %>
+    <section class="recipe-gallery__section" aria-labelledby="recipes_for_you">
+      <h3 class="recipe-gallery__subtitle" id="recipes_for_you">For you</h3>
+      <ul class="recipe-cards">
+        <% gallery.for_you.each do |setup| %>
+          <li><%= render "agents/recipe_card", setup: setup, project: project, why: why %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <% if gallery.agents_made? %>
+      <p class="recipe-gallery__more"><%= link_to agents_recipes_path(category: "all", project_id: project&.id), id: "all_recipes", data: browse do %>All recipes<% end %> <span class="recipe-gallery__count"><%= pluralize(gallery.count, "recipe") %></span></p>
+    <% else %>
+      <section class="recipe-gallery__section" aria-labelledby="recipe_categories">
+        <h3 class="recipe-gallery__subtitle" id="recipe_categories">Areas</h3>
+        <ul class="recipe-categories">
+          <% gallery.categories.each do |category| %>
+            <li class="recipe-category">
+              <p class="recipe-category__name"><%= category.name %> <span class="recipe-category__persona"><%= category.persona %></span></p>
+              <ul class="recipe-category__picks" aria-label="<%= category.name %> recipes">
+                <% gallery.picks_in(category).each do |setup| %>
+                  <li><%= link_to setup.recipe.name, new_agents_recipe_setup_path(setup.key, project_id: project&.id), class: "recipe-category__pick" %></li>
+                <% end %>
+              </ul>
+              <%= link_to agents_recipes_path(category: category.key, project_id: project&.id), class: "recipe-category__all", data: browse do %>All <%= pluralize(gallery.setups_in(category).size, "recipe") %><span class="visually-hidden">, <%= category.name %></span><% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="recipe-gallery__more"><%= link_to agents_recipes_path(category: "all", project_id: project&.id), id: "all_recipes", data: browse do %>All recipes<% end %> <span class="recipe-gallery__count"><%= pluralize(gallery.count, "recipe") %></span></p>
+      </section>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,25 @@
+<%# locals: () -%>
+<% answers = [
+  [ "Does it search and read my connected tools without asking?", "Yes.", "Reading is always allowed, so it doesn’t ask you for that." ],
+  [ "Does an agent make changes without asking?", "No.", "#{reason_for_asking_text(:agent_run)} The only thing it writes without asking is its run report, to the place you picked when you set it up." ],
+  [ "Does it make edits in a chat without asking?", "Yes.", "It still asks you before it deletes, shares or sends an email. If you’d like to approve every edit, pick “Ask first” in the chat." ],
+  [ "Does it collect or index my data ahead of time?", "No.", "When you ask something, it queries the right tool right then." ],
+  [ "Does it search the web on its own?", "No.", "Web search is off until an account owner turns it on." ],
+  [ "Can an account owner turn off changes for the whole account?", "Yes.", "Once they do, agents and chats only read." ]
+] %>
+<section class="home-section" id="permissions" aria-labelledby="permissions_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="permissions_title">What does it do without asking, and what does it ask you about?</h2>
+    <div class="home-prose__body">
+      <dl class="home-answers">
+        <% answers.each do |question, answer, gloss| %>
+          <div>
+            <dt><%= question %></dt>
+            <dd><mark class="home-mark"><%= answer %></mark> <%= gloss %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <p class="home-muted">If an account owner makes “Allow everything” available in chats, a chat where you pick it deletes, shares and changes access without asking too. If an account owner has turned on web search, Teams and WhatsApp chats search the web without anyone pressing a button. <a class="home-link" href="#faq">Frequently asked questions</a></p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+amy_acme:
+  account: acme
+  identity: amy
+  name: Amy Young
+  role: owner
+
+mike_acme:
+  account: acme
+  identity: mike
+  name: Mike Davis
+  role: member
+
+zoe_globex:
+  account: globex
+  identity: zoe
+  name: Zoe King
+  role: owner
+
+customer_acme:
+  account: acme
+  identity: customer
+  name: Morgan
+  role: guest
+  guest_projects: budget
+
+dana_globex:
+  account: globex
+  identity: dana
+  name: Dana Adams
+  role: member
+
+bob_acme:
+  account: acme
+  identity: bob
+  name: Bob Carter
+  role: member

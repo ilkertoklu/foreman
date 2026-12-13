@@ -1,0 +1,45 @@
+<%# locals: (form:, agent:, choices:) -%>
+<section class="agent-form__section" aria-labelledby="agent_uses_title">
+  <header class="agent-form__head">
+    <h2 class="agent-form__heading" id="agent_uses_title">Uses</h2>
+    <p class="agent-form__lede">It uses the tools you choose on your behalf.</p>
+  </header>
+  <fieldset class="agent-uses">
+    <legend class="visually-hidden">Tools it uses on your behalf</legend>
+    <% tools = choices.tools %>
+    <% if tools.any? %>
+      <ul class="agent-uses__tools">
+        <% tools.each do |connection| %>
+          <li>
+            <label class="agent-pick agent-uses__tool">
+              <%= check_box_tag "agent[connection_ids][]", connection.id, agent.connection_ids.include?(connection.id), id: "agent_connection_ids_#{connection.id}", class: "checkbox agent-uses__check" %>
+              <%= integration_logo(connection.integration) %>
+              <span class="agent-pick__text">
+                <span class="agent-pick__name"><%= connection.display_name %></span><% if connection.broken? %><span class="agent-pick__dot">&nbsp;· </span><span class="agent-uses__broken">Disconnected</span><% elsif connection.signed_in_as.present? %><span class="agent-pick__dot">&nbsp;· </span><%= connection.signed_in_as %><% end %>
+              </span>
+              <% if connection.broken? %>
+                <%= link_to "Reconnect", connections_path(anchor: "integration_#{connection.integration_key}"), class: "agent-pick__change",
+                      aria: { label: "Reconnect #{connection.display_name} in Connections" } %>
+              <% end %>
+            </label>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= hidden_field_tag "agent[connection_ids][]", "", id: nil %>
+
+    <% if (more = choices.tools_to_connect).any? %>
+      <p class="agent-uses__more">
+        <%= tools.any? ? "Other tools you can connect" : "You haven’t connected any tools yet. You can connect" %>: <%= more.map(&:name).join(", ") %>.
+        <button type="button" class="link agent-uses__connect" aria-haspopup="dialog" data-action="dialog#open">Connect a tool</button>
+      </p>
+    <% end %>
+  </fieldset>
+
+  <% if (picker = choices.model_picker) %>
+    <div class="field agent-form__model">
+      <span class="label" aria-hidden="true">Model</span>
+      <%= render "chats/composer/model_picker", form: form, picker: picker, selected: picker.choose(agent.chat_model(Current.user)), prefix: "agent", standalone: true %>
+    </div>
+  <% end %>
+</section>

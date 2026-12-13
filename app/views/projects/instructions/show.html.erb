@@ -1,0 +1,62 @@
+<% content_for :title, "Instructions · #{@project.name} · #{Current.account.name}" %>
+<% crumbs [ "Projects", projects_path ], [ @project.name, @project ] %>
+<% editable = @project.hq? ? Current.user.owner? : @project.manageable_by?(Current.user) %>
+
+<main id="main" class="sheet sheet--narrow guidance">
+  <section id="instructions" class="sheet__section" aria-labelledby="instructions_title"
+    <%= tag.attributes(data: (autosave_data if editable)) %>>
+    <header class="sheet__header">
+      <div class="sheet__titles">
+        <h1 class="sheet__title" id="instructions_title">Instructions</h1>
+        <p class="sheet__lede">
+          <% if @project.hq? %>
+            Every chat in <%= Current.account.name %> reads these first, then the person’s own instructions.
+          <% else %>
+            Every chat in <%= @project.name %> reads these after the instructions for <%= Current.account.name %> and before the person’s own.
+          <% end %>
+        </p>
+      </div>
+      <% if editable %>
+        <div class="sheet__actions">
+          <span class="project-form__status" aria-hidden="true" data-autosave-target="status"></span>
+          <span class="visually-hidden" role="status" data-autosave-target="announcement"></span>
+        </div>
+      <% end %>
+    </header>
+
+    <div>
+      <% if @project.hq? %>
+        <% if editable %>
+          <%= render "account/instructions/form", account: Current.account %>
+        <% else %>
+          <%= render "profiles/assistants/read_only", text: Current.account.instructions, blank: "The account has no instructions. Account owners write them." %>
+        <% end %>
+      <% else %>
+        <% if editable %>
+          <%= render "projects/instructions/form", project: @project %>
+        <% else %>
+          <%= render "profiles/assistants/read_only", text: @project.instructions, blank: "This project has no instructions. Whoever started it and the account owners write them." %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if editable %>
+      <div class="project-form__error" data-autosave-target="error" hidden>
+        <p role="alert" data-autosave-target="message"></p>
+        <button type="button" class="btn btn--outline btn--sm" data-action="autosave#retry">Try again</button>
+      </div>
+    <% end %>
+  </section>
+
+  <section id="templates" class="sheet__section guidance__templates" aria-labelledby="templates_title">
+    <h2 class="sheet__heading" id="templates_title">Templates</h2>
+    <p class="guidance__note">
+      <% if @project.hq? %>
+        <%= document_templates_description("Every chat in the account uses these when the person has no template of their own.") %>
+      <% else %>
+        <%= document_templates_description("Chats here use these before the person’s and the account’s templates.") %>
+      <% end %>
+    </p>
+    <%= render "document_templates/kinds", owner: @project.guidance_owner, templates: @templates, under: @project, heading: :h3 %>
+  </section>
+</main>

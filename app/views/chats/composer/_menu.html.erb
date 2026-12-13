@@ -1,0 +1,81 @@
+<%# locals: (form:, composer:, project:, prefix:) -%>
+<% selected_model, projects = composer.selected_model, composer.projects %>
+<div class="composer__more" data-controller="dropdown">
+  <button type="button" class="composer__control composer__add" id="<%= prefix %>_more_trigger" popovertarget="<%= prefix %>_more" data-dropdown-target="trigger"
+          aria-label="Attach files and more options" title="Attach files and more options"><%= icon :plus %><span class="composer__control-label">Add</span></button>
+  <%= menu_tag id: "#{prefix}_more", class: "composer__menu menu--sheet", data: { action: "keydown.enter->composer-menu#chooseOnEnter" } do %>
+    <button type="button" class="menu__item" popovertarget="<%= prefix %>_more" popovertargetaction="hide" data-dropdown-target="item" data-action="attachments#choose"
+            data-command-menu-target="command" data-label="Attach files" data-words="attachment file upload paperclip image pdf document">
+      <%= icon :paperclip %> Attach files
+    </button>
+    <button type="button" class="menu__item composer__scan" popovertarget="<%= prefix %>_more" popovertargetaction="hide" data-dropdown-target="item" data-action="attachments#scan"
+            data-command-menu-target="command" data-label="Scan a document" data-words="camera photo scanner paper">
+      <%= icon :scan_line %> Scan a document…
+    </button>
+    <button type="button" class="menu__item composer__folded composer__folded--dictation" <%= tag.attributes(hidden: !dictation_offered?) %> aria-pressed="false" popovertarget="<%= prefix %>_more" popovertargetaction="hide"
+            data-dropdown-target="item" data-dictation-target="button" data-action="dictation#toggle"
+            data-command-menu-target="command" data-label="Dictate" data-on-label="Stop dictating" data-words="voice microphone dictation speak record">
+      <%= icon :mic %> Dictate
+    </button>
+    <% if composer.picker %>
+      <button type="button" class="menu__item composer__folded" id="<%= prefix %>_more_models" popovertarget="<%= prefix %>_models" data-dropdown-target="item">
+        <%= icon :sparkles %>
+        <span class="composer__menu-name">Model</span>
+        <span class="composer__menu-value" data-composer-menu-value="model"><%= selected_model&.name %></span>
+        <%= icon :chevron_right %>
+      </button>
+    <% end %>
+    <% if composer.permission_mode %>
+      <button type="button" class="menu__item composer__folded" id="<%= prefix %>_more_modes" popovertarget="<%= prefix %>_modes" data-dropdown-target="item">
+        <%= icon :shield_check %>
+        <span class="composer__menu-name">Changes</span>
+        <span class="composer__menu-value" data-composer-menu-value="permission_mode"><%= Chat::PERMISSION_MODES.fetch(composer.permission_mode).label %></span>
+        <%= icon :chevron_right %>
+      </button>
+    <% end %>
+
+    <% if projects.any? %>
+      <div data-controller="disclosure">
+        <hr class="menu__separator">
+        <button type="button" class="menu__item" aria-expanded="false" aria-controls="<%= prefix %>_projects" data-dropdown-target="item" data-disclosure-target="button" data-action="disclosure#toggle">
+          <%= icon :folder %>
+          <span class="composer__menu-name">Project</span>
+          <span class="composer__menu-value" data-composer-menu-value="project_id"><%= project&.name || "Private" %></span>
+          <%= icon :chevron_right, class: "composer__menu-caret" %>
+        </button>
+        <div class="composer__choices" id="<%= prefix %>_projects" role="group" aria-label="Where the chat lives" data-disclosure-target="content" hidden>
+          <%= render "chats/composer/choice", field: "#{form.object_name}[project_id]", choice: "project_id", value: "", checked: project.nil?, glyph: :lock, label: "Private", note: "Only you can see it.",
+                action: "click->disclosure#collapse", keeps_menu_open: true %>
+          <% projects.each do |each| %>
+            <%= render "chats/composer/choice", field: "#{form.object_name}[project_id]", choice: "project_id", value: each.id, checked: each == project, glyph: project_icon(each), label: each.name,
+                  note: each.hq? ? "Everyone in the account can read it." : "Anyone who can see the project can read it.", action: "click->disclosure#collapse", keeps_menu_open: true %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if composer.starting? %>
+      <hr class="menu__separator">
+      <button type="button" class="menu__item" aria-haspopup="dialog" popovertarget="<%= prefix %>_more" popovertargetaction="hide" data-dropdown-target="item" data-action="dialog#open">
+        <%= icon :plug %>
+        <span class="composer__menu-name">Connections <span class="composer__menu-note">Connect or manage</span></span>
+      </button>
+    <% end %>
+
+    <% if composer.web_search_offered? %>
+      <hr class="menu__separator">
+      <%= form.label :web_search, class: "menu__item composer__web", hidden: !selected_model&.web_search?, data: { web_search_target: "switch", command_menu_target: "command", label: "Turn on web search", on_label: "Turn off web search", on_hint: "On", words: "web search internet google" } do %>
+        <%= icon :globe %>
+        <span class="composer__menu-name">Search the web<% if Foreman.billing? %> <span class="composer__menu-note" data-web-search-target="price"><%= web_search_price(selected_model) %></span><% end %></span>
+        <%= form.check_box :web_search, checked: composer.web_search?, class: "switch", role: "switch",
+              data: { dropdown_target: "item", web_search_target: "checkbox", action: "web-search#show" } %>
+      <% end %>
+    <% end %>
+
+    <hr class="menu__separator">
+    <%= link_to new_chat_path(welcome: true, anchor: "welcome_title"), class: "menu__item", data: { dropdown_target: "item", command_menu_target: "command", label: "What can Foreman do?", words: "help tour features agent recipe tool start" } do %>
+      <%= icon :layout_grid %>
+      <span class="composer__menu-name">What can Foreman do? <span class="composer__menu-note">Agents, your tools and more</span></span>
+    <% end %>
+  <% end %>
+</div>

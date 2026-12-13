@@ -1,0 +1,5 @@
+<%# locals: (agent:) -%>
+<%= button_to agent, method: :delete, class: "menu__item menu__item--destructive", data: { dropdown_target: "item" },
+      form: { data: { turbo_confirm: "Delete #{agent.name} and all its runs?" } } do %>
+  <%= icon :trash %> Delete
+<% end %>

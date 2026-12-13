@@ -1,0 +1,6 @@
+<%# locals: (id:, chat:) -%>
+<div data-controller="dialog">
+  <%= dialog_tag id: id, aria: { labelledby: "#{id}_title" } do %>
+    <%= render "chats/projects/form", chat: chat, id: id %>
+  <% end %>
+</div>

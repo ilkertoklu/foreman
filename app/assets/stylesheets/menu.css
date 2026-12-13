@@ -1,0 +1,169 @@
+@layer components {
+  .menu {
+    position: fixed;
+    z-index: var(--z-popover);
+    inline-size: var(--menu-inline-size, max-content);
+    min-inline-size: 10rem;
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100dvh - 2rem);
+    padding: var(--space-1-5);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--lift-menu);
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu:popover-open { animation: menu-drop var(--time-s) var(--curve-out); }
+    .menu--above:popover-open { animation-name: menu-rise; }
+  }
+
+  @keyframes menu-drop {
+    from { opacity: 0; translate: 0 -0.25rem; }
+  }
+
+  @keyframes menu-rise {
+    from { opacity: 0; translate: 0 0.25rem; }
+  }
+
+  @supports (position-area: block-end) {
+    .menu {
+      inset: auto;
+      margin: var(--space-1) 0;
+      position-area: block-end span-inline-end;
+      position-try: most-inline-size flip-inline, flip-block, flip-block flip-inline;
+    }
+  }
+
+  .menu__item {
+    --menu-item-highlight: var(--hover-wash);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: 100%;
+    min-block-size: 2.125rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--radius-md);
+    color: var(--popover-foreground);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    text-align: start;
+    text-decoration: none;
+    outline: none;
+    user-select: none;
+
+    & svg {
+      flex: none;
+      inline-size: 1rem;
+      block-size: 1rem;
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+
+    @media (pointer: coarse) { min-block-size: var(--touch-target); }
+
+    &:focus-visible {
+      background-color: var(--menu-item-highlight);
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+    }
+
+    @media (any-hover: hover) {
+      &:focus {
+        background-color: var(--menu-item-highlight);
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+      }
+    }
+
+    &:is([aria-current="page"], [aria-current="true"]) { font-weight: 600; }
+
+    &:disabled, &[aria-disabled="true"] {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+  }
+
+  .menu__item--destructive {
+    color: var(--destructive);
+
+    & svg { color: var(--destructive); }
+
+    &:focus-visible { background-color: var(--destructive-fill); }
+
+    @media (any-hover: hover) {
+      &:focus { background-color: var(--destructive-fill); }
+    }
+  }
+
+  .menu__label {
+    padding: var(--space-1-5) 0.625rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .menu__heading {
+    padding: var(--space-3) 0.625rem var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .menu__separator {
+    margin: var(--space-1-5) 0.625rem;
+    border-color: var(--border);
+  }
+
+  .menu__shortcut {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-4);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  @media (width < 40rem) {
+    .menu.menu--sheet {
+      inset: auto 0 0;
+      margin: 0;
+      position-area: none;
+      position-try: none;
+      inline-size: 100%;
+      max-inline-size: none;
+      max-block-size: 85dvh;
+      padding: var(--space-6) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: var(--space-2);
+        inset-inline-start: 50%;
+        inline-size: 2.25rem;
+        block-size: 0.25rem;
+        border-radius: var(--radius-full);
+        background-color: var(--input);
+        translate: -50% 0;
+      }
+
+      &::backdrop { background-color: var(--backdrop); }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:popover-open { animation: menu-sheet-rise var(--time-m) var(--curve-out); }
+      }
+    }
+  }
+
+  @keyframes menu-sheet-rise {
+    from { translate: 0 1rem; }
+  }
+}

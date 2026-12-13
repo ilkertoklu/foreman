@@ -1,0 +1,11 @@
+<%# locals: (agent:, waiting_on_you:) -%>
+<%= link_to agent_row_path(agent), class: "agent-row", id: dom_id(agent, :row), data: { list_filter_target: "item", terms: [ agent.name, agent.instructions ].join(" ") } do %>
+  <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: waiting_on_you), size: 32, prop: true %>
+  <span class="agent-row__body">
+    <span class="agent-row__name"><%= agent.name %></span>
+    <span class="agent-row__credit"><%= agent_row_credit(agent) %></span>
+  </span>
+  <% if agent.project %>
+    <span class="agent-row__note"><%= agent.project.name %></span>
+  <% end %>
+<% end %>

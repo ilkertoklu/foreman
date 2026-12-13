@@ -1,0 +1,33 @@
+<% content_for :title, "Settings for #{@project.name_in_database} · #{Current.account.name}" %>
+<% crumbs [ "Projects", projects_path ], [ @project.name_in_database, @project ] %>
+
+<main id="main" class="sheet sheet--narrow project-form">
+  <%= tag.section id: "project_settings", aria: { labelledby: "project_settings_title" }, data: autosave_data do %>
+    <header class="sheet__header">
+      <div class="sheet__titles">
+        <h1 class="sheet__title" id="project_settings_title">Project settings</h1>
+        <p class="sheet__lede">Changes save as you type.</p>
+      </div>
+      <div class="sheet__actions">
+        <span class="project-form__status" aria-hidden="true" data-autosave-target="status"></span>
+        <span class="visually-hidden" role="status" data-autosave-target="announcement"></span>
+      </div>
+    </header>
+
+    <%= render "projects/settings_form", project: @project %>
+
+    <div class="project-form__error" data-autosave-target="error" hidden>
+      <p role="alert" data-autosave-target="message"></p>
+      <button type="button" class="btn btn--outline btn--sm" data-action="autosave#retry">Try again</button>
+    </div>
+  <% end %>
+
+  <% unless @project.hq? %>
+    <section id="project_deletion" class="sheet__section project-form__danger" aria-labelledby="project_deletion_title">
+      <h2 class="sheet__heading" id="project_deletion_title">Delete the project</h2>
+      <p class="project-form__hint">The project’s instructions and templates are deleted for good. Its chats are kept, and only the people who started them can still see them.</p>
+      <%= button_to "Delete the project", @project, method: :delete, class: "btn btn--outline btn--destructive-text btn--sm",
+            form: { data: { turbo_confirm: "Delete #{@project.name_in_database}? Its instructions and templates are deleted for good. Its chats are kept, and only the people who started them can see them." } } %>
+    </section>
+  <% end %>
+</main>

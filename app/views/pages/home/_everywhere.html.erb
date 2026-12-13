@@ -1,0 +1,38 @@
+<%# locals: () -%>
+<% places = {
+  "In the browser" => "the assistant uses your connected tools, looks into your files by writing and running code in a sandbox with no internet access, and writes documents.",
+  "In a project, with your team" => "your team follows the chat live and everyone reads the answer. Only you see what comes back from your tools, and guests read only the question and the answer.",
+  "In Teams and WhatsApp" => "you ask from where your team already talks. When a step needs your approval, you get a link that takes you to Foreman.",
+  "On your phone" => "you ask questions, keep an eye on your agents and make the decisions waiting for you, on iPhone and Android."
+} %>
+<% events = [ "when an email arrives at the agent’s own address", "when a webhook is called", "when a new email arrives in Outlook", "when someone posts in Teams",
+              *Agent::WATCH_PRESETS.values.map { unbroken_hyphens(it[:summary]) }, "when a new item shows up in a connected tool" ] %>
+<% occasions = {
+  "At a set time" => "it runs every few minutes, every hour, every day, every weekday, every week or every month.",
+  "When you ask" => "it runs when you ask it in a chat or press “Run now”.",
+  "When something happens" => "it runs #{events.to_sentence(last_word_connector: ", or ")}."
+} %>
+<section class="home-section" id="everywhere" aria-labelledby="everywhere_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="everywhere_title">Where do you use it?</h2>
+    <div class="home-prose__body">
+      <p class="home-lead">You use it wherever you already work.</p>
+      <dl class="home-glossary">
+        <% places.each do |place, gloss| %>
+          <div><dt><%= place %></dt> <dd>— <%= gloss %></dd></div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+
+  <div class="home-bounds home-prose home-prose--follows">
+    <h2 class="home-subheading" id="triggers_title">When does an agent run?</h2>
+    <div class="home-prose__body">
+      <dl class="home-glossary">
+        <% occasions.each do |occasion, gloss| %>
+          <div><dt><%= occasion %></dt> <dd>— <%= gloss %></dd></div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+</section>

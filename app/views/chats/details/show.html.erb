@@ -1,0 +1,98 @@
+<%= turbo_frame_tag @chat, :details do %>
+  <div class="chat-details">
+    <section class="chat-details__section" aria-labelledby="chat_details_setup">
+      <h2 class="chat-details__label" id="chat_details_setup">Setup</h2>
+      <dl class="chat-details__facts">
+        <dt>Project</dt>
+        <dd>
+          <% if @chat.project %>
+            <%= link_to @chat.project.name, @chat.project, class: "link", data: { turbo_frame: "_top" } %>
+          <% else %>
+            <span class="chat-details__muted">None, so only you can see it</span>
+          <% end %>
+        </dd>
+
+        <% if @chat.project && @chat.conversation? && (@chat.project.admits_guests? || @chat.shown_to_guests?) %>
+          <dt>Guests</dt>
+          <dd>
+            <span class="<%= class_names("chat-details__muted": !@chat.shown_to_guests?) %>"><%= @chat.shown_to_guests? ? "Can see it, but not its connections and tools" : "Can’t see it" %></span>
+            <%= button_to @chat.shown_to_guests? ? "Hide" : "Show", chat_guest_share_path(@chat), method: @chat.shown_to_guests? ? :delete : :post,
+                  class: "chat-details__change", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
+                  aria: { label: @chat.shown_to_guests? ? "Hide from guests" : "Show to guests" } %>
+          </dd>
+        <% end %>
+
+        <dt>Model</dt>
+        <dd>
+          <span><%= @chat.model_label %></span>
+          <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="composer_models_trigger">Change</button>
+        </dd>
+
+        <% if @chat.relaxable? %>
+          <dt>Changes</dt>
+          <dd>
+            <span><%= Chat::PERMISSION_MODES.fetch(@chat.permission_mode).label %></span>
+            <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="<%= dom_id(@chat, :permissions_trigger) %>">Change</button>
+          </dd>
+        <% end %>
+
+        <dt>Instructions</dt>
+        <dd>
+          <ol class="chat-details__layers" aria-label="Instructions, broadest first">
+            <%= render "chats/details/layer", glyph: :building, name: @chat.account.name, text: @chat.account.instructions,
+                  path: profile_assistant_path(anchor: "instructions_account") %>
+            <% if (project = @chat.working_project) %>
+              <%= render "chats/details/layer", glyph: :folder, name: project.name, text: project.instructions,
+                    path: project_instructions_path(project) %>
+            <% end %>
+            <%= render "chats/details/layer", glyph: :user, name: "Yours", text: @chat.creator.instructions,
+                  path: profile_assistant_path(anchor: "instructions_personal") %>
+          </ol>
+        </dd>
+
+        <dt>Memory</dt>
+        <dd>
+          <%= link_to @memories_count.zero? ? "Nothing saved" : "#{pluralize(@memories_count, "fact")} saved",
+                profile_assistant_path(anchor: "memories"), class: "link", data: { turbo_frame: "_top" } %>
+        </dd>
+
+        <dt>Pinned</dt>
+        <dd>
+          <span class="<%= class_names("chat-details__muted": !@chat.pinned?) %>"><%= @chat.pinned? ? "At the top of recent chats" : "No" %></span>
+          <%= button_to @chat.pinned? ? "Unpin" : "Pin", chat_pin_path(@chat), method: @chat.pinned? ? :delete : :post,
+                class: "chat-details__change", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
+                aria: { label: @chat.pinned? ? "Unpin" : "Pin" } %>
+        </dd>
+
+        <% if @chat.account.web_search_enabled? && @chat.chat_model&.web_search? %>
+          <dt>Web search</dt>
+          <dd>
+            <span class="<%= class_names("chat-details__muted": !@chat.web_search?) %>"><%= @chat.web_search? ? "On" : "Off" %></span>
+            <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="composer_more_trigger">Change</button>
+          </dd>
+        <% end %>
+      </dl>
+    </section>
+
+    <section class="chat-details__section" aria-labelledby="chat_details_context">
+      <% used = @chat.context_used_percent %>
+      <h2 class="chat-details__label" id="chat_details_context">
+        <span>Context</span>
+        <% if used %><span class="chat-details__amount"><%= used %>% used</span><% end %>
+      </h2>
+      <% if used %>
+        <progress class="progress chat-details__meter" max="100" value="<%= used %>" aria-label="Share of the context used"></progress>
+      <% elsif @chat.messages.answers.exists? %>
+        <p class="chat-details__muted">Couldn’t measure how much context this chat uses.</p>
+      <% else %>
+        <p class="chat-details__muted">No replies yet.</p>
+      <% end %>
+      <% if Foreman.billing? %>
+        <p class="chat-details__credits">
+          <span>So far this chat has</span>
+          <span class="chat-details__amount">used <%= pluralize(credits(@chat.credits_spent), "credit") %></span>
+        </p>
+      <% end %>
+    </section>
+  </div>
+<% end %>

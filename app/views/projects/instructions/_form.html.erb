@@ -1,0 +1,6 @@
+<%# locals: (project:) -%>
+<%= render "profiles/assistants/instructions", record: project, url: project_instructions_path(project), id: "project_instructions",
+      label: "The project’s instructions, in Markdown", limit: Project::Instructions::MAX_INSTRUCTIONS,
+      placeholder: "For example:\n- The budget is final on January 15, and Amy decides on the line items\n- Proposals are in Drive › Sales › Proposals\n- Write amounts in thousands of dollars",
+      starter: "## This project\n\n## People\n\n## Where things are\n\n## Decisions and the words we use\n",
+      starter_hint: "Not sure what to write? You can start with a few headings: this project, people, where things are, decisions and the words we use." %>

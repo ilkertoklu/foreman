@@ -1,0 +1,9 @@
+#!/bin/sh
+# The job role starts its container with this seccomp profile (config/deploy.yml), which Docker reads from the
+# server's disk: a missing file stops the container from starting. Never make it the daemon's default.
+set -eu
+
+for host in $(echo "$KAMAL_HOSTS" | tr ',' ' '); do
+  ssh "root@$host" mkdir -p /etc/docker/seccomp
+  scp config/mxc/seccomp-bwrap.json "root@$host:/etc/docker/seccomp/mxc-bwrap.json"
+done

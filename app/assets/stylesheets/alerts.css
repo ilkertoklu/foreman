@@ -1,0 +1,56 @@
+@layer components {
+  .alert {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: var(--space-0-5);
+    inline-size: 100%;
+    padding: var(--space-4) 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: var(--sheet-shadow);
+    color: var(--card-foreground);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+
+    &:has(> svg) {
+      grid-template-columns: 1rem minmax(0, 1fr);
+      column-gap: var(--space-3);
+    }
+
+    & > svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      margin-block-start: 0.1875rem;
+      color: var(--muted-foreground);
+    }
+  }
+
+  .sheet .alert {
+    border-radius: var(--radius-lg);
+    background-color: var(--secondary);
+    box-shadow: none;
+  }
+
+  .sheet .alert.errors { background-color: var(--destructive-fill); }
+
+  .alert--destructive {
+    & > svg,
+    & .alert__title { color: var(--destructive); }
+  }
+
+  .alert__title {
+    grid-column: -2;
+    font-weight: 600;
+  }
+
+  .alert__description {
+    grid-column: -2;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+}

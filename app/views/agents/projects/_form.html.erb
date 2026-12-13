@@ -1,0 +1,15 @@
+<%# locals: (agent:, id:, title:, description:, submit:) -%>
+<%= form_with model: agent, url: agent_project_path(agent), method: :patch, namespace: id, class: "dialog__content", data: { turbo_frame: "_top" } do |form| %>
+  <header class="dialog__header">
+    <h2 class="dialog__title" id="<%= id %>_title"><%= title %></h2>
+    <p class="dialog__description"><%= description %></p>
+  </header>
+  <div class="field">
+    <%= form.label :project_id, "Project", class: "label" %>
+    <%= form.collection_select :project_id, Current.user.visible_projects.alphabetically, :id, :name, { include_blank: "No project (only you)" }, class: "input", autofocus: true %>
+  </div>
+  <footer class="dialog__footer">
+    <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+    <%= form.button submit, class: "btn" %>
+  </footer>
+<% end %>

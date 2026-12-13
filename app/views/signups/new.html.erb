@@ -1,0 +1,69 @@
+<% choosing = @recipe_accounts&.any? %>
+<% content_for :title, "#{choosing ? "Choose an account for the agent" : @first_account ? "Create an account" : "New account"} · Foreman" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <% if choosing %>
+      <h1 class="auth__title">Which account should get the “<%= @recipe.name %>” agent?</h1>
+      <p class="auth__lede">Pick one of your accounts or open a new one for the agent. A new agent page filled in from this recipe opens in the account you pick. Nothing runs until you save.</p>
+    <% elsif @first_account %>
+      <h1 class="auth__title">Create your account</h1>
+      <p class="auth__lede">Your team will work together in this account. Give it your company’s name. You can change it later.</p>
+    <% else %>
+      <h1 class="auth__title">Open a new account</h1>
+      <p class="auth__lede">You can open a separate account for another company or client, and sign in to it with the same email.</p>
+    <% end %>
+  </header>
+
+  <% if @recipe && !choosing %>
+    <p class="auth__note">You picked the “<%= @recipe.name %>” recipe. Once you create the account, a new agent page opens filled in from it. Nothing runs until you save.</p>
+  <% end %>
+
+  <% if choosing %>
+    <nav class="auth__accounts" aria-label="Your accounts">
+      <% @recipe_accounts.each do |account| %>
+        <%= link_to new_agents_recipe_setup_url(@recipe.key, script_name: account.slug), class: "auth__account" do %>
+          <span class="auth__mark" aria-hidden="true"><%= account.initials %></span>
+          <span class="auth__account-name">Set it up in <%= account.name %></span>
+        <% end %>
+      <% end %>
+    </nav>
+    <h2 class="auth__subtitle" id="new_account_title">Or open a new account</h2>
+  <% end %>
+
+  <%= form_with scope: :signup, url: signup_path, class: "auth__form", html: { aria: { labelledby: ("new_account_title" if choosing) } } do |form| %>
+    <%= render "errors", errors: @errors, title: "Couldn’t create the account" if @errors %>
+    <%= hidden_field_tag :recipe, @recipe.key if @recipe %>
+
+    <% if @first_account %>
+      <div class="field">
+        <%= form.label :name, "Your name", class: "label" %>
+        <%= form.text_field :name, value: @name, class: "input", required: true, maxlength: User::MAX_NAME, autofocus: !@field_errors&.key?(:account_name), autocomplete: "name",
+              aria: ({ invalid: true, describedby: form.field_id(:name, :error) } if @field_errors&.key?(:name)) %>
+        <% if @field_errors&.key?(:name) %>
+          <p class="field__error" id="<%= form.field_id(:name, :error) %>"><%= @field_errors[:name] %></p>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="field">
+      <%= form.label :account_name, "Account name", class: "label" %>
+      <%= form.text_field :account_name, value: @account_name, class: "input", required: true, maxlength: Account::MAX_NAME, autofocus: @field_errors&.key?(:account_name) || !(@first_account || choosing), autocomplete: "organization",
+            aria: ({ invalid: true, describedby: form.field_id(:account_name, :error) } if @field_errors&.key?(:account_name)) %>
+      <% if @field_errors&.key?(:account_name) %>
+        <p class="field__error" id="<%= form.field_id(:account_name, :error) %>"><%= @field_errors[:account_name] %></p>
+      <% end %>
+    </div>
+    <%= form.submit @first_account ? "Create the account" : "Open the account", class: "btn auth__action" %>
+  <% end %>
+
+  <% if @first_account %>
+    <footer class="auth__footer auth__footer--split">
+      <span>You’re signed in as <%= Current.identity.email_address %>.</span>
+      <%= button_to "Sign out", session_path, method: :delete, class: "auth__link", form: { data: { turbo: false } } %>
+    </footer>
+  <% else %>
+    <footer class="auth__footer">
+      <%= link_to "Back to your accounts", session_menu_path, class: "link" %>
+    </footer>
+  <% end %>
+<% end %>

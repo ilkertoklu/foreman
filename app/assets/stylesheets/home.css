@@ -1,0 +1,97 @@
+@layer components {
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-12);
+    inline-size: 100%;
+    padding-block-start: clamp(var(--space-6), 8dvh, 5rem);
+  }
+
+  .home__start { --chat-width: 46rem; }
+
+  .home__desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8) var(--space-12);
+    inline-size: min(100%, 60rem);
+
+    &:empty { display: none; }
+
+    @media (width >= 48rem) {
+      &:has(> .home__pile.sheet + .home__pile:not(.home__pile--wide)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  }
+
+  .home__pile {
+    min-inline-size: 0;
+
+    &.sheet { --sheet-pad: var(--space-6); }
+  }
+
+  .home__pile--wide { grid-column: 1 / -1; }
+
+  .home__heading-link {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    letter-spacing: var(--tracking-text);
+  }
+
+  .home__decision > span:first-child {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .home__from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+  }
+
+  .home__chat {
+    overflow: hidden;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home__projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-4);
+  }
+
+  .home__project {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1-5);
+    min-block-size: 6.5rem;
+    padding: var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: var(--sheet-shadow);
+    transition: box-shadow var(--time-s) var(--curve-out), translate var(--time-s) var(--curve-out);
+
+    @media (any-hover: hover) {
+      &:hover {
+        box-shadow: var(--lift-menu);
+        translate: 0 -1px;
+
+        & .sheet__row-name { text-decoration-color: currentColor; }
+      }
+    }
+  }
+
+  .home__project-waiting {
+    justify-self: start;
+    margin-block-start: var(--space-1);
+    font-size: var(--text-xs);
+  }
+
+  .home__more { inline-size: min(100%, var(--chat-width, 46rem)); }
+}

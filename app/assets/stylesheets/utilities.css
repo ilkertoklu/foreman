@@ -1,0 +1,60 @@
+@property --gap {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer utilities {
+  .page {
+    padding-block: var(--space-6);
+
+    @media (width >= 40rem) { padding-block: var(--space-8); }
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap, var(--space-4));
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap, var(--space-2));
+  }
+
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap, var(--space-4));
+  }
+
+  .gap-1 { --gap: var(--space-1); }
+  .gap-2 { --gap: var(--space-2); }
+
+  .txt-xs { font-size: var(--text-xs); }
+  .txt-muted { color: var(--muted-foreground); }
+  .txt-destructive { color: var(--destructive); }
+  .txt-normal { font-weight: 400; }
+  .txt-medium { font-weight: 500; }
+  .txt-mono { font-family: var(--font-mono); }
+
+  .separator {
+    flex-shrink: 0;
+    block-size: 1px;
+    inline-size: 100%;
+    border: 0;
+    background-color: var(--border);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

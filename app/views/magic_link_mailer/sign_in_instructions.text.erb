@@ -1,0 +1,5 @@
+Hi,
+
+Here’s your code to sign in to Foreman: <%= @magic_link.code %>
+
+The code works for <%= MagicLink::EXPIRATION_TIME.in_minutes.to_i %> minutes. If you didn’t ask for it, you can ignore this email.

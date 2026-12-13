@@ -1,0 +1,73 @@
+<%# locals: (form:, project:, chosen_people: nil) -%>
+<%= render "errors", errors: project.errors %>
+
+<div class="project-form__fields">
+  <div class="field">
+    <%= form.label :name, "Name", class: "label" %>
+    <% if project.hq? %>
+      <%= form.text_field :name, class: "input", disabled: true, aria: { describedby: form.field_id(:name, :hint) } %>
+      <p class="field__hint" id="<%= form.field_id(:name, :hint) %>">
+        <% if Current.user.owner? %>
+          It has the account’s name. To change it, <%= link_to "rename the account", edit_account_path(anchor: "account_name"), class: "link" %>.
+        <% else %>
+          It has the account’s name and changes when an account owner renames the account.
+        <% end %>
+      </p>
+    <% else %>
+      <%= form.text_field :name, class: "input", required: true, maxlength: Project::MAX_NAME, autofocus: project.new_record?, placeholder: "For example, 2026 budget" %>
+      <%= field_error form, :name %>
+    <% end %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description, "Description", class: "label" %>
+    <%= form.text_area :description, class: "input", rows: 3, maxlength: Project::MAX_DESCRIPTION, aria: { describedby: form.field_id(:description, :hint) } %>
+    <p class="field__hint" id="<%= form.field_id(:description, :hint) %>">Say what the project is for in a sentence or two, or leave it blank.</p>
+    <%= field_error form, :description %>
+  </div>
+</div>
+
+<% if project.hq? %>
+  <section class="sheet__section" aria-labelledby="project_audience_title">
+    <h2 class="sheet__heading" id="project_audience_title">Who can see it</h2>
+    <p class="project-form__note"><strong>Everyone in <%= project.account.name %>.</strong> This is the account’s own project, so owners and members join it the day they join the account. Guests don’t see this project.</p>
+  </section>
+<% else %>
+  <fieldset class="sheet__section project-form__group">
+    <legend class="sheet__heading">Who can see it</legend>
+    <div class="project-form__choices">
+      <label class="project-form__choice">
+        <%= form.radio_button :all_access, false, class: "checkbox" %>
+        <span>
+          <span class="project-form__choice-name">Only people who are invited</span>
+          <span class="project-form__choice-text">Only the people you invite to the project see it. Account owners see every project.</span>
+        </span>
+      </label>
+      <label class="project-form__choice">
+        <%= form.radio_button :all_access, true, class: "checkbox" %>
+        <span>
+          <span class="project-form__choice-name">Everyone in the account</span>
+          <span class="project-form__choice-text">Everyone in <%= project.account.name %> sees it. Guests see it only if they’re invited to the project.</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="sheet__section project-form__group">
+    <legend class="sheet__heading">People</legend>
+    <p class="project-form__hint">Everyone in the project reads its chats. Guests read only the chats shared with them.</p>
+    <%= hidden_field_tag "project[person_ids][]", "", id: nil %>
+    <div class="sheet__rows project-form__people">
+      <% project.people_always_on.each do |person| %>
+        <%= render "projects/person", person: person, chosen: true, always_on: true %>
+      <% end %>
+      <% project.people_to_choose_from.each do |person| %>
+        <%= render "projects/person", person: person, chosen: chosen_people ? chosen_people.include?(person) : project.seated?(person) %>
+      <% end %>
+    </div>
+  </fieldset>
+<% end %>
+
+<footer class="project-form__footer">
+  <%= yield %>
+</footer>

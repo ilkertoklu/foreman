@@ -1,0 +1,14 @@
+<%= turbo_frame_tag @chat, :side_chats do %>
+  <% if @side_chats.any? %>
+    <ul class="side-chats__rows">
+      <% @side_chats.each do |side_chat| %>
+        <li>
+          <%= link_to chat_path(side_chat), class: "side-chats__row", data: { turbo_frame: "_top", action: "chat-panel#openSideChat", chat_panel_title_param: side_chat.display_title } do %>
+            <span class="side-chats__title"><%= side_chat.display_title %></span>
+            <%= time_ago_short side_chat.updated_at %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

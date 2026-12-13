@@ -1,0 +1,42 @@
+<% content_for :title, "Apps · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :apps, lede: "Bring Foreman to where your team already works. You add each app once, for everyone." } do %>
+  <%= render layout: "settings/section", locals: { title: "Chat apps", id: "chat_apps",
+        description: "In a private chat, each person’s own assistant replies. In channels, the agent you choose replies. Messages are also stored on the chat app’s own servers." } do %>
+    <div class="settings__group">
+      <%= render layout: "settings/row", locals: { media: brand_logo(:teams), id: "teams_name",
+            title: @teams_place ? safe_join([ @teams_place.title, tag.span("Added", class: "settings__flag settings__flag--on") ], " ") : "Microsoft Teams",
+            description: @teams_place ? "Private chats with the app go to each person’s own assistant. In channels and group chats, the agent you chose replies to anyone who mentions Foreman." :
+              "Private chats with the app go to each person’s own assistant, and you choose the agent that replies in channels. You’ll need a Microsoft 365 admin.",
+            note: (TeamsBot.available? || @teams_place ? nil : "Not set up on this server yet.") } do %>
+        <% if @teams_place %>
+          <%= button_to "Remove", account_teams_place_path, method: :delete, class: "btn btn--ghost btn--sm", aria: { describedby: "teams_name" },
+                form: { data: { turbo_confirm: "Remove #{@teams_place.title}? No one will reply in channels and group chats anymore." } } %>
+        <% elsif TeamsBot.available? %>
+          <%= button_to "Add to Teams", account_teams_place_path, class: "btn btn--outline btn--sm", aria: { describedby: "teams_name" }, form: { data: { turbo: false } } %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @teams_place %>
+    <%= render layout: "settings/section", locals: { title: "Who replies in channels", id: "teams", autosave: true,
+          description: "When someone mentions Foreman in #{@teams_place.title}, this agent replies with its own connections. The conversations stay as the agent’s chats, and the team reads them in Foreman." } do %>
+      <%= render "account/teams_places/form", teams_place: @teams_place %>
+    <% end %>
+
+    <%= render layout: "settings/section", locals: { title: "Channels", id: "teams_channels", count: (pluralize(@channels.size, "channel") if @channels.any?),
+          description: "Give a channel to a different agent, and only that agent replies there." } do %>
+      <div class="settings__group">
+        <% @channels.each do |channel| %>
+          <%= render layout: "settings/row", locals: { title: channel.name, id: dom_id(channel, :name), description: "#{channel.agent.name} replies" } do %>
+            <%= button_to "Remove", account_teams_place_channel_path(channel), method: :delete, class: "btn btn--ghost btn--sm", aria: { describedby: dom_id(channel, :name) } %>
+          <% end %>
+        <% end %>
+        <%= turbo_frame_tag :new_teams_channel, src: new_account_teams_place_channel_path, loading: :lazy, refresh: :morph, class: "settings__row" do %>
+          <p class="settings__row-text">Loading your channels…</p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

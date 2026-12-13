@@ -1,0 +1,18 @@
+<%# locals: () -%>
+<%= render layout: "settings/section", locals: { title: "Join link", id: "join_link",
+      description: "Anyone who signs in with this link joins #{Current.account.name} as a member. Share it only with your team." } do %>
+  <div class="settings__group" data-controller="clipboard" data-clipboard-copied-value="Copied" data-action="turbo:before-cache@document->clipboard#reset">
+    <div class="settings__field">
+      <label class="visually-hidden" for="join_url">Join link</label>
+      <div class="settings__join">
+        <input class="input settings__join-url" id="join_url" type="text" readonly value="<%= join_url(Current.account.join_code, script_name: "") %>" data-clipboard-target="source">
+        <button type="button" class="btn btn--outline btn--sm" aria-live="polite" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      </div>
+    </div>
+    <footer class="settings__footer">
+      <p>The link renews on its own when you remove a member.</p>
+      <%= button_to "Renew the link", account_join_code_path, method: :patch, class: "btn btn--ghost btn--sm",
+            form: { data: { turbo_confirm: "The old link will stop working. Renew it?" } } %>
+    </footer>
+  </div>
+<% end %>

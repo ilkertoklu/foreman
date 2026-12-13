@@ -1,0 +1,6 @@
+<%# locals: (count:) -%>
+<% if count.zero? %>
+  <span class="decisions-count decisions-count--none visually-hidden">None waiting</span>
+<% else %>
+  <mark class="decisions-count" title="Decisions waiting for you"><%= count %><span class="visually-hidden"> <%= "decision".pluralize(count) %> waiting</span></mark>
+<% end %>

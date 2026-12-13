@@ -1,0 +1,16 @@
+<%# locals: (decision:, selected:, view: "now") -%>
+<%= link_to decision_view_path(decision, view), class: "decision-row", aria: { current: ("true" if selected) } do %>
+  <span class="decision-row__what"><%= decision.summary %></span>
+  <span class="decision-row__credit">
+    <span class="stamp"><%= decision.kind_label %></span>
+    <span class="decision-row__source"><%= decision.source_name %></span>
+    <span class="decision-row__time"><%= time_ago_short decision.waiting_since %></span>
+  </span>
+  <% if decision.snoozed? %>
+    <span class="decision-row__note">Snoozed until <%= l decision.snoozed_until, format: "%H:%M" %></span>
+  <% elsif (answer_by = decision.question&.answer_by) %>
+    <span class="decision-row__note"><%= decision.question.overdue? ? "Was due #{answer_by_label(answer_by)}" : "Due #{answer_by_label(answer_by)}" %></span>
+  <% elsif (target = decision.target) %>
+    <span class="decision-row__note"><%= target %></span>
+  <% end %>
+<% end %>

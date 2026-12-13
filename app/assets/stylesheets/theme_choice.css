@@ -1,0 +1,41 @@
+@layer components {
+  .theme-choice {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    background-color: var(--secondary);
+  }
+
+  .theme-choice__option {
+    min-block-size: 2rem;
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background-color: var(--card);
+      box-shadow: 0 0 0 1px var(--ring-line), 0 1px 1px var(--sheet-shade);
+      color: var(--foreground);
+    }
+
+    @media (any-hover: hover) {
+      &:hover { color: var(--foreground); }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+
+    @media (pointer: coarse) { min-block-size: var(--touch-target); }
+
+    @media (forced-colors: active) {
+      &[aria-pressed="true"] { outline: 1px solid; }
+    }
+  }
+}

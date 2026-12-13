@@ -1,0 +1,44 @@
+<%# locals: (activity:, chat:, folded: false, viewer: nil) -%>
+<% groups = activity.groups %>
+<% if groups.any? %>
+  <% lines = capture do %>
+    <ul class="tool-activity__lines">
+      <% groups.each do |group| %>
+        <li class="<%= class_names("tool-activity__line", "tool-activity__line--busy": group.busy?) %>">
+          <% if group.calls.any? %>
+            <details class="tool-group" id="<%= dom_id(group.calls.first, :group) %>">
+              <summary class="tool-group__summary">
+                <% if !folded && (face = group.face) %><%= render "agents/face", state: face, size: 16 %><% end %>
+                <span class="tool-activity__name"><%= group.name %></span>
+                <span class="tool-activity__status"><%= tool_group_status(group, chat, asker: activity.asker) %></span>
+                <%= icon :chevron_down, class: "tool-group__chevron" %>
+              </summary>
+              <ul class="tool-group__calls" aria-label="<%= group.name %> calls">
+                <% group.calls.each do |tool_call| %>
+                  <li><%= render "messages/tool_call", tool_call: tool_call, chat: chat, title: tool_call_title(tool_call, activity, chat, viewer: viewer),
+                        revealed: activity.reveals?(tool_call), asker: activity.asker, status: !group.single?, note: !group.says_withheld?, running: group.running? %></li>
+                <% end %>
+              </ul>
+            </details>
+          <% else %>
+            <span class="tool-activity__name"><%= group.name %></span>
+            <span class="tool-activity__status"><%= tool_group_status(group, chat, asker: activity.asker) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if folded %>
+    <details class="tool-activity tool-activity--folded">
+      <summary class="tool-activity__summary">
+        <%= icon tool_activity_icon(activity) %>
+        <span><%= tool_activity_summary(activity, chat) %></span>
+        <%= icon :chevron_down, class: "tool-activity__chevron" %>
+      </summary>
+      <%= lines %>
+    </details>
+  <% else %>
+    <div class="tool-activity" role="status" aria-label="Tool status"><%= lines %></div>
+    <%= render "messages/output_files", files: files_made_by(activity.revealed_tool_call_ids, chat), chat: chat %>
+  <% end %>
+<% end %>

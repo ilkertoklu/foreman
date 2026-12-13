@@ -1,0 +1,18 @@
+<% content_for :title, "New project · #{Current.account.name}" %>
+<% crumbs [ "Projects", projects_path ] %>
+
+<main id="main" class="sheet sheet--narrow project-form">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">New project</h1>
+      <p class="sheet__lede">Share chats and agents with your team or the people you’re working with on something.</p>
+    </div>
+  </header>
+
+  <%= form_with model: @project, class: "project-form__form", data: unsaved_changes_guard do |form| %>
+    <%= render layout: "projects/fields", locals: { form: form, project: @project, chosen_people: @chosen_people } do %>
+      <%= link_to "Cancel", projects_path, class: "btn btn--ghost" %>
+      <%= form.submit "Create the project", class: "btn" %>
+    <% end %>
+  <% end %>
+</main>

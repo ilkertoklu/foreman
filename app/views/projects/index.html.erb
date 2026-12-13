@@ -1,0 +1,27 @@
+<% content_for :title, "Projects · #{Current.account.name}" %>
+<% place_in "projects" %>
+
+<main id="main" class="sheet projects">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">Projects</h1>
+      <p class="sheet__lede">A project shares its chats and agents with the people in it. Chats you don’t put in a project stay private to you.</p>
+    </div>
+    <div class="sheet__actions">
+      <%= link_to "New project", new_project_path, class: "btn" %>
+    </div>
+  </header>
+
+  <% if @projects.any? %>
+    <nav class="sheet__rows projects__list" aria-label="Projects">
+      <% @projects.each do |project| %>
+        <%= render "projects/row", project: project, waiting: @decision_counts.fetch(project.id, 0), agents: @agent_counts.fetch(project.id, 0) %>
+      <% end %>
+    </nav>
+  <% else %>
+    <div class="empty">
+      <h2 class="empty__title">No projects yet</h2>
+      <p class="empty__description">A project keeps the chats and agents your team shares in one place.</p>
+    </div>
+  <% end %>
+</main>

@@ -1,0 +1,20 @@
+<%# locals: (typed: nil, refused: false) -%>
+<%= form_with url: account_path, method: :delete, id: "delete_account_form", class: "dialog__content" do %>
+  <header class="dialog__header">
+    <h2 class="dialog__title" id="delete_account_title">Delete <span data-account-name><%= Current.account.name %></span>?</h2>
+    <p class="dialog__description" id="delete_account_description"><%= Foreman.billing? ? "Chats, agents, projects, connections, remaining credits, the plan and payment records" : "Chats, agents, projects and connections" %> start being deleted right away, and everyone loses access. This can’t be undone. To confirm, type the account’s name: <strong data-account-name><%= Current.account.name %></strong></p>
+  </header>
+  <div class="field">
+    <%= label_tag :confirmation, "Account name", class: "label" %>
+    <%= text_field_tag :confirmation, typed, class: "input", required: true, autocomplete: "off", spellcheck: false,
+          autofocus: refused, aria: ({ invalid: true, describedby: "confirmation_error" } if refused) %>
+    <% if refused %>
+      <p class="field__error" id="confirmation_error">The name you typed doesn’t match the account’s name, so the account wasn’t deleted.</p>
+    <% end %>
+  </div>
+  <footer class="dialog__footer">
+    <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+    <%= submit_tag "Delete the account for good", class: "btn btn--destructive" %>
+  </footer>
+  <button type="button" class="dialog__close" data-action="dialog#close" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+<% end %>

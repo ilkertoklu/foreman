@@ -1,0 +1,31 @@
+<%# locals: (message:, viewer: nil) -%>
+<% start_mark, start = run_start(message) %>
+<% if start %>
+  <div id="<%= dom_id(message) %>" class="message message--event">
+    <p class="message__event"><%= start_mark %> <%= start %></p>
+    <%= render "messages/attachments", message: message, chat: message.chat %>
+    <% if (input = message.run_input) %>
+      <details class="message__input">
+        <summary>Incoming data <%= icon :chevron_down %></summary>
+        <pre><%= input %></pre>
+      </details>
+    <% end %>
+  </div>
+<% else %>
+  <div id="<%= dom_id(message) %>" class="message message--user" tabindex="-1" data-controller="clipboard" data-clipboard-copied-value="Copied" data-action="turbo:before-cache@document->clipboard#reset">
+    <header class="message__credit">
+      <span class="message__by"><%= message.chat.creator.name %></span>
+      <div class="message__actions">
+        <%= render "messages/copy" if message.content.present? %>
+        <%= render "messages/retry", message: message, label: "Ask again",
+              confirmation: "Ask this question again? It gets a fresh answer, and the messages after it are deleted." %>
+      </div>
+    </header>
+    <div class="message__said">
+      <% if message.content.present? %>
+        <div class="message__text" data-clipboard-target="source"><%= message.content %></div>
+      <% end %>
+      <%= render "messages/attachments", message: message, chat: message.chat %>
+    </div>
+  </div>
+<% end %>

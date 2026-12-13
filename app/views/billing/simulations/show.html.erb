@@ -1,0 +1,13 @@
+<% content_for :title, "Payment · Foreman" %>
+<% place_in "settings" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <h1 class="auth__title">Payment (simulation)</h1>
+    <p class="auth__lede">You’re in development, so no real payment is taken. In production, this is where the payment provider’s page goes.</p>
+  </header>
+
+  <p class="auth__note"><%= @purchase.description %>: <strong><%= dollars(@purchase.amount_cents) %></strong></p>
+
+  <%= button_to "Complete payment", billing_purchase_simulation_path(@purchase), class: "btn auth__action", form: { class: "auth__form" } %>
+<% end %>

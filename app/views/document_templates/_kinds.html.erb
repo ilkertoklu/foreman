@@ -1,0 +1,36 @@
+<%# locals: (owner:, templates:, under:, heading: :h4) -%>
+<% editable = owner.templates_editable_by?(Current.user) %>
+<% owner_key = owner.model_name.element %>
+<div class="settings__group">
+  <% document_template_rows.each do |kind, name, _icon_name, accept| %>
+    <% template = templates[kind] %>
+    <% row_id = "#{kind}_template_#{owner_key}" %>
+    <div class="settings__row" id="<%= row_id %>">
+      <div class="settings__row-body">
+        <%= content_tag heading, class: "settings__row-title" do %><%= name %> <span class="settings__flag"><%= accept.split(",").first %></span><% end %>
+        <% if template %>
+          <p class="settings__row-text"><%= link_to template.name, document_template_path(template), class: "link", id: dom_id(template, :name), data: { turbo: false } %></p>
+          <p class="settings__row-note"><%= [ template.creator&.name, number_to_human_size(template.file.byte_size) ].compact.join(" · ") %></p>
+        <% else %>
+          <p class="settings__row-text">No template yet, so the assistant uses its own design.</p>
+        <% end %>
+      </div>
+      <% if editable %>
+        <div class="settings__row-actions">
+          <% if template %>
+            <%= button_to "Remove", [ under, template ], method: :delete, class: "btn btn--ghost btn--sm",
+                  aria: { describedby: dom_id(template, :name) },
+                  form: { data: { turbo_confirm: "Remove #{template.name}? New #{template.kind_name} files will use the next template in line." } } %>
+          <% end %>
+          <%= form_with url: [ under, :document_templates ], multipart: true, class: "settings__upload", data: { controller: "auto-submit" } do %>
+            <label class="btn btn--outline btn--sm">
+              <%= template ? "Replace" : "Upload" %>
+              <%= file_field_tag :file, id: "#{row_id}_file", accept: accept, class: "visually-hidden",
+                    aria: { label: "Upload a #{name.downcase} template (#{accept.split(",").first})" }, data: { action: "auto-submit#submit" } %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

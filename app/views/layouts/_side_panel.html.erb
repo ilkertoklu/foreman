@@ -1,0 +1,20 @@
+<%# locals: (id:, label:, cookie:, open:, hide_label:, head:, controller: nil, action: nil, data: {}) -%>
+<% shortcut = "]" if Current.user.single_key_shortcuts? %>
+<%= drawer_tag id: id, role: "complementary", class: class_names("side-panel side-panel--sheet", "side-panel--open": open), aria: { label: label },
+      data: { controller: token_list("side-panel", controller), side_panel_cookie_value: cookie,
+              side_panel_open_class: "side-panel--open", side_panel_moving_class: "side-panel--moving", side_panel_dragging_class: "side-panel--dragging", **data,
+              action: token_list("toggle->side-panel#announce", action) } do %>
+  <button type="button" class="side-panel__grip" popovertarget="<%= id %>" popovertargetaction="hide" tabindex="-1" aria-hidden="true"
+    data-side-panel-target="grip" data-action="pointerdown->side-panel#grab"></button>
+  <header class="side-panel__head" data-action="pointerdown->side-panel#grab">
+    <%= tag.button type: "button", class: "side-panel__hide btn btn--ghost btn--icon btn--sm", data: { side_panel_target: "hide", action: "side-panel#close" },
+          aria: { controls: id, expanded: true, label: hide_label, keyshortcuts: shortcut }, title: [ hide_label, ("(#{shortcut})" if shortcut) ].compact.join(" ") do %>
+      <%= icon :panel_right %>
+    <% end %>
+    <%= head %>
+    <button type="button" class="side-panel__close btn btn--ghost btn--icon btn--sm" popovertarget="<%= id %>" popovertargetaction="hide" aria-label="Close" title="Close">
+      <%= icon :x %>
+    </button>
+  </header>
+  <%= yield %>
+<% end %>

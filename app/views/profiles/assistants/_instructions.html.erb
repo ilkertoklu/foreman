@@ -1,0 +1,19 @@
+<%# locals: (record:, url:, id:, label:, limit:, placeholder:, starter:, starter_hint:) -%>
+<% length = record.instructions.to_s.length %>
+<%= form_with model: record, url: url, method: :patch, id: "#{id}_form", class: "instructions",
+      data: { autosave_target: "form", controller: "instructions", instructions_starter_value: starter } do |form| %>
+  <%= form.label :instructions, label, for: id, class: "visually-hidden" %>
+  <%= form.text_area :instructions, id: id, class: "instructions__text", rows: 6, maxlength: limit, spellcheck: true, placeholder: placeholder,
+        aria: { describedby: "#{id}_count" }, data: { instructions_target: "input", action: "instructions#update" } %>
+  <%= field_error form, :instructions %>
+  <div class="instructions__under">
+    <p class="instructions__start" data-instructions-target="start" <%= tag.attributes(hidden: length.positive?) %>>
+      <%= starter_hint %>
+      <button type="button" class="instructions__starter" data-action="instructions#start">Add these headings</button>
+    </p>
+    <span class="instructions__count" id="<%= id %>_count">
+      <progress class="progress instructions__meter" max="<%= limit %>" value="<%= length %>" aria-hidden="true" data-instructions-target="meter"></progress>
+      <span><span data-instructions-target="share"><%= share_of_limit(length, limit) %></span>% used</span>
+    </span>
+  </div>
+<% end %>

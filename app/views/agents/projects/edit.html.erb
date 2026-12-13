@@ -1,0 +1,4 @@
+<%= turbo_frame_tag :dialog_form do %>
+  <%= render "agents/projects/form", agent: @agent, id: "dialog_form", title: "Move the agent to a project", submit: "Move",
+        description: "Everyone in the project can talk to this agent. It asks its approvers before making changes, and follows the project’s instructions and document templates." %>
+<% end %>

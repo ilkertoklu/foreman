@@ -1,0 +1,20 @@
+<%# locals: (list:, query:) -%>
+<div class="list-tools">
+  <nav class="lists" aria-label="Which agents">
+    <ul class="lists__items">
+      <% agent_lists.reverse_each do |each_list| %>
+        <li>
+          <%= link_to agent_list_name(each_list), agents_path(list: (each_list unless default_agent_list?(each_list))),
+                class: "lists__item", aria: { current: ("page" if each_list == list) } %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+  <%= form_with url: agents_path, method: :get, class: "list-search", role: "search" do |form| %>
+    <%= hidden_field_tag :list, list unless default_agent_list?(list) %>
+    <%= form.label :q, "Search agents", class: "visually-hidden" %>
+    <%= icon :search, class: "list-search__icon" %>
+    <%= form.search_field :q, value: query, class: "list-search__input", placeholder: "Search agents", autocomplete: "off", autofocus: query.present?,
+          data: { list_filter_target: "input", action: "input->list-filter#filter keydown.esc->list-filter#clear" } %>
+  <% end %>
+</div>

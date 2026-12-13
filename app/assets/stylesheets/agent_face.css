@@ -1,0 +1,44 @@
+@layer components {
+  .agent-face {
+    flex: none;
+    overflow: hidden;
+    color: var(--agent-face);
+    fill: currentColor;
+    shape-rendering: crispEdges;
+  }
+
+  :where(.btn:not(.btn--outline, .btn--ghost)) > .agent-face { color: inherit; }
+
+  .agent-face--paused { color: var(--fg-dim); }
+
+  @media (forced-colors: active) {
+    .agent-face { fill: CanvasText; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-face--pondering .agent-face__reel { animation: agent-face-reel-6 3.6s steps(6) infinite; }
+    .agent-face--reading .agent-face__reel { animation: agent-face-reel-3 2.1s steps(3) infinite; }
+    .agent-face--searching .agent-face__reel { animation: agent-face-reel-4 2.2s steps(4) infinite; }
+    .agent-face--typing .agent-face__reel { animation: agent-face-reel-4 2s steps(4) infinite; }
+    .agent-face--expecting .agent-face__reel { animation: agent-face-reel-2 1.4s steps(2) infinite; }
+    .agent-face--paused .agent-face__reel { animation: agent-face-reel-2 1.6s steps(2) infinite; }
+  }
+
+  @keyframes agent-face-reel-2 { to { transform: translateX(-48px); } }
+  @keyframes agent-face-reel-3 { to { transform: translateX(-72px); } }
+  @keyframes agent-face-reel-4 { to { transform: translateX(-96px); } }
+  @keyframes agent-face-reel-6 { to { transform: translateX(-144px); } }
+
+  @media (any-hover: hover) {
+    :is(a, button, tr, article, li):hover .agent-face--calm .agent-face__reel {
+      animation: none;
+      transform: translateX(-24px);
+    }
+  }
+
+  :is(a, button):focus-visible .agent-face--calm .agent-face__reel,
+  :is(tr, article, li):has(:focus-visible) .agent-face--calm .agent-face__reel {
+    animation: none;
+    transform: translateX(-24px);
+  }
+}

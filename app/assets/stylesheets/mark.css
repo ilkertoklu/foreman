@@ -1,0 +1,10 @@
+@layer components {
+  .mark {
+    padding-inline: 0.2em;
+    background-color: var(--highlight);
+    color: var(--foreground);
+    font-weight: 600;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}

@@ -1,0 +1,5 @@
+"<%= @run.agent.name %>" couldn’t finish its run from <%= l(@run.created_at, format: :short) %>.
+
+<%= @run.reply_error %>
+
+Open the run and try again: <%= @url %>

@@ -1,0 +1,12 @@
+<%# locals: (tool_call:) -%>
+<details class="approval__reason" id="<%= dom_id(tool_call, :denial_reason) %>" <%= tag.attributes data: begun_work_data %>>
+  <summary class="approval__toggle">Deny with a reason <%= icon :chevron_down %></summary>
+  <div class="field">
+    <label class="approval__reason-field">
+      <span class="label">Why are you denying this?</span>
+      <textarea class="input" name="reason" rows="2" maxlength="<%= Chat::DENIAL_REASON_LIMIT %>"
+        form="<%= dom_id(tool_call, :denial) %>" aria-describedby="<%= dom_id(tool_call, :denial_reason_hint) %>"></textarea>
+    </label>
+    <p class="field__hint" id="<%= dom_id(tool_call, :denial_reason_hint) %>">Optional. When you press “Deny”, the assistant reads your reason and carries on with it in mind.</p>
+  </div>
+</details>

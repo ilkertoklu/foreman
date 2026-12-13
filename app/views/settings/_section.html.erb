@@ -1,0 +1,26 @@
+<%# locals: (title:, description: nil, count: nil, actions: nil, id: nil, autosave: false, destructive: false) -%>
+<% heading = id ? "#{id}_title" : "settings_#{title.parameterize}_title" %>
+<%= tag.section id: id, class: [ "settings__section", ("settings__section--destructive" if destructive) ], aria: { labelledby: heading },
+      data: (autosave_data if autosave) do %>
+  <header class="settings__head">
+    <h2 class="settings__heading" id="<%= heading %>"><%= title %></h2>
+    <% if count || actions || autosave %>
+      <div class="settings__meta">
+        <% if autosave %>
+          <span class="settings__status" aria-hidden="true" data-autosave-target="status"></span>
+          <span class="visually-hidden" role="status" data-autosave-target="announcement"></span>
+        <% end %>
+        <% if count %><span class="settings__count"><%= count %></span><% end %>
+        <%= actions %>
+      </div>
+    <% end %>
+    <% if description %><p class="settings__lede"><%= description %></p><% end %>
+  </header>
+  <%= yield %>
+  <% if autosave %>
+    <div class="settings__error" data-autosave-target="error" hidden>
+      <p role="alert" data-autosave-target="message"></p>
+      <button type="button" class="btn btn--link btn--sm" data-action="autosave#retry">Try again</button>
+    </div>
+  <% end %>
+<% end %>

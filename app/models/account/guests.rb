@@ -1,0 +1,34 @@
+module Account::Guests
+  extend ActiveSupport::Concern
+
+  included do
+    has_many :guests, -> { active.guest }, class_name: "User"
+  end
+
+  def invite_guest(identity, to:)
+    user = users.find_or_initialize_by(identity: identity)
+    return if user.persisted? && !user.deactivated? && !user.guest?
+
+    transaction do
+      Agent.kept_by(user).find_each { it.release(user) } unless user.new_record? || user.guest?
+      user.update!(role: :guest, deactivated_at: nil, name: user.name.presence || identity.last_used_name || name_from(identity.email_address))
+      to.let_in(user)
+    end
+    user
+  end
+
+  def invite_guests(identities, to:, by:)
+    identities.partition do |identity|
+      invite_guest(identity, to: to)&.tap { AccountMailer.guest_invitation(it, to, by).deliver_later }
+    end
+  end
+
+  def guest?(identity)
+    users.guest.exists?(identity: identity)
+  end
+
+  private
+    def name_from(email_address)
+      email_address.split("@").first.tr("._-", " ").split.map(&:capitalize).join(" ")
+    end
+end

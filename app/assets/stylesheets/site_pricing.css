@@ -1,0 +1,22 @@
+@layer components {
+  .home-pricing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xl);
+    container-type: inline-size;
+  }
+
+  .home-pricing__plans {
+    inline-size: 100%;
+    max-inline-size: 60em;
+    margin-inline: auto;
+  }
+
+  .home-pricing__notes {
+    display: grid;
+    gap: var(--gap-xs);
+    inline-size: 100%;
+    max-inline-size: calc(var(--u) * 60);
+    margin-inline: auto;
+  }
+}

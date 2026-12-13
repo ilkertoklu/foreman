@@ -1,0 +1,51 @@
+<%# locals: (first_agent:, agent:, starts_by_itself: false) -%>
+<header class="sheet__header">
+  <div class="sheet__titles">
+    <p class="sheet__overline">Step 3 of <%= FirstAgent::STEPS %></p>
+    <%= render "first_agents/picture", tools: first_agent.tools, size: 48 %>
+    <h1 class="sheet__title" id="first_agent_heading"><%= unbroken_hyphens(first_agent.recipe.name) %></h1>
+    <p class="sheet__lede"><%= unbroken_hyphens(first_agent.recipe.summary) %></p>
+  </div>
+</header>
+
+<%= form_with model: agent, url: first_agent_path, method: :post, id: "first_agent_form", class: "first-agent__form",
+      data: { controller: "auto-submit", auto_submit_immediately_value: starts_by_itself } do |form| %>
+  <%= hidden_field_tag :recipe, first_agent.recipe_key %>
+  <%= hidden_field_tag :role, first_agent.role if first_agent.role %>
+  <%= render "errors", errors: agent.errors, title: "Couldn’t set up the agent" %>
+
+  <% if agent.triggered_by_schedule? %>
+    <div class="field">
+      <% if first_agent.asks_for_a_day? %>
+        <%= form.label :day_of_week, "When", class: "label" %>
+        <div class="first-agent__when">
+          <%= form.select :day_of_week, day_of_week_choices, {}, class: "input" %>
+          <%= form.time_field :time_of_day, value: agent.time_of_day, class: "input", required: true, aria: { label: "Time" } %>
+        </div>
+      <% else %>
+        <%= form.label :time_of_day, first_agent_time_label(agent), class: "label" %>
+        <div class="first-agent__when">
+          <%= form.time_field :time_of_day, value: agent.time_of_day, class: "input", required: true %>
+        </div>
+      <% end %>
+      <%= field_error form, :time_of_day %>
+    </div>
+  <% else %>
+    <% first_agent.watch_inputs.each do |key, input| %>
+      <div class="field">
+        <%= label_tag "agent_watch_preset_inputs_#{key}", input[:label], class: "label" %>
+        <%= text_field_tag "agent[watch_preset_inputs][#{key}]", agent.watch_preset_input(key), id: "agent_watch_preset_inputs_#{key}",
+              class: "input", placeholder: input[:example], required: input[:required], autocomplete: "off",
+              aria: { describedby: ("agent_watch_preset_inputs_#{key}_hint" if input[:hint]) } %>
+        <% if input[:hint] %>
+          <p class="field__hint" id="agent_watch_preset_inputs_<%= key %>_hint"><%= input[:hint] %></p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <footer class="first-agent__foot">
+    <%= form.button first_agent_start_label(first_agent), type: :submit, class: "btn first-agent__start", id: "first_agent_start", data: { turbo_submits_with: "Starting…" } %>
+    <p class="first-agent__note" id="first_agent_note"><%= first_agent_note(agent) %></p>
+  </footer>
+<% end %>

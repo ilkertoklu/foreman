@@ -1,0 +1,2 @@
+<%= turbo_stream.replace [ @chat, :permissions_trigger ], partial: "chats/permissions/trigger", locals: { chat: @chat }, method: :morph %>
+<%= turbo_stream.replace [ @chat, :allowed_tools ], partial: "chats/permissions/allowed_tools", locals: { chat: @chat } %>

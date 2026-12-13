@@ -1,0 +1,13 @@
+<%# locals: (project:, waiting:, agents:) -%>
+<%= link_to project, class: "projects__row", id: dom_id(project, :row) do %>
+  <span class="projects__name">
+    <span class="sheet__row-name"><%= project.name %></span>
+    <% if waiting.positive? %>
+      <mark class="mark projects__waiting"><%= pluralize(waiting, "decision") %> waiting</mark>
+    <% end %>
+  </span>
+  <% if project.description.present? %>
+    <span class="projects__description"><%= project.description %></span>
+  <% end %>
+  <span class="projects__credit"><%= project_audience(project) %> · <%= pluralize(project.chats_count, "chat") %> · <%= pluralize(agents, "agent") %></span>
+<% end %>

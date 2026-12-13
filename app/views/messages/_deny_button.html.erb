@@ -1,0 +1,3 @@
+<%# locals: (chat:, tool_call:, shortcuts:, label: "Deny", params: {}, described_by: dom_id(tool_call, :title)) -%>
+<%= button_to chat_tool_call_denial_path(chat, tool_call), params: params, class: "btn btn--ghost btn--sm", form: { id: dom_id(tool_call, :denial) },
+      aria: { describedby: described_by, keyshortcuts: ("D" if shortcuts) }, data: { decisions_target: "deny" } do %><%= label %><% if shortcuts %> <kbd class="kbd">D</kbd><% end %><% end %>

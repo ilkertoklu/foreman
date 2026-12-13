@@ -1,0 +1,10 @@
+<%# locals: (chat:, mode: chat.permission_mode, prefix: "composer") -%>
+<% summary = chat && chat_permissions_summary(chat) %>
+<button type="button" id="<%= chat ? dom_id(chat, :permissions_trigger) : "#{prefix}_modes_trigger" %>" popovertarget="<%= prefix %>_modes" data-dropdown-target="trigger"
+        class="composer__control composer__mode" data-value="<%= mode %>" data-composer-menu-named="permission_mode" data-composer-menu-prefix="Changes: "
+        title="Changes: <%= summary || Chat::PERMISSION_MODES.fetch(mode).label %>" aria-label="Changes: <%= summary || Chat::PERMISSION_MODES.fetch(mode).label %>">
+  <span class="composer__control-key" aria-hidden="true">Changes</span>
+  <span class="composer__mode-long" aria-hidden="true" data-composer-menu-value="permission_mode"><%= summary || Chat::PERMISSION_MODES.fetch(mode).label %></span>
+  <span class="composer__mode-short" aria-hidden="true" data-composer-menu-short="permission_mode"><%= summary || Chat::PERMISSION_MODES.fetch(mode).short %></span>
+  <%= icon :chevron_down, class: "composer__caret" %>
+</button>

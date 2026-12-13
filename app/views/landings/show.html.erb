@@ -1,0 +1,35 @@
+<% title = "Foreman · AI agents that work for you" %>
+<% description = "AI agents that start when something happens or at a set time, work in your tools, and bring whatever needs you to one screen of decisions." %>
+<% content_for :title, title %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-preview">
+  <meta name="description" content="<%= description %>">
+  <link rel="canonical" href="<%= landing_url %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Foreman">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="<%= landing_url %>">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= description %>">
+  <meta property="og:image" content="<%= landing_url %>icon.png">
+  <meta name="twitter:card" content="summary">
+<% end %>
+
+<div class="site">
+  <%= render "pages/home/nav", membership: @membership %>
+
+  <main id="main">
+    <%= render "pages/home/intro", membership: @membership %>
+    <%= render "pages/home/decisions" %>
+    <%= render "pages/home/requests" %>
+    <%= render "pages/home/recipes" %>
+    <%= render "pages/home/connections" %>
+    <%= render "pages/home/everywhere" %>
+    <%= render "pages/home/permissions" %>
+    <%= render "pages/home/pricing", membership: @membership if Foreman.billing? %>
+    <%= render "pages/home/faq" %>
+    <%= render "pages/home/closing", membership: @membership %>
+  </main>
+
+  <%= render "pages/home/footer", membership: @membership %>
+</div>

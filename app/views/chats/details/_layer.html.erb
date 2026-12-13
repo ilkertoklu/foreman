@@ -1,0 +1,6 @@
+<%# locals: (glyph:, name:, text:, path:) -%>
+<li class="<%= class_names("chat-details__layer", "chat-details__layer--empty": text.blank?) %>">
+  <%= icon glyph %>
+  <%= link_to name, path, class: "link", data: { turbo_frame: "_top" } %>
+  <% if text.blank? %><span class="chat-details__note">empty</span><% end %>
+</li>

@@ -1,0 +1,66 @@
+<%# locals: (agent:, choices:, drafted: false, url: nil, trial_url: nil) -%>
+<%= form_with model: agent, url: url, id: "agent_form", class: "agent-form", data: unsaved_changes_guard(dirty: drafted) do |form| %>
+  <%= render "errors", errors: agent.errors %>
+
+  <div class="agent-form__basics">
+    <div class="field">
+      <%= form.label :name, "Name", class: "label" %>
+      <%= form.text_field :name, class: "input", required: true, placeholder: "e.g. Daily plan", aria: { describedby: form.field_id(:name, :hint) } %>
+      <p class="field__hint" id="<%= form.field_id(:name, :hint) %>">This is the name it shows up with in Agents and Decisions.</p>
+      <%= field_error form, :name %>
+    </div>
+
+    <div class="field">
+      <%= form.label :project_id, "Who sees it", class: "label" %>
+      <% if choices.projects.any? %>
+        <%= form.select :project_id, choices.projects, { include_blank: "Only you" }, class: "input", aria: { describedby: form.field_id(:project_id, :hint) } %>
+        <p class="field__hint" id="<%= form.field_id(:project_id, :hint) %>">If you pick a project, everyone in it can chat with this agent and read its runs and chats. The agent works with your connections, asks its approvers before making changes, and follows the project’s instructions and document templates.</p>
+      <% else %>
+        <p class="field__hint">Only you see it. To share the agent with your team, first create a <%= link_to "project", projects_path, class: "link" %>.</p>
+      <% end %>
+      <%= field_error form, :project %>
+    </div>
+  </div>
+
+  <%= render "agents/form/when", form: form, agent: agent, choices: choices %>
+  <%= render "agents/form/uses", form: form, agent: agent, choices: choices %>
+  <%= render "agents/form/does", form: form, trial_url: trial_url %>
+  <%= render "agents/form/delivery", form: form %>
+
+  <section class="agent-form__section" aria-labelledby="agent_changes_title">
+    <header class="agent-form__head">
+      <h2 class="agent-form__heading" id="agent_changes_title"><%= Current.account.web_search_enabled? ? "Changes and web search" : "Changes" %></h2>
+    </header>
+    <p class="agent-form__fact">
+      <% if Current.account.changes_disabled? %>
+        Changes are turned off for this account, so the agent only reads.
+      <% else %>
+        The agent asks first: anything it would change in a tool waits for your approval in Decisions.
+      <% end %>
+    </p>
+    <% if Current.account.web_search_enabled? %>
+      <div>
+        <%= form.label :web_search, class: "agent-form__check" do %>
+          <%= form.check_box :web_search, class: "checkbox", aria: { describedby: (form.field_id(:web_search, :hint) if Foreman.billing?) } %>
+          <span>Search the web when needed</span>
+        <% end %>
+        <% if Foreman.billing? %>
+          <p class="field__hint agent-form__check-hint" id="<%= form.field_id(:web_search, :hint) %>">Each search uses credits. Free models don’t search.</p>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <footer class="agent-form__bar">
+    <div class="agent-form__bar-text">
+      <p class="agent-form__bar-name"><%= (agent.persisted? ? agent.name_in_database : agent.name).presence || "Your agent" %></p>
+      <p class="agent-form__bar-parts">
+        <span class="agent-form__part agent-form__part--when">When</span> ·
+        <span class="agent-form__part agent-form__part--uses">Uses</span> ·
+        <span class="agent-form__part agent-form__part--does">Does</span>
+      </p>
+    </div>
+    <%= link_to "Cancel", agent.new_record? ? agents_recipes_path : agent, class: "btn btn--ghost btn--sm agent-form__cancel" %>
+    <%= form.submit agent.new_record? ? "Set up the agent" : "Save", class: "btn btn--sm" %>
+  </footer>
+<% end %>

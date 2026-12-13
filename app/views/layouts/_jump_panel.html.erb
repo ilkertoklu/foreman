@@ -1,0 +1,45 @@
+<%# locals: () -%>
+<%= drawer_tag id: "jump_panel", class: "jump-panel", role: "dialog", aria: { label: "Search or jump to" },
+      data: { jump_panel_target: "panel", controller: "list-filter", list_filter_filtering_class: "jump-panel--searching", action: "keydown@window->jump-panel#typeIntoSearch:capture turbo:morph@document->list-filter#filter" } do %>
+  <%= turbo_stream_from Current.user, :decisions, channel: DecisionStreamChannel,
+    data: { controller: "stream-catch-up", stream_catch_up_shown_value: Current.user.decisions_waiting_count } %>
+  <%= turbo_stream_from Current.user, :navigation_names, channel: NavigationNamesChannel,
+    data: { controller: "stream-catch-up", stream_catch_up_shown_value: Current.user.navigation_names_version } %>
+
+  <div class="jump-panel__sheet">
+    <header class="jump-panel__head">
+      <%= form_with url: chats_path, method: :get, class: "jump-panel__search", role: "search" do %>
+        <%= render "layouts/jump_panel/search_field", label: "Search chats",
+              enter: "keydown.enter->list-filter#openBestMatch" %>
+      <% end %>
+      <%= render "layouts/jump_panel/close" %>
+
+      <div class="jump-panel__views" role="radiogroup" aria-label="Show in the list">
+        <% JumpPanel::VIEWS.each do |view, label| %>
+          <label class="jump-panel__view">
+            <%= radio_button_tag :jump_panel_view, view, jump_panel.view == view, id: "jump_panel_view_#{view}", data: { action: "jump-panel#show" } %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+    </header>
+
+    <p class="jump-panel__nothing" data-list-filter-target="none" hidden>
+      No chat, agent or project has this in its name. Press Enter to search inside your chats.
+    </p>
+
+    <%= turbo_frame_tag :jump_panel_list, class: "jump-panel__content", target: "_top", data: { action: "turbo:before-frame-render->jump-panel#morphList turbo:frame-load->list-filter#filter turbo:frame-missing->jump-panel#visitPageWithoutList keydown.down->jump-panel#walkList keydown.up->jump-panel#walkList" } do %>
+      <% if jump_panel.pinned_agents.any? || jump_panel.pinned_chats.any? %>
+        <nav class="jump-panel__group" aria-labelledby="jump_panel_pinned">
+          <div class="jump-panel__label" id="jump_panel_pinned">Pinned</div>
+          <%= render partial: "layouts/jump_panel/agent", collection: jump_panel.pinned_agents, locals: { jump_panel: jump_panel } %>
+          <%= render partial: "layouts/jump_panel/chat", collection: jump_panel.pinned_chats %>
+        </nav>
+      <% end %>
+
+      <%= render "layouts/jump_panel/#{jump_panel.view}", jump_panel: jump_panel %>
+    <% end %>
+
+    <%= render "layouts/jump_panel/dialogs" %>
+  </div>
+<% end %>

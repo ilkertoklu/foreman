@@ -1,0 +1,15 @@
+<%# locals: (membership:) -%>
+<header class="home-nav">
+  <div class="home-bounds home-nav__row">
+    <%= render "layouts/brand", path: landing_path, classes: "home-nav__brand" %>
+    <nav class="home-nav__access" aria-label="Account">
+      <% if authenticated? %>
+        <%= visitor_greeting(membership) %>
+        <%= link_to way_into_the_app_label(membership), way_into_the_app(membership), class: "home-button" %>
+      <% else %>
+        <%= link_to "Sign in", new_session_path, class: "home-button home-button--quiet" %>
+        <%= link_to start_label, new_session_path, class: "home-button" %>
+      <% end %>
+    </nav>
+  </div>
+</header>

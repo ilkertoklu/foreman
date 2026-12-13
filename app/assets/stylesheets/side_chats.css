@@ -1,0 +1,184 @@
+@layer components {
+  .side-chats:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .side-chats__list:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .side-chats__about {
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    text-wrap: pretty;
+  }
+
+  .side-chats__list > turbo-frame {
+    display: block;
+    align-self: stretch;
+  }
+
+  .side-chats__rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid var(--border);
+    list-style: none;
+
+    & > li + li { border-block-start: 1px solid var(--border); }
+  }
+
+  .side-chats__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    text-decoration: none;
+
+    & > time {
+      flex: none;
+      color: var(--muted-foreground);
+      font: var(--credit-small);
+      letter-spacing: 0;
+    }
+
+    @media (any-hover: hover) { &:hover .side-chats__title { text-decoration-color: currentColor; } }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) { min-block-size: var(--touch-target); align-items: center; }
+  }
+
+  .side-chats__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-decoration: underline transparent;
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: text-decoration-color var(--time-s) var(--curve-out);
+  }
+
+  .side-chats__item:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .side-chats__head:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-3);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .side-chats__back,
+  .side-chats__page {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    justify-self: start;
+    color: var(--link);
+    font: var(--credit);
+    letter-spacing: 0;
+    text-decoration: underline transparent;
+    text-underline-offset: 0.2em;
+
+    & svg {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+    }
+
+    @media (any-hover: hover) { &:hover { text-decoration-color: currentColor; } }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) { min-block-size: var(--touch-target); }
+  }
+
+  .side-chats__back { margin-inline-start: -0.25rem; }
+
+  .side-chats__page { justify-self: end; }
+
+  .side-chats__name {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-large);
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .side-chats__hint {
+    grid-column: 1 / -1;
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+  }
+
+  .side-chats__frame {
+    flex: 1;
+    inline-size: 100%;
+    min-block-size: 0;
+    border: 0;
+    background-color: var(--card);
+  }
+
+  .side-chat-start {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    block-size: 100dvh;
+
+    & .chat-footer {
+      padding: var(--space-4);
+      border: 0;
+    }
+  }
+
+  .side-chat-start__opening {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .side-chat-start__title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-large);
+  }
+
+  .side-chat-start__lede {
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    text-wrap: pretty;
+  }
+}

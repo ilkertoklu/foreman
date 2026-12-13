@@ -1,0 +1,11 @@
+<%# locals: (jump_panel:) -%>
+<% if jump_panel.agents.any? || jump_panel.pinned_agents.none? %>
+  <nav class="jump-panel__group" aria-labelledby="jump_panel_list_label">
+    <div class="jump-panel__label" id="jump_panel_list_label">Recent</div>
+    <% if jump_panel.agents.any? %>
+      <%= render partial: "layouts/jump_panel/agent", collection: jump_panel.agents, locals: { jump_panel: jump_panel } %>
+    <% else %>
+      <p class="jump-panel__empty">Your agents and the ones shared with you will show up here.</p>
+    <% end %>
+  </nav>
+<% end %>

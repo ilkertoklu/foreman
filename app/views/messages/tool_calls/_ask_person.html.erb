@@ -1,0 +1,69 @@
+<%# locals: (chat:, tool_call:, viewer: nil, shortcuts: false) -%>
+<% question, deciders = Chat::Question.new(tool_call), chat.deciders %>
+<% answering, overdue = deciders.include?(viewer), question.overdue? %>
+<section class="<%= class_names "approval question", "approval--others": !answering %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+  <%= render "messages/approval_top", tool_call: tool_call, sender: icon(:circle_help), title: question.text,
+        status: server_question_status(answering: answering, deciders: deciders) %>
+
+  <% if (answer_by = question.answer_by) %>
+    <p class="<%= class_names "question__deadline", "question__deadline--overdue": answering && overdue %>">
+      <%= icon :clock %>
+      <% if overdue %>
+        The answer was due <%= answer_by_label(answer_by) %>.<%= " You can still answer. Nobody makes the choice until you do." if answering %>
+      <% else %>
+        Answer by <%= answer_by_label(answer_by) %>
+      <% end %>
+    </p>
+  <% end %>
+
+  <% if (sources = question.sources_for(viewer)).any? %>
+    <details class="sources sources--folded">
+      <summary class="sources__title">
+        Sources read <span class="sources__count"><%= sources.size %></span>
+        <%= icon :chevron_down, class: "sources__chevron" %>
+      </summary>
+      <ul class="sources__list">
+        <% sources.each do |source| %>
+          <li><%= link_to source_label(source), source.url, class: "sources__link", title: source.url, target: "_blank", rel: "noopener noreferrer" %></li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+
+  <ol class="question__options" aria-label="Options">
+    <% question.options.each do |option| %>
+      <% details = capture do %>
+        <% if option.then %>
+          <span class="question__then">If chosen: <%= option.then %></span>
+        <% end %>
+        <% if option.recommended? && question.reason %>
+          <span class="question__reason">Reason: <%= question.reason %></span>
+        <% end %>
+      <% end %>
+      <%= render "messages/choice", number: option.number, shortcuts: shortcuts, details: details,
+            label: safe_join([ option.label, (tag.span("Recommended", class: "badge") if option.recommended?) ].compact, " "),
+            url: (chat_tool_call_answer_path(chat, tool_call) if answering), params: ({ choice: option.number } if answering) %>
+    <% end %>
+  </ol>
+
+  <% if answering %>
+    <details class="approval__reason" id="<%= dom_id(tool_call, :own_answer) %>" <%= tag.attributes data: begun_work_data %>>
+      <summary class="approval__toggle">Write something else <%= icon :chevron_down %></summary>
+      <%= form_with url: chat_tool_call_answer_path(chat, tool_call), class: "stack gap-2" do |form| %>
+        <div class="field">
+          <label class="question__answer-field">
+            <span class="label">Your answer</span>
+            <%= form.text_area :text, id: nil, class: "input", rows: 2, required: true, maxlength: Chat::Question::ANSWER_LIMIT %>
+          </label>
+        </div>
+        <div><%= form.submit "Send", class: "btn btn--outline btn--sm" %></div>
+      <% end %>
+    </details>
+
+    <%= render "messages/denial_reason", tool_call: tool_call %>
+    <footer class="approval__actions question__dismiss">
+      <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts, described_by: dom_id(tool_call, :dismiss_hint) %>
+      <p class="question__hint" id="<%= dom_id(tool_call, :dismiss_hint) %>">Closes the question without an answer. None of the options gets picked for you.</p>
+    </footer>
+  <% end %>
+</section>

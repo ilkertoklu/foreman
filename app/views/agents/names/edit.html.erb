@@ -1,0 +1,16 @@
+<%= turbo_frame_tag :dialog_form do %>
+  <%= form_with model: @agent, url: agent_name_path(@agent), method: :patch, namespace: "dialog_form", class: "dialog__content" do |form| %>
+    <header class="dialog__header">
+      <h2 class="dialog__title" id="dialog_form_title">Rename the agent</h2>
+    </header>
+    <div class="field">
+      <%= form.label :name, "Name", class: "label" %>
+      <%= form.text_field :name, class: "input", required: true, autofocus: true %>
+      <%= field_error form, :name %>
+    </div>
+    <footer class="dialog__footer">
+      <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+      <%= form.button "Save", class: "btn" %>
+    </footer>
+  <% end %>
+<% end %>

@@ -1,0 +1,118 @@
+<% content_for :title, "#{@project.name} · #{Current.account.name}" %>
+<% crumbs [ "Projects", projects_path ] %>
+
+<main id="main" class="sheet sheet--narrow project">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title"><%= @project.name %></h1>
+      <p class="project__audience"><span class="visually-hidden">Who can see it: </span><span id="project_audience"><%= project_audience(@project) %></span></p>
+      <% if @project.description.present? %>
+        <p class="project__description"><%= @project.description %></p>
+      <% end %>
+    </div>
+    <% if @project.manageable_by?(Current.user) %>
+      <div class="sheet__actions">
+        <%= link_to "Settings", edit_project_path(@project), class: "btn btn--outline btn--sm" %>
+      </div>
+    <% end %>
+  </header>
+
+  <section class="sheet__section" aria-labelledby="chats_title">
+    <div class="sheet__heading project__heading">
+      <h2 id="chats_title">Chats</h2>
+      <span class="sheet__note project__count"><%= pluralize(@project.chats_count, "chat") %></span>
+      <%= link_to "New chat here", new_chat_path(project_id: @project.id), class: "btn btn--sm project__start" %>
+    </div>
+    <% if @chats.any? %>
+      <div class="sheet__rows" id="project_chats">
+        <% @chats.each do |chat| %>
+          <%= link_to chat, class: "sheet__row project__row", id: dom_id(chat, :project_row) do %>
+            <span class="sheet__row-name project__chat"><%= chat.display_title %></span>
+            <span class="sheet__row-note"><%= safe_join([ chat.creator.name, ("shown to guests" if chat.shown_to_guests? && @project.admits_guests?), time_ago_short(chat.updated_at) ].compact, " · ") %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= render "older_page", label: "Older chats", page: @next_page %>
+    <% else %>
+      <div class="empty">
+        <h3 class="empty__title">No chats in this project yet</h3>
+        <p class="empty__description">Start a new chat here, or move a private chat here: type / in its reply box and pick “Move to a project”.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="sheet__section" aria-labelledby="agents_title">
+    <div class="sheet__heading project__heading">
+      <h2 id="agents_title">Agents</h2>
+      <span class="sheet__note project__count"><%= pluralize(@agents.size, "agent") %></span>
+      <%= link_to "New agent here", agents_recipes_path(project_id: @project.id), class: "btn btn--outline btn--sm" %>
+    </div>
+    <% if @agents.any? %>
+      <div class="sheet__rows" id="project_agents">
+        <% @agents.each do |agent| %>
+          <%= link_to agent, class: "sheet__row project__row project__agent", id: dom_id(agent, :project_row) do %>
+            <span class="project__agent-name">
+              <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: @waiting_agent_ids.include?(agent.id)), size: 16 %>
+              <span class="sheet__row-name"><%= agent.name %></span>
+            </span>
+            <span class="sheet__row-note"><%= agent.paused? ? "Paused" : agent_last_run_line(agent) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty">
+        <p class="empty__description">No agents in this project. Everyone in the project sees an agent set up here. It asks its approvers about changes and follows the project’s instructions.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="sheet__section" aria-labelledby="people_title">
+    <div class="sheet__heading project__heading">
+      <h2 id="people_title"><%= @people.any?(&:guest?) ? "People and guests" : "People" %></h2>
+      <span class="sheet__note project__count"><%= pluralize(@people.size, "person", plural: "people") %></span>
+    </div>
+    <div class="sheet__rows" id="project_people">
+      <% @people.each do |person| %>
+        <div class="sheet__row project__person" id="<%= dom_id(person, :project_person) %>">
+          <span class="project__who">
+            <span class="avatar" aria-hidden="true"><%= person.initials %></span>
+            <span class="project__name"><%= person.name %><% if person == Current.user %> <span class="project__you">· you</span><% end %></span>
+          </span>
+          <span class="sheet__row-note"><%= project_role(@project, person) %></span>
+        </div>
+      <% end %>
+    </div>
+    <p class="project__hint">
+      <% if @project.hq? %>
+        Everyone in <%= Current.account.name %> is here, except guests. Everyone here reads the chats, and only you see what your tools return.
+      <% elsif @project.all_access? %>
+        Everyone in <%= Current.account.name %> and the guests added to the project are here. Everyone reads the chats, guests only the ones shared with them, and only you see what your tools return.
+      <% else %>
+        Only the people added to the project are here, and whoever started it and the account owners always see it. Guests read only the chats shared with them, and only you see what your tools return.
+      <% end %>
+    </p>
+  </section>
+
+  <section class="sheet__section" aria-labelledby="guidance_title">
+    <div class="sheet__heading project__heading">
+      <h2 id="guidance_title">Instructions and templates</h2>
+    </div>
+    <p class="project__hint project__hint--lead">
+      <% if @project.hq? %>
+        Every chat in <%= Current.account.name %> reads the account’s instructions first and makes documents with the account’s templates.
+      <% else %>
+        Chats and agents in this project read the project’s instructions and make documents with the project’s templates.
+      <% end %>
+    </p>
+    <div class="sheet__rows">
+      <%= link_to project_instructions_path(@project), class: "sheet__row project__row" do %>
+        <span class="sheet__row-name">Instructions</span>
+        <span class="sheet__row-note"><%= @instructions.present? ? pluralize(number_with_delimiter(@instructions.length), "character") : "Not written yet" %></span>
+      <% end %>
+      <%= link_to project_instructions_path(@project, anchor: "templates"), class: "sheet__row project__row" do %>
+        <span class="sheet__row-name">Templates</span>
+        <span class="sheet__row-note"><%= @templates_count.positive? ? pluralize(@templates_count, "template") : "No templates" %></span>
+      <% end %>
+    </div>
+  </section>
+</main>

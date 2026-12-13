@@ -1,0 +1,50 @@
+<% content_for :title, "Notifications · #{Current.account.name}" %>
+
+<%= render layout: "settings/page", locals: { page: :notifications, lede: "Foreman can let you know on your phone or computer when something is waiting for you." } do %>
+  <%= render layout: "settings/section", locals: { title: "This browser", id: "notifications",
+        description: "You turn notifications on for each device separately. Turning them off on one doesn’t affect the others." } do %>
+    <% if PushNotification.configured? %>
+      <%= tag.div class: "settings__group", data: { controller: "push", push_public_key_value: PushNotification.vapid_public_key,
+            push_url_value: profile_push_subscription_path, push_endpoints_value: @push_endpoints,
+            push_unsupported_value: "This browser can’t get notifications. On iPhone and iPad, first add Foreman with Share › Add to Home Screen, then open it from there.",
+            push_failed_value: "Couldn’t change the notification setting. Try again in a little while.",
+            push_subscribed_value: "This browser gets notifications.",
+            push_unsubscribed_value: "This browser won’t get notifications.",
+            push_blocked_value: "Your browser blocks notifications from this site. Allow them in the site settings in the address bar." } do %>
+        <label class="settings__row settings__row--choice">
+          <span class="settings__row-body">
+            <span class="settings__row-title">Browser notifications</span>
+            <span class="settings__row-text" data-push-target="status" aria-live="polite">Your browser asks for permission when you turn them on.</span>
+          </span>
+          <span class="settings__row-actions">
+            <input type="checkbox" class="switch" role="switch" disabled data-push-target="switch" data-action="push#toggle">
+          </span>
+        </label>
+      <% end %>
+    <% else %>
+      <div class="settings__group">
+        <%= render layout: "settings/row", locals: { title: "Browser notifications", description: "Notifications aren’t set up on this server yet. Once they are, you can turn them on here." } do %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "When", id: "notification_events", autosave: true,
+        description: "Your choices apply on every device where notifications are on. A notification only names the account and what happened. If you’re signed in, your device gets the details from Foreman." } do %>
+    <%= form_with model: @user, url: profile_notifications_path, method: :patch, data: { autosave_target: "form" } do |form| %>
+      <div class="settings__group">
+        <%= render layout: "settings/row", locals: { title: "Decisions", choice: true,
+              description: "You hear about it when a chat or an agent is waiting for you. Anything that arrives within two minutes comes in one notification." } do %>
+          <%= form.check_box :push_decisions, class: "switch", role: "switch" %>
+        <% end %>
+        <%= render layout: "settings/row", locals: { title: "Replies", choice: true,
+              description: "You hear about it when a reply to your chat is ready or stops partway. Results from agents you’ve set to report every run come this way too." } do %>
+          <%= form.check_box :push_chat_finished, class: "switch", role: "switch" %>
+        <% end %>
+        <%= render layout: "settings/row", locals: { title: "Agent runs that stop partway", choice: true,
+              description: "You hear about it when one of your agents' runs stops partway." } do %>
+          <%= form.check_box :push_run_failed, class: "switch", role: "switch" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

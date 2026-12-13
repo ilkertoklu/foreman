@@ -1,0 +1,49 @@
+daily_summary:
+  account: acme
+  creator: amy_acme
+  name: Daily support summary
+  instructions: Summarize the open support tickets.
+  trigger: schedule
+  schedule: "0 9 * * 1-5"
+  next_run_at: <%= 1.minute.ago.to_fs(:db) %>
+  token: dailysummarytoken0000000000000001
+  model: fake:fake-model
+
+github_triage:
+  account: acme
+  creator: amy_acme
+  name: Triage issues
+  instructions: Triage the incoming issue.
+  trigger: webhook
+  token: githubtriagetoken000000000000002
+  model: fake:fake-model
+
+invoices:
+  account: acme
+  creator: amy_acme
+  name: Summarize invoices
+  instructions: Pull out the invoice's amount and due date.
+  trigger: email
+  token: invoicestoken0000000000000000003
+  model: fake:fake-model
+
+support_tickets:
+  account: globex
+  creator: dana_globex
+  name: Open a support ticket
+  instructions: Log the incoming complaint as a ticket in the support system.
+  trigger: webhook
+  token: supportticketstoken0000000000004
+  model: fake:fake-model
+  connections: dana_fake_tools
+  last_run: support_tickets_run
+
+weekly_report:
+  account: globex
+  creator: dana_globex
+  name: Weekly support report
+  instructions: Report the week's open tickets, and open a ticket if needed.
+  token: weeklyreporttoken000000000000005
+  model: fake:fake-model
+  connections: dana_fake_tools
+  last_run: weekly_report_run

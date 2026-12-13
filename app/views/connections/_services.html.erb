@@ -1,0 +1,26 @@
+<%# locals: (connections:, failed: nil, opened: nil) -%>
+<div class="services" data-controller="list-filter" data-list-filter-none-value="No tool has that name. If it supports MCP, add it by its address.">
+  <div class="search services__search" role="search">
+    <label class="visually-hidden" for="integration_search">Search tools</label>
+    <%= icon :search, class: "search__icon" %>
+    <input type="search" id="integration_search" class="input search__input" placeholder="Search tools" autocomplete="off"
+           data-list-filter-target="input" data-action="input->list-filter#filter keydown.esc->list-filter#clear">
+  </div>
+
+  <% Integration::Category.all.each do |category| %>
+    <div class="services__category" role="group" aria-labelledby="category_<%= category.key %>">
+      <h3 class="services__label" id="category_<%= category.key %>"><%= category.name %></h3>
+      <div class="settings__group">
+        <% category.services.each do |service| %>
+          <%= render "connections/service", service: service, category: category, connection: connections[service.integration.key],
+                failed: (failed if failed&.integration_key == service.integration.key), open: opened == service.integration.key %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <p class="settings__empty" data-list-filter-target="none" hidden>
+    No tool has that name. If it supports MCP, <%= link_to "add it by its address", connections_path(form: "mcp_server", anchor: "add_mcp_server"), class: "link" %>.
+  </p>
+  <p class="visually-hidden" role="status" data-list-filter-target="announcement"></p>
+</div>

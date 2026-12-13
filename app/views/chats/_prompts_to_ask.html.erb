@@ -1,0 +1,9 @@
+<%# locals: (user:) -%>
+<ul class="prompts" aria-label="Example questions">
+  <% prompts_to_ask(user).each do |prompt| %>
+    <li class="prompts__item">
+      <button type="button" class="prompts__name" data-action="suggestions#use" data-suggestions-text-param="<%= prompt.question %>"><%= prompt.label %></button>
+      <span class="prompts__gloss">— <%= prompt.gloss %></span>
+    </li>
+  <% end %>
+</ul>

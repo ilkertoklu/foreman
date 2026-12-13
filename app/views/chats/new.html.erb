@@ -1,0 +1,62 @@
+<% content_for :title, "New chat · #{Current.account.name}" %>
+<% turbo_exempts_page_from_preview %>
+
+<main id="main" class="home" data-controller="suggestions" data-suggestions-agent-request-value="<%= agent_request %>">
+<%= render layout: "connections/picker", locals: { return_to: new_chat_path } do %>
+  <div class="chat-start home__start">
+    <header class="chat-start__opening">
+      <h1 class="chat-start__greeting">What should we do today, <%= Current.user.first_name %>?</h1>
+    </header>
+
+    <% if (limit = @credit_limit)&.running_low? %>
+      <div class="alert" role="status" id="credit_alert">
+        <%= icon :info %>
+        <p class="alert__title"><%= credit_usage_headline(limit) %></p>
+        <div class="alert__description">
+          <% if limit.budget? %>
+            <p>You’ve used <%= credits(limit.spent) %> of <%= credits(limit.total) %> credits this month. Free models don’t count toward the limit.
+              <% if Current.user.owner? %><%= link_to "Change the monthly limit per person on the Billing page", billing_path(anchor: "usage_by_person"), class: "link" %>.<% else %>The account owner can raise your limit.<% end %>
+            </p>
+          <% else %>
+            <p><%= pluralize(credits(limit.remaining), "credit") %> left.
+              <% if Current.user.owner? %><%= link_to "Add credits", billing_path, class: "link" %>.<% else %>Ask the account owner to add credits.<% end %>
+            </p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @broken_connections.any? %>
+      <div class="alert alert--destructive" role="alert" id="broken_connections">
+        <%= icon :circle_alert %>
+        <p class="alert__title">Disconnected: <%= @broken_connections.map(&:display_name).to_sentence %></p>
+        <div class="alert__description"><p>Your chats go on without these tools. <%= link_to "Reconnect them on the Connections page", connections_path, class: "link" %>.</p></div>
+      </div>
+    <% end %>
+
+    <% if (models = ChatModel.available).any? %>
+      <%= render "chats/composer", url: chats_path, scope: :chat, placeholder: "Hand over a task or ask something", picks_model: true, project: @project, starting: true,
+            model: @model, effort: @effort, permission_mode: @permission_mode, web_search: @web_search, error: @chat&.errors&.full_messages&.first, content: @content %>
+      <%= render "chats/services", connections: @connections %>
+    <% else %>
+      <div class="alert" role="status">
+        <%= icon :info %>
+        <p class="alert__title">No model is available right now</p>
+        <div class="alert__description"><p>Try again in a little while, and if the problem continues, write to <%= mail_to Rails.application.config.x.support_email, class: "link" %>.</p></div>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render "chats/desk", decisions: @decisions, recent_chats: @recent_chats, projects: @projects, agent_counts: @agent_counts, decision_counts: @decision_counts %>
+
+  <% if ChatModel.available.any? %>
+    <% if @welcome %>
+      <%= render "chats/welcome", user: Current.user, recipes: @recipes_to_try, integrations: @integrations_to_connect, decisions_waiting: @decisions.now.size %>
+    <% else %>
+      <div class="home__more">
+        <%= render "agents/recipes", gallery: @gallery, project: @project, browse_in_place: false, why: false %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+</main>

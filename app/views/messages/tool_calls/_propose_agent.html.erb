@@ -1,0 +1,43 @@
+<%# locals: (chat:, tool_call:, viewer: nil, signed: false, shortcuts: false) -%>
+<% proposal, deciders = Agent::Proposal.new(tool_call), (signed ? [] : chat.deciders) %>
+<% agent = proposal.agent %>
+<% deciding = deciders.include?(viewer) %>
+<% said = if signed then approval_verdict(tool_call) elsif deciding then "Waiting for your approval" else "Waiting for #{one_of(deciders)} to approve" end %>
+<section class="<%= class_names "approval agent-proposal", "approval--signed": signed, "approval--others": !signed && !deciding %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+  <%= render "messages/approval_top", tool_call: tool_call, sender: render("agents/face", size: 16), title: proposal.title,
+        status: said, source: Chat::BuiltInTool.named(tool_call.name).group %>
+
+  <dl class="approval__fields approval__params agent-proposal__facts">
+    <div><dt>When</dt><dd><%= agent.trigger_summary %></dd></div>
+    <div><dt>Uses</dt><dd><%= agent_tools_summary(agent, viewer: chat.creator) %></dd></div>
+    <% if agent.project %>
+      <div><dt>Project</dt><dd><%= agent.project.name %></dd></div>
+    <% end %>
+    <div><dt>Result</dt><dd><%= agent.delivery_summary %></dd></div>
+    <% if (addresses = agent.addresses_in_instructions).any? %>
+      <div><dt>Addresses in the instructions</dt><dd class="agent-proposal__addresses"><%= addresses.to_sentence %></dd></div>
+    <% end %>
+    <div><dt>Changes</dt><dd>Asks first</dd></div>
+  </dl>
+  <% if (adopted = proposal.adopted_agent_for(viewer)) %>
+    <p class="agent-proposal__adopted">The agent is set up. <%= link_to "Open “#{adopted.name}”", agent_path(adopted) %></p>
+  <% end %>
+  <details class="approval__more">
+    <summary class="approval__toggle">Instructions <%= icon :chevron_down %></summary>
+    <div class="agent-proposal__instructions prose"><%= simple_format h(agent.instructions) %></div>
+  </details>
+
+  <% if signed %>
+    <p class="approval__outcome"><%= tool_call_status(tool_call, chat) %></p>
+  <% elsif deciding %>
+    <%= render "messages/denial_reason", tool_call: tool_call %>
+    <footer class="approval__actions">
+      <div class="approval__answer">
+        <%= button_to chat_tool_call_approval_path(chat, tool_call), class: "btn btn--sm",
+              aria: { describedby: dom_id(tool_call, :title), keyshortcuts: ("A" if shortcuts) }, data: { decisions_target: "approve" } do %>Approve<% if shortcuts %> <kbd class="kbd">A</kbd><% end %><% end %>
+        <%= link_to "Edit", new_agents_proposal_adoption_path(tool_call), class: "btn btn--ghost btn--sm", aria: { describedby: dom_id(tool_call, :title) } %>
+        <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts %>
+      </div>
+    </footer>
+  <% end %>
+</section>

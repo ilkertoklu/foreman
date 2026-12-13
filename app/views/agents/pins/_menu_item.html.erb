@@ -1,0 +1,4 @@
+<%# locals: (agent:, pinned:) -%>
+<%= button_to agent_pin_path(agent), method: pinned ? :delete : :post, class: "menu__item", data: { dropdown_target: "item" } do %>
+  <%= icon(pinned ? :pin_off : :pin) %> <%= pinned ? "Unpin" : "Pin" %>
+<% end %>

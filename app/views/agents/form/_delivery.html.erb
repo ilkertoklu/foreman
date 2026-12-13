@@ -1,0 +1,39 @@
+<%# locals: (form:) -%>
+<section class="agent-form__section" aria-labelledby="agent_result_title">
+  <header class="agent-form__head">
+    <h2 class="agent-form__heading" id="agent_result_title">Result</h2>
+    <p class="agent-form__lede">Where the agent’s result goes, and when it lets you know.</p>
+  </header>
+  <fieldset class="field">
+    <legend class="label">Where should the result go?</legend>
+    <div class="agent-form__choices">
+      <% Agent::DELIVERY_CHOICES.each do |kind, choice| %>
+        <%= form.label :delivery, value: kind, class: "agent-pick" do %>
+          <%= form.radio_button :delivery, kind, class: "checkbox" %>
+          <span class="agent-pick__text"><span class="agent-pick__name"><%= choice.label %></span><span class="agent-pick__dot">&nbsp;· </span><%= choice.note %></span>
+        <% end %>
+      <% end %>
+    </div>
+    <%= field_error form, :delivery %>
+  </fieldset>
+
+  <div class="field agent-form__email">
+    <%= form.label :recipients, "To you (#{Current.user.email_address}) and also to", class: "label" %>
+    <%= form.text_field :recipients, class: "input", placeholder: "team@company.example, manager@company.example", aria: { describedby: form.field_id(:recipients, :hint) } %>
+    <%= field_error form, :recipients %>
+    <p class="field__hint" id="<%= form.field_id(:recipients, :hint) %>">Separate addresses with commas. They also hear when a run can’t finish. Approval requests only go to you.</p>
+  </div>
+
+  <fieldset class="field" aria-describedby="<%= form.field_id(:notify, :hint) %>">
+    <legend class="label">Let me know</legend>
+    <div class="agent-form__choices">
+      <% Agent::NOTIFY_CHOICES.each do |notify, choice| %>
+        <%= form.label :notify, value: notify, class: "agent-pick" do %>
+          <%= form.radio_button :notify, notify, class: "checkbox" %>
+          <span class="agent-pick__text"><span class="agent-pick__name"><%= choice.label %></span><span class="agent-pick__dot">&nbsp;· </span><%= choice.note %></span>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="field__hint" id="<%= form.field_id(:notify, :hint) %>">Notifications follow your choices in Settings › Notifications. You also get an email while the agent waits for your approval. The result always goes where you chose.</p>
+  </fieldset>
+</section>

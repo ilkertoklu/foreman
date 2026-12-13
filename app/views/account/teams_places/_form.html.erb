@@ -1,0 +1,17 @@
+<%# locals: (teams_place:) -%>
+<%= form_with model: teams_place, url: account_teams_place_path, id: "teams_place_form", data: { autosave_target: "form" } do |form| %>
+  <div class="settings__group">
+    <div class="settings__field">
+      <%= form.label :agent_id, "Agent that answers", class: "label" %>
+      <div class="settings__field-control">
+        <%= form.select :agent_id, teams_place.shared_agents.pluck(:name, :id), { include_blank: "No agent yet" }, class: "input", aria: { describedby: "teams_place_agent_id_hint" } %>
+        <%= field_error form, :agent %>
+        <p class="field__hint" id="teams_place_agent_id_hint">Only an agent in a project can answer. You can also set up a <%= link_to "new agent", new_agent_path(answer_in_teams: 1), class: "link" %>.</p>
+      </div>
+    </div>
+    <%= render layout: "settings/row", locals: { title: "Answer people from other companies too", choice: true,
+          description: "People from other companies who write in shared channels get answers too. When this is off, they don’t." } do %>
+      <%= form.check_box :answers_other_companies, class: "switch", role: "switch" %>
+    <% end %>
+  </div>
+<% end %>

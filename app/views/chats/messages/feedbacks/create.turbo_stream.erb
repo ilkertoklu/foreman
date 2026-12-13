@@ -1,0 +1,1 @@
+<%= turbo_stream.update [ @message, :feedback ], partial: "messages/feedback", locals: { message: @message, viewer: Current.user } %>

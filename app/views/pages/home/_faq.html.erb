@@ -1,0 +1,36 @@
+<%# locals: () -%>
+<% questions = {
+  "What can an agent do?" =>
+    "It does the repetitive work in your tools on its own, at a set time or when something happens. That could be an email arriving at the agent’s address, a webhook being called or a new item showing up in a connected tool. Writing up meeting notes, drafting a reply to a customer and pulling the total out of a receipt are a few examples. You can pick one of #{Agent::Recipe.all.size} recipes or describe the agent you want in a chat, and the assistant proposes it to you on a single approval card.",
+  "What does Foreman keep of my data?" =>
+    "It doesn’t collect or index what’s in your tools ahead of time. When you ask something, it looks in the right tool at that moment. Your question and the relevant content from your tools go to the provider of the model you picked and stay in your chat history. Your access details are stored encrypted.",
+  "Can an agent change something without asking?" =>
+    "No. Agents ask you in Decisions every time before they change anything in a connected tool. The only thing they write without asking is their run report, to the place you picked when you set them up. Chats work differently: a new chat starts with “Allow edits” and makes edits without asking, but it still asks you on an approval card before it sends an email, deletes, shares or changes access. If you’d rather approve every edit, pick “Ask first” in the chat. Permission you give for a single action only counts in that chat and on your own connections. Deleting, sharing and changing access happen without asking only in a chat where you picked “Allow everything”, and only an account owner can turn that mode on.",
+  "Can my teammates see my chats?" =>
+    "Not unless you move them into a project. Your chats and connections belong to you. If you move a chat into a project, everyone who can see the project can read it, but they don’t see the results from your tools or the source links.",
+  "What’s free?" =>
+    "No card needed. On your first account the trial lasts #{Plan::TRIAL_LENGTH.in_days.to_i} days and comes with #{Plan::TRIAL_CREDITS} credits. The free model uses no credits and gives each account #{Plan::FREE_REQUESTS_PER_DAY} answers a day, and guests don’t count as seats. When your credits run out, paid models stop and the free model keeps working. Nothing is added to your bill unless you buy more credits.",
+  "Can I cancel anytime?" =>
+    "Yes. When you cancel, your plan doesn’t renew at the end of the period, and you can use your remaining credits until it ends.",
+  "What does the assistant remember about me?" =>
+    "It saves short facts it learns in a chat and shows “Remembered” under the answer. You can see them all in Settings and have it forget one or all of them. It also reads the instructions written for the account, for the project and by you.",
+  "Which models are there?" =>
+    "You get the latest models from several providers, plus a free open model. You pick the model for each chat and each agent, and next to every model you can see roughly how many credits an answer costs."
+} %>
+<% unless Foreman.billing?
+  questions = questions.except("What’s free?", "Can I cancel anytime?")
+    .merge("Which models are there?" => "You get the latest models from several providers, plus an open model. You pick the model for each chat and each agent.")
+end %>
+<section class="home-section" id="faq" aria-labelledby="faq_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="faq_title">Frequently asked questions</h2>
+    <div class="home-faq">
+      <% questions.each_with_index do |(question, answer), index| %>
+        <%= tag.details class: "home-faq__row", open: index.zero? do %>
+          <summary><span><%= question %></span> <%= icon :plus %></summary>
+          <p><%= answer %></p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

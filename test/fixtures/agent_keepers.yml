@@ -1,0 +1,22 @@
+_fixture:
+  model_class: Agent::Keeper
+
+daily_summary_amy:
+  agent: daily_summary
+  user: amy_acme
+
+github_triage_amy:
+  agent: github_triage
+  user: amy_acme
+
+invoices_amy:
+  agent: invoices
+  user: amy_acme
+
+support_tickets_dana:
+  agent: support_tickets
+  user: dana_globex
+
+weekly_report_dana:
+  agent: weekly_report
+  user: dana_globex

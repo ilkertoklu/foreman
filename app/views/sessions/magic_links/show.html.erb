@@ -1,0 +1,28 @@
+<% content_for :title, "Enter the code · Foreman" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <h1 class="auth__title">Check your email</h1>
+    <p class="auth__lede">We sent a <%= MagicLink::CODE_LENGTH %>-digit code to <strong><%= pending_email_address %></strong>. It works for <%= MagicLink::EXPIRATION_TIME.in_minutes.to_i %> minutes.</p>
+  </header>
+
+  <% if flash[:magic_link_code] %>
+    <p class="auth__note" role="status">You’re in development, so here’s your code: <code class="auth__dev-code"><%= flash[:magic_link_code] %></code>.</p>
+  <% end %>
+
+  <%= form_with url: session_magic_link_path, class: "auth__form" do |form| %>
+    <div class="field">
+      <%= form.label :code, "Sign-in code", class: "label" %>
+      <%= form.text_field :code, value: (params[:code] if @refused), class: "input auth__code", required: true, autofocus: true, autocomplete: "one-time-code", inputmode: "numeric", spellcheck: false, maxlength: 7, placeholder: "123456",
+            aria: ({ invalid: true, describedby: "code_error" } if @refused) %>
+      <% if @refused %>
+        <p class="field__error" id="code_error">That code is wrong or has expired. Type it as it appears in the email, or ask for a new code below.</p>
+      <% end %>
+    </div>
+    <%= form.submit "Sign in", class: "btn auth__action" %>
+  <% end %>
+
+  <footer class="auth__footer">
+    <div>No code? <%= button_to "Send a new code", session_path, params: { email_address: pending_email_address }, class: "auth__link", form_class: "auth__inline" %> or <%= link_to "use a different email", new_session_path, class: "link" %>.</div>
+  </footer>
+<% end %>

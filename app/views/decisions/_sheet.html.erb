@@ -1,0 +1,16 @@
+<%# locals: (queue:, decision:, view:) -%>
+<header class="sheet__header decisions__header">
+  <div class="sheet__titles">
+    <h1 class="sheet__title">Decisions</h1>
+    <p class="sheet__lede decisions__lede"><%= decisions_waiting_sentence(queue) %></p>
+  </div>
+</header>
+
+<div class="decisions__desk">
+  <% if decision %>
+    <%= render "decisions/card", decision: decision, queue: queue, view: view %>
+  <% else %>
+    <%= render "decisions/none", view: view %>
+  <% end %>
+  <%= render "decisions/queue", queue: queue, view: view, selected: decision %>
+</div>

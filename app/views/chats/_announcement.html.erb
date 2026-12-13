@@ -1,0 +1,2 @@
+<%# locals: (chat:, viewer: nil) -%>
+<% if chat.responding? %>Writing a reply…<% elsif chat.waiting_for_approval? %><%= waiting_status(Chat::Wait.new(chat, viewer: viewer), announced: true) %><% elsif chat.stopped? %>The reply was stopped.<% elsif chat.idle? %>The reply is done.<% end %>

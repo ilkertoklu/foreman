@@ -1,0 +1,9 @@
+<%# locals: () -%>
+<div class="auth">
+  <header class="auth__bar">
+    <%= render "layouts/brand", path: landing_path, classes: "auth__brand" %>
+  </header>
+  <main id="main" class="sheet auth__sheet">
+    <%= yield %>
+  </main>
+</div>

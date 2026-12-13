@@ -1,0 +1,18 @@
+<%# locals: (jump_panel:) -%>
+<nav class="jump-panel__group" aria-labelledby="jump_panel_list_label">
+  <div class="jump-panel__label-row">
+    <div class="jump-panel__label" id="jump_panel_list_label">Projects</div>
+    <%= link_to "New project", new_project_path, class: "jump-panel__action" %>
+  </div>
+  <%= render partial: "layouts/jump_panel/project", collection: jump_panel.projects, locals: { jump_panel: jump_panel } %>
+</nav>
+
+<% if jump_panel.recent_chats.any? %>
+  <nav class="jump-panel__group" aria-labelledby="jump_panel_recent">
+    <div class="jump-panel__label" id="jump_panel_recent">Chats outside projects</div>
+    <%= render partial: "layouts/jump_panel/chat", collection: jump_panel.recent_chats %>
+    <%= link_to "See all by date", chats_path, class: "jump-panel__more" %>
+  </nav>
+<% elsif jump_panel.projects.none? %>
+  <p class="jump-panel__empty">Your chats and agents will show up here.</p>
+<% end %>

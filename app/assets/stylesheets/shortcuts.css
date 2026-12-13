@@ -1,0 +1,60 @@
+@layer components {
+  .shortcuts {
+    max-inline-size: min(calc(100% - 2rem), 52rem);
+
+    & > .dialog__content { padding-block-end: var(--space-6); }
+  }
+
+  .shortcuts__groups {
+    columns: 2 20rem;
+    column-gap: var(--space-8);
+  }
+
+  .shortcuts__group {
+    break-inside: avoid;
+    padding-block-end: var(--space-6);
+  }
+
+  .shortcuts__heading {
+    padding-block-end: var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--credit-small);
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .shortcuts__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: 2.125rem;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-sm);
+
+    & > dd {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--space-1);
+    }
+  }
+
+  .shortcuts__or {
+    padding-inline: var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+  }
+
+  .shortcuts__comma {
+    margin-inline: -0.125rem var(--space-1);
+    color: var(--muted-foreground);
+  }
+
+  .shortcuts__note {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+}

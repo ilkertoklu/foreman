@@ -1,0 +1,35 @@
+<% content_for :title, "Your first agent · #{Current.account.name}" %>
+<% content_for :without_app_shell, "1" %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="first-agent">
+  <header class="first-agent__bar">
+    <%= render "layouts/brand", path: root_path, classes: "first-agent__brand" %>
+  </header>
+
+  <div class="first-agent__page">
+    <% if @first_agent.step > 1 %>
+      <nav class="crumbs" aria-label="Previous steps">
+        <%= link_to "What kind of work do you do?", first_agent_path, class: "crumbs__sheet", id: ("first_agent_back" if @first_agent.step == 2) %>
+        <% if @first_agent.on_last_step? %>
+          <%= link_to "Pick your first agent", first_agent_path(role: @first_agent.role), class: "crumbs__sheet", id: "first_agent_back" %>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <main id="main" class="sheet first-agent__sheet">
+      <% case @first_agent.step %>
+      <% when 1 %>
+        <%= render "first_agents/roles" %>
+      <% when 2 %>
+        <%= render "first_agents/picks", first_agent: @first_agent %>
+      <% else %>
+        <%= render "first_agents/setup", first_agent: @first_agent, agent: @agent, starts_by_itself: @starts_by_itself %>
+      <% end %>
+    </main>
+
+    <% if @first_agent.step > 1 %>
+      <%= button_to "Skip this and just chat", first_agent_path, method: :delete, class: "first-agent__skip", id: "first_agent_skip", form: { class: "first-agent__skip-form" } %>
+    <% end %>
+  </div>
+</div>

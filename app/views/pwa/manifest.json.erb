@@ -1,0 +1,33 @@
+<%
+  manifest = {
+    id: "/",
+    name: "Foreman",
+    short_name: "Foreman",
+    description: "An AI assistant that works with your company’s tools",
+    lang: "en",
+    start_url: Current.account ? root_path : "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#f5faf6",
+    theme_color: "#f5faf6",
+    icons: [
+      { src: "/icon-192.png", type: "image/png", sizes: "192x192", purpose: "any" },
+      { src: "/icon.png", type: "image/png", sizes: "512x512", purpose: "any" },
+      { src: "/icon-maskable.png", type: "image/png", sizes: "512x512", purpose: "maskable" }
+    ]
+  }
+
+  if Current.user&.guest?
+    manifest[:start_url] = chats_path
+    manifest[:shortcuts] = [ { name: "Chats", url: chats_path, icons: [ { src: "/icon-192.png", type: "image/png", sizes: "192x192" } ] } ]
+  elsif Current.account
+    manifest[:shortcuts] = [
+      { name: "New chat", url: new_chat_path },
+      { name: "Decisions", url: decisions_path },
+      { name: "Chats", url: chats_path },
+      { name: "Settings", url: profile_path }
+    ].map { it.merge(icons: [ { src: "/icon-192.png", type: "image/png", sizes: "192x192" } ]) }
+    manifest[:share_target] = { action: new_chat_path, method: "GET", params: { text: "content", url: "url" } }
+  end
+%>
+<%= raw JSON.pretty_generate(manifest) %>

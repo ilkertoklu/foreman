@@ -1,0 +1,49 @@
+@layer components {
+  .home-apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10.5em, 100%), 1fr));
+    gap: var(--gap-md);
+    max-inline-size: 38em;
+    margin-block-start: var(--gap-sm);
+
+    & li {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-xs);
+    }
+
+    & .integration-logo {
+      --logo-size: 1.1em;
+      --logo-frame: 1.75em;
+
+      flex: none;
+      border: 0;
+      border-radius: var(--round-control);
+      background-color: var(--card);
+      box-shadow: var(--elevation-1);
+    }
+  }
+
+  .home-glossary {
+    display: grid;
+    gap: var(--gap-sm);
+    max-inline-size: 38em;
+
+    & dt {
+      display: inline;
+      font-weight: 600;
+    }
+
+    & dd { display: inline; }
+  }
+
+  .home-answers {
+    display: grid;
+    gap: var(--gap-neutral);
+    max-inline-size: 38em;
+    margin-block-end: var(--gap-md);
+
+    & dt { font-size: var(--type-title); }
+    & dd { margin-block-start: 0.35em; }
+  }
+}

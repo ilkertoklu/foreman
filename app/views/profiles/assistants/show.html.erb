@@ -1,0 +1,105 @@
+<% content_for :title, "Assistant · #{Current.account.name}" %>
+<% owner = Current.user.owner? %>
+
+<%= render layout: "settings/page", locals: { page: :assistant, lede: "Here you decide what the assistant knows about you and how it works for you." } do %>
+  <%= render layout: "settings/section", locals: { title: "Your instructions", id: "instructions", autosave: true,
+        description: "Write what the assistant should know about you and how you’d like it to work. Every chat you start or reply in, and every run of your agents, reads them. Only you can see them." } do %>
+    <%= render "profiles/instructions/form", user: Current.user %>
+    <p class="settings__hint">Projects and agents have their own instructions too. You write those on the <%= link_to "Projects", projects_path, class: "link" %> and <%= link_to "Agents", agents_path, class: "link" %> pages.</p>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Memory", id: "memories", count: "#{@memories.size} / #{Memory::LIMIT_PER_USER}",
+        description: "Short notes the assistant has saved about you from your chats live here. Only you can see them. They’re read as facts rather than instructions, and agent runs don’t use them." } do %>
+    <% if @memories.any? %>
+      <div class="settings__group" id="memory_list">
+        <% @memories.each do |memory| %>
+          <div id="<%= dom_id(memory) %>">
+            <%= render layout: "settings/row", locals: { title: memory.content,
+                  note: safe_join([ l(memory.created_at, format: :short), (link_to(memory.chat.display_title, chat_path(memory.chat), class: "link") if memory.chat) ].compact, " · ") } do %>
+              <%= button_to "Forget", profile_memory_path(memory), method: :delete, class: "btn btn--ghost btn--sm", aria: { label: "Forget: #{memory.content}" } %>
+            <% end %>
+          </div>
+        <% end %>
+        <footer class="settings__footer">
+          <%= button_to "Forget everything", profile_all_memories_path, method: :delete, class: "btn btn--outline btn--sm",
+                form: { data: { turbo_confirm: "Delete all #{pluralize(@memories.size, "thing")} the assistant remembers about you?" } } %>
+        </footer>
+      </div>
+    <% else %>
+      <p class="settings__empty" id="memory_list">Nothing remembered yet. When you tell the assistant “remember this” in a chat, or it learns something useful, it shows up here.</p>
+    <% end %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "Your document templates", id: "templates",
+        description: document_templates_description("Upload your brand’s PowerPoint, Word and Excel files here. The project’s own templates come first, then yours, and last the #{Current.account.name} account’s.") } do %>
+    <%= render "document_templates/kinds", owner: Current.user, templates: @templates, under: :profile, heading: :h3 %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "For #{Current.account.name}", id: "account_defaults", autosave: owner,
+        description: "Everyone’s chats in the account start with these. #{owner ? "You can change them because you own the account." : "Account owners can change them."}" } do %>
+    <div class="settings__group">
+      <details class="settings__fold" id="instructions_account">
+        <summary class="settings__row">
+          <span class="settings__row-body">
+            <span class="settings__row-title">Account instructions</span>
+            <span class="settings__row-text settings__row-text--clamped"><%= Current.account.instructions.presence || "None yet." %></span>
+          </span>
+          <span class="settings__fold-more"><%= icon :chevron_down %></span>
+        </summary>
+        <div class="settings__fold-body">
+          <% if owner %>
+            <%= render "account/instructions/form", account: Current.account %>
+          <% else %>
+            <%= render "profiles/assistants/read_only", text: Current.account.instructions, blank: "The account has no instructions." %>
+          <% end %>
+        </div>
+      </details>
+
+      <details class="settings__fold" id="templates_account">
+        <summary class="settings__row">
+          <span class="settings__row-body">
+            <span class="settings__row-title">Account document templates</span>
+            <span class="settings__row-text">Used when the project or the person has no template.</span>
+          </span>
+          <span class="settings__fold-more"><%= @account_templates.size %> / <%= document_template_rows.size %><%= icon :chevron_down %></span>
+        </summary>
+        <div class="settings__fold-body">
+          <%= render "document_templates/kinds", owner: Current.account, templates: @account_templates, under: :account %>
+        </div>
+      </details>
+
+      <% if @models.empty? %>
+        <%= render layout: "settings/row", locals: { title: "No models available", description: "Models show up here once a key for an AI provider is set." } do %><% end %>
+      <% elsif owner %>
+        <details class="settings__fold" id="default_model">
+          <summary class="settings__row" id="default_model_summary">
+            <%= render "profiles/assistants/default_model_summary", model: @default_model, count: @models.size %>
+          </summary>
+          <%= render "account/default_models/form", account: Current.account, models: @models, selected: @default_model, server_model: @server_model %>
+        </details>
+      <% else %>
+        <div id="default_model">
+          <%= render layout: "settings/row", locals: { media: tag.span(model_logo(@own_model), class: "integration-logo"),
+                title: "Default model",
+                description: "#{@own_model.name} · #{model_maker(@own_model)} · chosen by the account owners", note: model_rate(@own_model) } do %><% end %>
+        </div>
+      <% end %>
+
+      <% if owner %>
+        <%= form_with model: Current.account, url: account_path, class: "settings__row", id: "permission_limit", data: { autosave_target: "form" } do |form| %>
+          <div class="settings__row-body">
+            <%= form.label :allow_everything_enabled, "Widest approval mode", class: "settings__row-title" %>
+            <p class="settings__row-text" id="permission_limit_hint">The widest mode people can pick in chats. If “Connections can make changes” is off in the account settings, chats and agents only read.</p>
+          </div>
+          <div class="settings__row-actions">
+            <%= form.select :allow_everything_enabled, [ [ Chat::PERMISSION_MODES.fetch("edits").label, false ], [ Chat::PERMISSION_MODES.fetch("everything").label, true ] ], {},
+                  class: "input", aria: { describedby: "permission_limit_hint" } %>
+          </div>
+        <% end %>
+      <% else %>
+        <%= render layout: "settings/row", locals: { row_id: "permission_limit", title: "Widest approval mode",
+              description: "The widest mode people can pick in chats: #{Chat::PERMISSION_MODES.fetch(Current.account.allow_everything_enabled? ? "everything" : "edits").label}." } do %><% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

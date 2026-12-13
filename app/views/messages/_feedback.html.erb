@@ -1,0 +1,7 @@
+<%# locals: (message:, viewer:) -%>
+<% feedback = message.feedback_from(viewer) %>
+<% { "up" => "Good reply", "down" => "Bad reply" }.each do |rating, label| %>
+  <% given = feedback&.rating == rating %>
+  <%= button_to label, chat_message_feedback_path(message.chat, message), method: given ? :delete : :post, params: { feedback: { rating: rating } },
+        class: "message__action", aria: { pressed: given } %>
+<% end %>

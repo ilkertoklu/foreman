@@ -1,0 +1,23 @@
+<%# locals: (message:, viewer: nil) -%>
+<% turns, streaming = tool_turns_of(message.chat, viewer), message.content.blank? && message.chat.responding? %>
+<div id="<%= dom_id(message) %>" class="message message--assistant" tabindex="-1" data-controller="<%= token_list("clipboard", "chat-message": streaming) %>"<%= " data-streaming" if streaming %> data-clipboard-copied-value="Copied" data-action="turbo:before-cache@document->clipboard#reset">
+  <% if message.content.present? %>
+    <% if (activity = turns.answered_by(message)) %>
+      <%= render "messages/tool_activity", activity: activity, chat: message.chat, folded: true, viewer: viewer %>
+    <% end %>
+    <div class="message__content prose" id="<%= dom_id(message, :content) %>" data-clipboard-target="source"><%= markdown(message.content, disclosure: turns.disclosure(message)) %></div>
+    <%= render "messages/sources", message: message, turns: turns, viewer: viewer %>
+    <%= render "messages/memories", message: message, viewer: viewer %>
+    <footer class="message__actions">
+      <%= render "messages/copy" %>
+      <%= tag.div render("messages/feedback", message: message, viewer: viewer), class: "message__feedback", id: dom_id(message, :feedback), data: { turbo_permanent: true } %>
+      <%= render "messages/retry", message: message, label: "Answer again",
+            confirmation: "Answer this question again? It gets a fresh answer, and this answer and everything after it are deleted." %>
+    </footer>
+  <% else %>
+    <% if streaming %>
+      <div id="<%= dom_id(message) %>_stream" data-chat-message-target="source" hidden></div>
+    <% end %>
+    <%= tag.div class: "message__content prose", id: dom_id(message, :content), data: { chat_message_target: ("output" if streaming) } %>
+  <% end %>
+</div>

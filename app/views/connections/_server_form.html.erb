@@ -1,0 +1,33 @@
+<%# locals: (connection:) -%>
+<%= form_with model: connection, url: connections_path(integration: "custom", anchor: "add_mcp_server"), id: "add_mcp_server", class: "service__new",
+      aria: { labelledby: "add_mcp_server_title" },
+      data: { turbo: false, controller: "submit-once", action: "submit-once#submit pageshow@window->submit-once#reset" } do |form| %>
+  <h3 class="service__new-title" id="add_mcp_server_title">New MCP server</h3>
+  <%= render "errors", errors: connection.errors, title: "The server couldn’t be added" %>
+  <div class="settings__field">
+    <%= form.label :name, "Name", class: "label" %>
+    <div class="settings__field-control">
+      <%= form.text_field :name, class: "input", required: true, placeholder: "e.g. Accounting system", autofocus: connection.errors.none? %>
+      <%= field_error form, :name %>
+    </div>
+  </div>
+  <div class="settings__field">
+    <%= form.label :url, "HTTPS address", class: "label" %>
+    <div class="settings__field-control">
+      <%= form.url_field :url, class: "input", required: true, placeholder: "https://mcp.example.com/mcp" %>
+      <%= field_error form, :url %>
+    </div>
+  </div>
+  <div class="settings__field">
+    <%= form.label :access_token, "Access token", class: "label" %>
+    <div class="settings__field-control">
+      <%= form.password_field :access_token, class: "input", required: true, autocomplete: "off", aria: { describedby: "connection_access_token_hint" } %>
+      <%= field_error form, :access_token %>
+      <p class="field__hint" id="connection_access_token_hint">The token the server gave you. It’s sent as a Bearer token with every request and stored encrypted.</p>
+    </div>
+  </div>
+  <footer class="settings__footer">
+    <%= link_to "Cancel", connections_path(anchor: "mcp_servers"), class: "btn btn--ghost btn--sm" %>
+    <%= form.submit "Add server", class: "btn btn--sm" %>
+  </footer>
+<% end %>

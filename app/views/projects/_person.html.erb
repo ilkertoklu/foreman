@@ -1,0 +1,10 @@
+<%# locals: (person:, chosen:, always_on: false) -%>
+<label class="project-form__person">
+  <%= check_box_tag "project[person_ids][]", person.id, chosen, disabled: always_on, id: dom_id(person, :project_person), class: "checkbox" %>
+  <span class="avatar" aria-hidden="true"><%= person.initials %></span>
+  <span class="project-form__who">
+    <span class="project-form__choice-name"><%= person.name %></span>
+    <span class="project-form__email"><%= person.email_address %></span>
+  </span>
+  <span class="sheet__row-note"><%= always_on ? "#{person.role_name} · always" : person.role_name %></span>
+</label>

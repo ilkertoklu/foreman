@@ -1,0 +1,26 @@
+<%# locals: (plan:, chosen:, current:, seats:, default_model:) -%>
+<div class="plan" id="plan_row_<%= plan.key %>">
+  <label class="plan__row">
+    <input class="checkbox" type="radio" name="plan_choice" value="<%= plan.key %>" <%= tag.attributes(checked: chosen) %>>
+    <span class="plan__name" id="plan_<%= plan.key %>"><%= safe_join([ plan.name, (tag.span("Current", class: "badge plan__current") if current) ].compact, " ") %></span>
+    <span class="plan__credits"><%= credits(plan.credits_per_seat) %> credits / person / month</span>
+    <span class="plan__price"><%= dollars(plan.price_cents_per_seat) %> <span>/ month</span></span>
+  </label>
+  <div class="plan__panel">
+    <p class="plan__cost"><b class="plan__figure"><%= dollars(plan.price_cents_per_seat) %></b> <span>/ month · per person</span></p>
+    <div class="plan__facts">
+      <p class="plan__fact"><b><%= credits(plan.credits_per_seat) %> credits per person each month</b></p>
+      <% if (answers = monthly_answers(plan, default_model)) %>
+        <p class="plan__fact">About <%= answers %> answers per person each month with the default model</p>
+      <% end %>
+    </div>
+    <ul class="plan__always" aria-label="On every plan">
+      <li><%= icon :check %> Every model and tool is included.</li>
+      <li><%= icon :check %> The team shares its credits.</li>
+      <li><%= icon :check %> Guests are free.</li>
+    </ul>
+    <p class="plan__total"><%= dollars(plan.price_cents(seats)) %> a month for <%= pluralize(seats, "person") %></p>
+    <%= button_to (current ? "Renew now" : "Choose this plan"), billing_plan_purchases_path, params: { plan: plan.key }, aria: { describedby: "plan_#{plan.key}" },
+          class: "btn", form: { class: "plan__choose" } %>
+  </div>
+</div>

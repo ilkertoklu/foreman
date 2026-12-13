@@ -1,0 +1,74 @@
+<%# locals: (url:, scope:, placeholder:, picks_model: false, model: nil, effort: nil, permission_mode: nil, project: nil, starting: false, error: nil, content: nil, stop_url: nil, web_search: nil, chat: nil, focus_on_arrival: true, run_url: nil, prefix: "composer") -%>
+<% composer = Chat::Composer.new(Current.user, chat: chat, picks_model: picks_model, model: model, permission_mode: permission_mode, starting: starting, web_search: web_search) %>
+<%= form_with url: url, scope: scope, multipart: true, class: "composer",
+      data: { controller: "composer attachments dictation web-search composer-menu command-menu", composer_focus_on_arrival_value: focus_on_arrival, attachments_dragging_class: "composer--dragging", attachments_unsupported_value: Upload::UNSUPPORTED,
+              command_menu_position_value: "{label}, {position} of {count}.",
+              action: "submit->composer#sent chat-panel:reach@window->composer#reach keydown->composer#submitOnEnter dragover->attachments#dragOver dragleave->attachments#dragLeave drop->attachments#drop" } do |form| %>
+  <div class="composer__box">
+    <p class="composer__error" role="alert" data-attachments-target="error" <%= tag.attributes(hidden: !error) %>>
+      <%= icon :circle_alert %> <span data-attachments-target="errorMessage"><%= error %></span>
+    </p>
+
+    <%= form.hidden_field :project_id, value: project.id if project && !starting %>
+    <label class="composer__field">
+      <span class="visually-hidden">Message</span>
+      <%= form.text_area :content, id: nil, value: content, class: "composer__input", placeholder: placeholder, rows: 2,
+            data: { composer_target: "input", suggestions_target: "input", dictation_target: "input", shortcuts_target: "composer", command_menu_target: "input", web_search_target: "input",
+                    action: "focus->composer#placeCaretAfterPrefill input->command-menu#update keydown->command-menu#navigate blur->command-menu#close turbo:before-morph-attribute->command-menu#keepWhileOpen" } %>
+    </label>
+    <span class="composer__shortcut" aria-hidden="true"><%= shortcut_key "⌘" %><kbd class="kbd">/</kbd></span>
+
+    <ul class="composer__files" data-attachments-target="list" aria-label="Attached files"></ul>
+
+    <% if composer.web_search_offered? %>
+      <p class="composer__web-note" <%= tag.attributes(hidden: !composer.web_search_on?) %> data-web-search-target="note">
+        A reply may run a few searches<% if Foreman.billing? %>, at <span data-web-search-target="notePrice"><%= web_search_price(composer.selected_model) %></span><% end %>.
+      </p>
+    <% end %>
+  </div>
+
+  <div class="composer__bar">
+    <%= form.file_field :files, multiple: true, accept: Upload::ACCEPT, class: "visually-hidden", tabindex: -1, aria: { label: "Attach files" },
+          data: { attachments_target: "input", composer_target: "files", action: "attachments#render" } %>
+    <input type="file" accept="image/*" capture="environment" class="visually-hidden" tabindex="-1" aria-label="Scan a document"
+           data-attachments-target="camera" data-action="attachments#scanned">
+
+    <%= render "chats/composer/menu", form: form, composer: composer, project: project, prefix: prefix %>
+
+    <% if composer.web_search_offered? %>
+      <button type="button" class="composer__control composer__web-on" <%= tag.attributes(hidden: !composer.web_search_on?) %> data-web-search-target="pill" data-action="web-search#turnOff"
+              aria-label="Web search is on. Turn it off" title="Turn off web search"><%= icon :globe %> Web <%= icon :x, class: "composer__web-off" %></button>
+    <% end %>
+
+    <% if composer.permission_mode %>
+      <%= render "chats/composer/modes", chat: chat, mode: composer.permission_mode, prefix: prefix %>
+    <% end %>
+    <% if composer.picker %>
+      <%= render "chats/composer/model_picker", form: form, picker: composer.picker, selected: composer.selected_model, effort: effort, prefix: prefix %>
+    <% end %>
+
+    <div class="composer__actions">
+      <button type="button" class="composer__control composer__mic" <%= tag.attributes(hidden: !dictation_offered?) %> aria-pressed="false" title="Dictate"
+              data-dictation-target="button" data-action="dictation#toggle"
+              data-command-menu-target="command" data-label="Dictate" data-on-label="Stop dictating" data-words="voice microphone dictation speak record">
+        <%= icon :mic %><span class="composer__control-label">Dictate</span>
+      </button>
+      <button type="submit" class="btn btn--sm composer__send" aria-label="Send" title="<%= shortcut_title "Send", "Enter" %>" data-composer-target="send"><span class="composer__send-label">Send</span><%= icon :arrow_up %></button>
+      <% if run_url %>
+        <button type="submit" formaction="<%= run_url %>" class="btn btn--sm composer__send composer__send--run" aria-label="Send. The box is empty, so the agent runs once now." title="Run the agent once now"><span class="composer__send-label">Send</span><%= icon :arrow_up %></button>
+      <% end %>
+      <% if stop_url %>
+        <button type="submit" form="<%= prefix %>_stop" class="btn btn--sm composer__stop" aria-label="Stop the reply" title="Stop the reply"><%= icon :square %><span class="composer__send-label">Stop</span></button>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "chats/composer/commands", chat: chat, starting: starting, prefix: prefix %>
+<% end %>
+
+<%= render "chats/permissions/forms", chat: chat if chat&.relaxable? %>
+<%= render "chats/move_dialog", id: "#{prefix}_move_chat", chat: chat if chat&.movable_by?(Current.user) %>
+
+<% if stop_url %>
+  <%= form_with url: stop_url, id: "#{prefix}_stop", html: { hidden: true } do %><% end %>
+<% end %>

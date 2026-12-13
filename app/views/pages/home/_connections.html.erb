@@ -1,0 +1,17 @@
+<%# locals: () -%>
+<% apps = ready_apps %>
+<section class="home-section" id="connections" aria-labelledby="connections_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="connections_title">Which of your tools does it work with?</h2>
+    <div class="home-prose__body">
+      <p class="home-lead">It comes with ready-made connections for <%= apps.size %> apps.</p>
+      <p>From files, email and calendar to team chat, code, CRM and issue tracking, it searches, reads and works in every tool you connect, on your behalf. You ask once, the assistant picks the tools it needs and brings back the answer with its sources. You can add any other tool that supports MCP yourself.</p>
+
+      <ul class="home-apps" aria-label="Ready-made connections">
+        <% apps.each do |integration, app| %>
+          <li><%= integration_logo(integration, service: app) %> <b><%= app %></b></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</section>

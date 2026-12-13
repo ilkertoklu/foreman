@@ -1,0 +1,16 @@
+<p>"<%= @run.agent.name %>" ran on <%= l(@run.created_at, format: :short) %>.</p>
+<% if @run.report.present? %>
+  <%= markdown(@run.report) %>
+<% else %>
+  <p>The run didn’t produce a reply.</p>
+<% end %>
+<% if @files.any? %>
+  <p><strong>Files it made:</strong></p>
+  <ul>
+    <% @files.each do |file| %>
+      <li><%= file.filename %></li>
+    <% end %>
+  </ul>
+  <p><%= attachments.any? ? "The files are attached to this email." : "The files are too big to email, so download them from the run." %></p>
+<% end %>
+<p><a href="<%= @url %>">Open the run in Foreman</a></p>

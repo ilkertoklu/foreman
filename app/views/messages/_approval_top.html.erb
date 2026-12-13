@@ -1,0 +1,8 @@
+<%# locals: (tool_call:, sender:, status:, title:, source: nil) -%>
+<header class="approval__top">
+  <p class="approval__line">
+    <span class="approval__sender" aria-hidden="true"><%= sender %></span>
+    <span class="approval__status"><span class="approval__state"><%= status %></span><% if source.present? %> · <%= source %><% end %></span>
+  </p>
+  <h2 class="approval__request" id="<%= dom_id(tool_call, :title) %>"><%= title %></h2>
+</header>

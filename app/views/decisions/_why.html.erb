@@ -1,0 +1,22 @@
+<%# locals: (decision:, shortcuts:) -%>
+<details class="decision__why" id="<%= dom_id(decision.tool_call, :why) %>" <%= tag.attributes data: begun_work_data %>>
+  <%= tag.summary class: "approval__toggle", aria: { keyshortcuts: ("W" if shortcuts) }, data: { decisions_target: "why" } do %>
+    Why am I being asked?<% if shortcuts %> <kbd class="kbd">W</kbd><% end %> <%= icon :chevron_down %>
+  <% end %>
+  <dl class="decision__reasons">
+    <div>
+      <dt>Why it didn’t go ahead on its own</dt>
+      <dd><%= reason_for_asking_text(decision.reason_for_asking) %></dd>
+    </div>
+    <div>
+      <dt>If nobody decides</dt>
+      <dd>It waits until someone decides. Nothing goes ahead or gets denied on its own.</dd>
+    </div>
+    <% if (words = decision.words_when_asking) %>
+      <div>
+        <dt>What it wrote when it asked</dt>
+        <dd class="prose"><%= markdown(words) %></dd>
+      </div>
+    <% end %>
+  </dl>
+</details>

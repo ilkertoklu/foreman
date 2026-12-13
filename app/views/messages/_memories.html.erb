@@ -1,0 +1,12 @@
+<%# locals: (message:, viewer: nil) -%>
+<% if (own = memories_remembered_in(message, by: viewer)).any? %>
+  <footer class="sources sources--memories" aria-label="Remembered">
+    <% own.each do |memory| %>
+      <div class="memory-note" id="<%= dom_id(memory, :note) %>">
+        <p class="memory-note__text"><span class="memory-note__label">Remembered:</span> <%= memory.content %></p>
+        <%= button_to "Forget", profile_memory_path(memory), method: :delete, class: "message__action memory-note__forget",
+              aria: { label: "Forget: #{memory.content}" } %>
+      </div>
+    <% end %>
+  </footer>
+<% end %>

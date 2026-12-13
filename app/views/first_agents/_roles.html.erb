@@ -1,0 +1,18 @@
+<%# locals: () -%>
+<header class="sheet__header">
+  <div class="sheet__titles">
+    <p class="sheet__overline">Step 1 of <%= FirstAgent::STEPS %></p>
+    <h1 class="sheet__title" id="first_agent_heading">What kind of work do you do?</h1>
+    <p class="sheet__lede">Let’s set up your first agent together. Pick your line of work and we’ll suggest agents that fit it.</p>
+  </div>
+</header>
+<ul class="first-agent__rows" aria-labelledby="first_agent_heading">
+  <% FirstAgent::ROLES.each do |key, role| %>
+    <li>
+      <%= link_to first_agent_path(role: key), class: "first-agent__row", id: "first_agent_role_#{key}" do %>
+        <span class="first-agent__row-name"><%= role[:name] %></span>
+        <span class="first-agent__row-gloss"><%= FirstAgent.recipes_for(key).first(3).map(&:name).join(", ") %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

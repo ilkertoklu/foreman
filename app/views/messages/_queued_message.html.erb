@@ -1,0 +1,23 @@
+<%# locals: (queued_message:, chat:) -%>
+<div id="queued_message_<%= queued_message.id %>" class="message message--user message--queued">
+  <header class="message__credit">
+    <span class="message__by"><span class="message__queued-label">Queued</span> · sends when the reply is done</span>
+    <%= button_to "Undo", chat_queued_message_path(chat, queued_message), method: :delete, class: "message__action message__unqueue" %>
+  </header>
+  <div class="message__said">
+    <% if queued_message.content.present? %>
+      <div class="message__text"><%= queued_message.content %></div>
+    <% end %>
+    <% if queued_message.attachments.attached? %>
+      <ul class="message__files" aria-label="Attachments">
+        <% queued_message.attachments.each do |attachment| %>
+          <li class="file-chip">
+            <%= icon :file_text %>
+            <span class="file-chip__name"><%= attachment.filename %></span>
+            <span class="file-chip__size"><%= number_to_human_size(attachment.byte_size) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>

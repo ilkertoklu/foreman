@@ -1,0 +1,6 @@
+<%# locals: (user:) -%>
+<%= render "profiles/assistants/instructions", record: user, url: profile_instructions_path, id: "user_instructions",
+      label: "Your instructions, in Markdown", limit: User::MAX_INSTRUCTIONS,
+      placeholder: "For example:\n- I’m a sales manager\n- Proposals are in Drive › Sales › Proposals\n- Keep replies short and put numbers in a table\n- Keep email drafts friendly and brief",
+      starter: "## About me\n\n## My team\n\n## Where things are\n\n## How I like replies\n",
+      starter_hint: "Not sure what to write? You can start with a few headings: about me, my team, where things are, how I like replies." %>

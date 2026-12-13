@@ -1,0 +1,14 @@
+<%# locals: (viewer:, accounts:, projects:, sent_at:) -%>
+<% memberships = viewer.identity.memberships.index_by(&:account_id) %>
+<% accounts.each do |account| %>
+  <% if (membership = memberships[account.id]) %>
+    <%= turbo_stream_action_tag :replace, target: [ account, :menu ], data: { sent_at: sent_at },
+          template: render(partial: "layouts/bar/account", formats: :html, locals: { user: membership, current: account == viewer.account }) %>
+  <% end %>
+<% end %>
+<% if (account = accounts.find { it == viewer.account }) %>
+  <%= turbo_stream_action_tag :update, targets: "[data-account-name]", template: h(account.name), data: { sent_at: sent_at } %>
+<% end %>
+<% projects.each do |project| %>
+  <%= turbo_stream_action_tag :update, targets: "[data-project-name='#{project.id}']", template: h(project.name), data: { sent_at: sent_at } %>
+<% end %>

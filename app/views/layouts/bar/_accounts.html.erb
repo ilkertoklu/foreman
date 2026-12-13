@@ -1,0 +1,6 @@
+<%# locals: () -%>
+<div class="menu__label menu__heading">Accounts</div>
+<%= render partial: "layouts/bar/account", collection: Current.identity.memberships, as: :user %>
+<%= link_to new_signup_path(script_name: ""), class: "menu__item", data: { dropdown_target: "item" } do %>
+  <%= icon :plus %> New account
+<% end %>

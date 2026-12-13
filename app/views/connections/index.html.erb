@@ -1,0 +1,31 @@
+<% content_for :title, "Connections · #{Current.account.name}" %>
+<% connections = @accounts.index_by(&:integration_key) %>
+
+<%= render layout: "settings/page", locals: { page: :connections,
+      lede: "The assistant only looks at the tools you connect when you or your agents ask, and never scans anything ahead of time. Your connections are yours alone." } do %>
+  <%= render layout: "settings/section", locals: { title: "Tools", id: "integrations", count: "#{@accounts.count { !it.broken? }} connected",
+        description: "Connect a tool once, and your chats and agents use it on your behalf." } do %>
+    <%= render "connections/services", connections: connections, failed: @failed, opened: @opened_service %>
+  <% end %>
+
+  <% if Whatsapp.configured? %>
+    <%= render "connections/whatsapp", phone: Current.user.phone %>
+  <% end %>
+
+  <%= render layout: "settings/section", locals: { title: "MCP servers", id: "mcp_servers",
+        description: "Connect tools on remote servers you trust. Tools the server marks as read-only always run without asking; the rest follow the approval mode you choose in the chat, like any other tool.",
+        count: (pluralize(@servers.size, "server") if @servers.any?),
+        actions: (link_to("Add server", connections_path(form: "mcp_server", anchor: "add_mcp_server"), class: "btn btn--outline btn--sm") unless @adding_server) } do %>
+    <% if @servers.any? %>
+      <div class="settings__group">
+        <%= render partial: "connections/server", collection: @servers, as: :connection %>
+      </div>
+    <% else %>
+      <p class="settings__empty">No MCP servers yet. Add one your company runs, or one a provider gave you, by its address.</p>
+    <% end %>
+
+    <% if @adding_server %>
+      <%= render "connections/server_form", connection: @failed || Current.user.connections.new(integration_key: "custom") %>
+    <% end %>
+  <% end %>
+<% end %>

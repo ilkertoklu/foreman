@@ -1,0 +1,10 @@
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+inherit_mode:
+  merge:
+    - Exclude
+
+# mxc's files, kept as published so an upgrade is a plain copy.
+AllCops:
+  Exclude:
+    - "config/mxc/**/*"

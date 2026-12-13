@@ -1,0 +1,4 @@
+<%# locals: (toast:) -%>
+<% toast.each do |type, message| %>
+  <%= turbo_stream.append "toaster", partial: "layouts/toast", locals: { type:, message: } %>
+<% end %>

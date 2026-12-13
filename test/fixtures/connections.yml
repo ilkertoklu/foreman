@@ -1,0 +1,6 @@
+dana_fake_tools:
+  account: globex
+  user: dana_globex
+  integration_key: fake_tools
+  access_token: secret
+  status: connected

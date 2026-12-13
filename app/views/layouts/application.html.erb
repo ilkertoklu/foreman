@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<%= tag.html lang: "en", data: { theme: theme } do %>
+  <head>
+    <title><%= content_for(:title) || "Foreman" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= theme_color_tags %>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Foreman">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= turbo_refresh_method_tag :morph %>
+    <%= turbo_refresh_scroll_tag :preserve %>
+
+    <%= yield :head %>
+
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+    <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <%= preload_link_tag "inter-latin.woff2" %>
+    <%= preload_link_tag "inter-latin-ext.woff2" %>
+    <%= preload_link_tag "geist-mono-latin.woff2" %>
+    <%= preload_link_tag "geist-mono-latin-ext.woff2" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="place place--<%= place %>">
+    <a href="#main" class="btn skip-link" data-turbo="false">Skip to content</a>
+
+    <% if Current.user && !content_for?(:without_app_shell) %>
+      <%= desk_tag Current.user do %>
+        <%= render "layouts/bar" %>
+        <%= render Current.user.guest? ? "layouts/guest_jump_panel" : "layouts/jump_panel" %>
+
+        <div class="desk__page">
+          <% if content_for?(:crumbs) %>
+            <nav class="crumbs" aria-label="Breadcrumbs"><%= yield :crumbs %></nav>
+          <% end %>
+          <%= yield %>
+        </div>
+
+        <%= render "layouts/keyboard_shortcuts" unless Current.user.guest? %>
+      <% end %>
+    <% else %>
+      <%= yield %>
+    <% end %>
+
+    <%= render "layouts/confirm" %>
+
+    <div class="toaster" id="toaster">
+      <% flash.to_hash.slice("notice", "alert").each do |type, message| %>
+        <%= render "layouts/toast", type:, message: %>
+      <% end %>
+    </div>
+  </body>
+<% end %>

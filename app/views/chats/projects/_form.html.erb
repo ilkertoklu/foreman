@@ -1,0 +1,16 @@
+<%# locals: (chat:, id:) -%>
+<%= form_with model: chat, url: chat_project_path(chat), method: :patch, namespace: id, class: "dialog__content", data: { turbo_frame: "_top" } do |form| %>
+  <header class="dialog__header">
+    <h2 class="dialog__title" id="<%= id %>_title">Move to a project</h2>
+    <p class="dialog__description">Anyone who can see a project can read its chats: everyone in the account, or the people invited to the project. A chat without a project is yours alone to read, unless you talked to an agent, in which case people who can see that agent can read it too. Only you can carry on the chat.</p>
+  </header>
+  <div class="field">
+    <%= form.label :project_id, "Project", class: "label" %>
+    <%= form.collection_select :project_id, Current.user.visible_projects.alphabetically, :id, :name, { include_blank: "No project" }, class: "input" %>
+  </div>
+  <footer class="dialog__footer">
+    <%= link_to "New project", new_project_path, class: "btn btn--ghost", data: { turbo_frame: "_top" } %>
+    <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
+    <%= form.button "Move", class: "btn" %>
+  </footer>
+<% end %>

@@ -1,0 +1,52 @@
+<%# locals: () -%>
+<% moods = %i[ typing reading searching pondering calm peeking reading done calm ] %>
+<section class="home-section" id="recipes" aria-labelledby="recipes_title">
+  <div class="home-bounds home-areas">
+    <header class="home-centered">
+      <h2 class="home-heading" id="recipes_title">Ready-made recipes for every kind of work.</h2>
+      <p>Pick a recipe to open the agent’s setup. Before it starts, you can change its timing, tools and instructions however you like.</p>
+    </header>
+
+    <div class="home-areas__picker" role="group" aria-label="Areas">
+      <% Agent::Recipe.categories.each_with_index do |category, index| %>
+        <% recipes = category.recipes %>
+        <% tools = category.integrations %>
+        <div class="home-area">
+          <label class="home-area__thumb">
+            <input class="visually-hidden" type="radio" name="home_area" value="<%= category.key %>" <%= tag.attributes(checked: index.zero?) %>>
+            <span class="home-area__figure"><%= render "agents/face", state: moods.fetch(index, :calm), size: 48 %></span>
+            <span class="home-credit"><%= category.name %></span>
+            <span class="home-credit home-credit--small"><%= pluralize(recipes.size, "recipe") %></span>
+          </label>
+
+          <article class="home-brief" aria-labelledby="category_<%= category.key %>">
+            <div class="home-brief__stack">
+              <div class="home-brief__page">
+                <header class="home-brief__top">
+                  <h3 class="home-subheading" id="category_<%= category.key %>"><%= category.name %></h3>
+                  <p class="home-credit home-muted"><%= pluralize(recipes.size, "recipe") %></p>
+                </header>
+
+                <% if tools.any? %>
+                  <div class="home-brief__route">
+                    <%= trail_tag(tools) %>
+                    <p class="home-caption home-muted">Agents in this area work in the tools you connect and bring what’s yours to decide to Decisions: <%= tools.map(&:name).join(", ") %>.</p>
+                  </div>
+                <% end %>
+
+                <ul class="home-brief__recipes">
+                  <% recipes.each do |recipe| %>
+                    <li>
+                      <p><%= link_to unbroken_hyphens(recipe.name), new_signup_path(recipe: recipe.key), class: "home-link home-link--ink" %> — <%= unbroken_hyphens(recipe.summary) %></p>
+                      <p class="home-credit home-credit--small home-muted"><%= unbroken_hyphens(recipe.trigger_name) %></p>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

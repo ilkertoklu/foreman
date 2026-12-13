@@ -1,0 +1,105 @@
+<%# locals: (chat:, tool_call:, viewer: nil, shortcuts: false) -%>
+<% server_question, source, deciders = Chat::ServerQuestion.new(tool_call, chat: chat), chat.tool_source(tool_call.name), chat.deciders %>
+<% question, answering = server_question.question, deciders.include?(viewer) %>
+<% if question %>
+  <% answer_path, answer_form = chat_tool_call_answer_path(chat, tool_call), dom_id(tool_call, :answer) %>
+  <section class="<%= class_names "approval server-question", "approval--others": !answering %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+    <%= render "messages/approval_top", tool_call: tool_call, sender: approval_sender(source), title: server_question.text, source: source&.display_name,
+          status: server_question_status(answering: answering, deciders: deciders) %>
+
+    <p class="approval__note">
+      To carry on with “<%= source&.tool_title(tool_call.name) || chat.tool_label(tool_call.name) %>”, <%= source&.display_name || "the connection" %> <%= if question.url? then answering ? "needs you to open a page" : "needs a page opened" else answering ? "needs some details from you" : "needs some details" end %>.
+    </p>
+
+    <% if question.url? %>
+      <p class="server-question__url">
+        <% if answering %>
+          <%= link_to question.url, question.url, target: "_blank", rel: "noopener noreferrer" %>
+        <% else %>
+          <%= question.url %>
+        <% end %>
+      </p>
+    <% elsif (choices = server_question.choices) %>
+      <% field = server_question.field %>
+      <ol class="question__options" aria-label="Options">
+        <% choices.each_with_index do |(value, title), index| %>
+          <%= render "messages/choice", number: index + 1, label: title, shortcuts: shortcuts,
+                url: (answer_path if answering), params: ({ question_id: question.id, answer: { field.name => value } } if answering) %>
+        <% end %>
+      </ol>
+      <% if field.description.present? %>
+        <p class="question__hint"><%= field.description %></p>
+      <% end %>
+    <% elsif answering %>
+      <%= form_with url: answer_path, id: answer_form, class: "server-question__fields" do |form| %>
+        <%= hidden_field_tag :question_id, question.id, id: nil %>
+        <% question.fields.each do |field| %>
+          <% caption, hint = field.title.presence || field.name.to_s.humanize, field.description.presence %>
+          <% described = (dom_id(tool_call, "answer_#{field.name.to_s.parameterize(separator: "_")}_hint") if hint) %>
+          <% if field.type == "boolean" %>
+            <div class="field">
+              <%= hidden_field_tag "answer[#{field.name}]", "false", id: nil %>
+              <label class="label">
+                <%= check_box_tag "answer[#{field.name}]", "true", field.default == true, id: nil, class: "checkbox", aria: { describedby: described } %>
+                <%= caption %>
+              </label>
+              <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+            </div>
+          <% elsif field.type == "array" && field.choices %>
+            <%= tag.fieldset class: "field server-question__group", aria: { describedby: described } do %>
+              <legend class="label"><%= caption %></legend>
+              <%= hidden_field_tag "answer[#{field.name}][]", "", id: nil %>
+              <% field.choice_titles.each_with_index do |(value, title), index| %>
+                <label class="label">
+                  <%= check_box_tag "answer[#{field.name}][]", value, Array(field.default).include?(value), id: nil, class: "checkbox" %>
+                  <%= title %>
+                </label>
+              <% end %>
+              <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+            <% end %>
+          <% else %>
+            <div class="field">
+              <label class="server-question__field">
+                <span class="label"><%= caption %><%= tag.span(" (optional)", class: "txt-muted") unless field.required? %></span>
+                <% if field.choices %>
+                  <%= select_tag "answer[#{field.name}]", options_for_select(field.choice_titles.map(&:reverse), field.default),
+                        include_blank: !field.required?, id: nil, class: "input", required: field.required?, aria: { describedby: described } %>
+                <% else %>
+                  <% type = { "integer" => "number", "number" => "number" }.fetch(field.type, "text") %>
+                  <%= text_field_tag "answer[#{field.name}]#{"[]" if field.type == "array"}", (field.default unless field.type == "array"), id: nil, class: "input", type: type,
+                        step: { "integer" => 1, "number" => "any" }[field.type], required: field.required?, aria: { describedby: described } %>
+                <% end %>
+              </label>
+              <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <dl class="approval__fields approval__params">
+        <% question.fields.each do |field| %>
+          <div><dt><%= field.title.presence || field.name.to_s.humanize %></dt><dd><%= field.description.presence || "—" %></dd></div>
+        <% end %>
+      </dl>
+    <% end %>
+
+    <% if answering %>
+      <%= render "messages/denial_reason", tool_call: tool_call %>
+      <footer class="approval__actions">
+        <p class="approval__assurance">Your answer goes only to this connection’s server. If you deny it, the assistant carries on without this step.</p>
+        <div class="approval__answer">
+          <% if question.url? %>
+            <%= button_to "I opened the page", answer_path, params: { question_id: question.id }, class: "btn btn--sm", aria: { describedby: dom_id(tool_call, :title) } %>
+          <% elsif !server_question.choices %>
+            <button type="submit" form="<%= answer_form %>" class="btn btn--sm" aria-describedby="<%= dom_id(tool_call, :title) %>">Send</button>
+          <% end %>
+          <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts, params: { question_id: question.id } %>
+        </div>
+      </footer>
+    <% else %>
+      <footer class="approval__actions">
+        <p class="approval__assurance">The answer goes only to this connection’s server.</p>
+      </footer>
+    <% end %>
+  </section>
+<% end %>

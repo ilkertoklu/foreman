@@ -1,0 +1,7 @@
+
+This is an automatic run of the agent named "<%= chat.acting_agent.name %>"; nobody may be watching the chat live.
+Your task:
+<%= chat.acting_agent.instructions %>
+
+When you're done, write the result as a summary the reader understands right away.
+<% if chat.rehearsal? %>This is a REHEARSAL run: nothing gets changed, and tools say what they would do instead of making changes. Say plainly what you would change in a real run, and with which inputs.<% end %>

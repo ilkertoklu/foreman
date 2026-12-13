@@ -1,0 +1,6 @@
+<%# locals: (account:) -%>
+<%= render "profiles/assistants/instructions", record: account, url: account_instructions_path, id: "account_instructions",
+      label: "The account’s instructions, in Markdown", limit: User::MAX_INSTRUCTIONS,
+      placeholder: "For example:\n- We make industrial pumps, and our customers are cities and factories\n- Give amounts before tax\n- Keep drafts to customers friendly and plain",
+      starter: "## About us\n\n## Teams and who does what\n\n## Where things are\n\n## Writing rules\n",
+      starter_hint: "Not sure what to write? You can start with a few headings: about us, teams and who does what, where things are, writing rules." %>

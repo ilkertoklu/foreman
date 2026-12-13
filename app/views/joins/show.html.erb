@@ -1,0 +1,20 @@
+<% content_for :title, "Join #{@account.name} · Foreman" %>
+
+<%= render layout: "auth" do %>
+  <header class="auth__header">
+    <h1 class="auth__title">Join <%= @account.name %></h1>
+    <p class="auth__lede">You’ll join as <%= Current.identity.email_address %>. Enter the name your team will see.</p>
+  </header>
+
+  <%= form_with url: join_path(@account.join_code), class: "auth__form" do |form| %>
+    <div class="field">
+      <%= form.label :name, "Your name", class: "label" %>
+      <%= form.text_field :name, value: @name, class: "input", required: true, maxlength: User::MAX_NAME, autofocus: true, autocomplete: "name",
+            aria: ({ invalid: true, describedby: "name_error" } if @error) %>
+      <% if @error %>
+        <p class="field__error" id="name_error"><%= @error %></p>
+      <% end %>
+    </div>
+    <%= form.submit "Join", class: "btn auth__action" %>
+  <% end %>
+<% end %>

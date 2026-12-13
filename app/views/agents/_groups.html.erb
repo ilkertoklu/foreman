@@ -1,0 +1,19 @@
+<%# locals: (agents:, waiting_agent_ids:) -%>
+<div class="agents__groups">
+  <% Agent.by_list_state(agents, waiting_on_you: waiting_agent_ids).each do |state, listed| %>
+    <section class="agents__group" aria-labelledby="agents_<%= state %>">
+      <h2 class="agents__state" id="agents_<%= state %>">
+        <% if state == :waiting %>
+          <mark class="mark"><%= Agent::LIST_STATES.fetch(state) %></mark>
+        <% else %>
+          <%= Agent::LIST_STATES.fetch(state) %>
+        <% end %>
+      </h2>
+      <div class="agents__rows">
+        <% listed.each do |agent| %>
+          <%= render "agents/list_row", agent: agent, waiting_on_you: state == :waiting %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

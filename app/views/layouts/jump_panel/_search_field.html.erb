@@ -1,0 +1,7 @@
+<%# locals: (label:, enter: nil) -%>
+<label class="jump-panel__search-field">
+  <%= icon :search, class: "jump-panel__search-icon" %>
+  <span class="visually-hidden"><%= label %></span>
+  <%= search_field_tag :q, nil, id: nil, class: "jump-panel__search-input", placeholder: "What are you looking for?", autocomplete: "off", spellcheck: false,
+        aria: { keyshortcuts: "Meta+K Control+K" }, data: { jump_panel_target: "search", list_filter_target: "input", action: token_list("input->list-filter#filter keydown.esc->list-filter#clear keydown.down->list-filter#enterList", enter) } %>
+</label>

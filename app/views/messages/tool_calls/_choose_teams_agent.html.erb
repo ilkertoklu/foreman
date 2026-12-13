@@ -1,0 +1,24 @@
+<%# locals: (chat:, tool_call:, viewer: nil, shortcuts: false) -%>
+<% server_question, deciders = Chat::ServerQuestion.new(tool_call, chat: chat), chat.deciders %>
+<% if (question = server_question.question) %>
+  <% answering, field = deciders.include?(viewer), server_question.field %>
+  <section class="<%= class_names "approval question", "approval--others": !answering %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
+    <%= render "messages/approval_top", tool_call: tool_call, sender: brand_logo(:teams), title: server_question.text,
+          status: answering ? "A question for you" : "Waiting for #{one_of(deciders)} to answer" %>
+
+    <p class="approval__note">When someone mentions Foreman in Teams, the agent you choose answers. Only an agent in a project can be chosen.</p>
+
+    <ol class="question__options" aria-label="Options">
+      <% server_question.choices.each_with_index do |(value, title), index| %>
+        <% if !answering %>
+          <%= render "messages/choice", number: index + 1, label: title, shortcuts: shortcuts %>
+        <% elsif value == Chat::TeamsAgentTool::NEW_AGENT %>
+          <%= render "messages/choice", number: index + 1, label: title, shortcuts: shortcuts, url: new_agent_path(answer_in_teams: 1) %>
+        <% else %>
+          <%= render "messages/choice", number: index + 1, label: title, shortcuts: shortcuts,
+                url: chat_tool_call_answer_path(chat, tool_call), params: { question_id: question.id, answer: { field.name => value } } %>
+        <% end %>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

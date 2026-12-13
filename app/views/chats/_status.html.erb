@@ -1,0 +1,23 @@
+<%# locals: (chat:, viewer: nil) -%>
+<div id="<%= dom_id(chat, :status) %>" class="chat-status chat-status--<%= chat.stopped? ? "stopped" : chat.status %>">
+  <% if chat.responding? %>
+    <%= render "agents/face", state: :typing, size: 16 %>
+    <span class="chat-status__typing">Writing a reply…</span>
+  <% elsif chat.waiting_for_approval? %>
+    <% wait = Chat::Wait.new(chat, viewer: viewer) %>
+    <% if wait.yours? %><%= render "agents/face", state: :expecting, size: 32, prop: true %><% end %>
+    <span class="<%= class_names "chat-status__waiting", "chat-status__waiting--others": !wait.yours? %>"><%= waiting_status(wait) %></span>
+  <% elsif chat.stopped? %>
+    <span class="chat-status__stopped">The reply was stopped.</span>
+  <% elsif chat.failed? %>
+    <div class="alert alert--destructive" role="alert">
+      <%= icon :circle_alert %>
+      <p class="alert__title">Couldn’t get a reply</p>
+      <div class="alert__description">
+        <p><%= with_support_email_linked(chat.reply_error) %></p>
+        <%= button_to "Try again", chat_message_retry_path(chat, chat.messages.questions.last), class: "btn btn--outline btn--sm",
+              form_class: "chat-status__actions", form: { data: { controller: "picked-model", picked_model_model_picker_outlet: "#composer .model-picker", action: "formdata->picked-model#include" } } %>
+      </div>
+    </div>
+  <% end %>
+</div>

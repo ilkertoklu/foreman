@@ -1,0 +1,15 @@
+@layer components {
+  .chat-permissions__hint {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .chat-permissions__allowed {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+}

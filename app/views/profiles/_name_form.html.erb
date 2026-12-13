@@ -1,0 +1,9 @@
+<%# locals: (user:) -%>
+<% label = user.guest? ? "Your name" : "Full name" %>
+<%= form_with model: user, url: profile_path, id: "user_name_form", class: "settings__field", html: { novalidate: true }, data: { autosave_target: "form" } do |form| %>
+  <%= form.label :name, label, class: "visually-hidden" %>
+  <div class="settings__field-control">
+    <%= form.text_field :name, class: "input", required: true, maxlength: User::MAX_NAME, autocomplete: "name" %>
+    <%= field_error form, :name %>
+  </div>
+<% end %>

@@ -1,0 +1,42 @@
+en:
+  date:
+    formats:
+      long: "%A, %B %-d, %Y"
+      short: "%b %-d"
+  time:
+    formats:
+      long: "%A, %B %-d, %Y, %H:%M"
+      short: "%B %-d, %H:%M"
+  errors:
+    messages:
+      blank: "can’t be blank"
+      confirmation: "doesn’t match %{attribute}"
+      empty: "can’t be empty"
+  activerecord:
+    attributes:
+      account:
+        name: Account name
+        member_credit_budget: Monthly limit per person
+      agent:
+        connection_ids: Tools
+        watch_channel: Teams channel
+        watch_connection_id: Connection to watch
+        watch_tool: Tool
+        watch_arguments: Inputs
+        delivery: Where the result goes
+        watch_preset: This trigger
+        interval_minutes: Interval
+      agent/keeper:
+        user: This person
+      connection:
+        url: MCP server address
+        integration_key: Tool
+      project:
+        all_access: This project
+      teams_place/channel:
+        channel_id: Channel
+        name: Channel name
+  ruby_llm:
+    reply_error:
+      failed: "Couldn’t get a reply. Try again."
+      too_long: "This chat has grown too long for this model. Start a new chat."

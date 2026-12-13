@@ -1,0 +1,9 @@
+<%# locals: (setup:, project: nil, why: false) -%>
+<% recipe = setup.recipe %>
+<article class="recipe-card">
+  <p class="recipe-card__text">
+    <%= link_to recipe.name, new_agents_recipe_setup_path(recipe.key, project_id: project&.id), class: "recipe-card__link", id: "recipe_#{recipe.key}" %>
+    <span class="recipe-card__summary">— <%= recipe.summary %></span>
+  </p>
+  <p class="recipe-card__credits"><%= recipe_credits(setup, why: why) %></p>
+</article>

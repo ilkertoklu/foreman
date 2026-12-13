@@ -1,0 +1,23 @@
+<%# locals: (queue:, view:, selected:) -%>
+<% listed = queue.pile(view) %>
+<section class="decisions-queue" id="decisions_queue" aria-labelledby="decisions_queue_title">
+  <h2 class="visually-hidden" id="decisions_queue_title">Decisions in the queue</h2>
+  <nav class="decisions-queue__views" aria-label="Which decisions">
+    <%= link_to decisions_path, class: "decisions-queue__view", aria: { current: ("page" if view == "now") } do %>
+      <span class="decisions-queue__name">Now</span>
+      <%= tag.span queue.now.size, class: [ "decisions-queue__count", { "decisions-queue__count--waiting": queue.now.any? } ] %>
+    <% end %>
+    <%= link_to decisions_path(view: "snoozed"), class: "decisions-queue__view", aria: { current: ("page" if view == "snoozed") } do %>
+      <span class="decisions-queue__name">Snoozed</span>
+      <span class="decisions-queue__count"><%= queue.snoozed.size %></span>
+    <% end %>
+  </nav>
+
+  <% if listed.any? %>
+    <ol class="decisions-queue__rows">
+      <% listed.each do |decision| %>
+        <li><%= render "decisions/item", decision: decision, selected: decision == selected, view: view %></li>
+      <% end %>
+    </ol>
+  <% end %>
+</section>

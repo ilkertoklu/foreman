@@ -1,0 +1,17 @@
+<%# locals: (form:, model:, selected:, recommended:, command: false) -%>
+<%= tag.label class: "menu__item composer__choice model-picker__option",
+      data: ({ command_menu_target: "command", label: "Model: #{model.name}", on_hint: "Current", words: "model change ai llm" } if command) do %>
+  <%= form.radio_button :model, model.key, checked: model.key == selected.key, id: nil, class: "visually-hidden",
+        data: { dropdown_target: "item", model_picker_target: "model", choice: "model", label: model.name, maker: model.maker, efforts: model.efforts.to_json,
+                rate: credits_per_answer(model), web_search_offered_param: model.web_search?, web_search_price_param: web_search_price(model), action: "click->composer-menu#choose click->model-picker#choose click->web-search#update" } %>
+  <%= model_logo(model) %>
+  <span class="model-picker__about">
+    <span class="model-picker__title">
+      <%= model.name %>
+      <% if model.key == recommended&.key %><span class="badge">Recommended</span><% end %>
+    </span>
+    <% if model.description %><span class="model-picker__description"><%= model.description %></span><% end %>
+    <% if (rate = credits_per_answer(model)) %><span class="model-picker__rate"><%= rate %></span><% end %>
+  </span>
+  <%= icon :check, class: "composer__choice-check" %>
+<% end %>

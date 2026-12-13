@@ -1,0 +1,17 @@
+<%# locals: (connection:, tools:, selected:, loading: false) -%>
+<div class="field">
+  <label class="label" for="agent_watch_tool">Tool</label>
+  <% if connection.nil? %>
+    <select class="input" id="agent_watch_tool" disabled><option><%= loading ? "Loading tools…" : "Choose a connection first" %></option></select>
+  <% elsif tools.nil? %>
+    <select class="input" id="agent_watch_tool" name="agent[watch_tool]" disabled><option>Couldn’t load the tool list</option></select>
+    <p class="field__hint"><%= connection.display_name %> isn’t responding right now. Try again in a moment.</p>
+  <% elsif tools.empty? %>
+    <select class="input" id="agent_watch_tool" name="agent[watch_tool]" disabled><option>No tools that read</option></select>
+    <p class="field__hint"><%= connection.display_name %> doesn’t offer a tool that only reads.</p>
+  <% else %>
+    <%= select_tag "agent[watch_tool]", options_for_select(tools.map { [ watch_tool_label(connection, it), connection.server_tool_name(it.name) ] }, selected),
+          include_blank: "Choose a tool", class: "input", id: "agent_watch_tool" %>
+    <p class="field__hint">Only tools that read are listed. The agent calls this tool every minute, and each new item in its response starts a run.</p>
+  <% end %>
+</div>

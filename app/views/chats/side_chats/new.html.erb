@@ -1,0 +1,16 @@
+<% content_for :title, "New side chat · #{Current.account.name}" %>
+<% place_in "chats" %>
+<% content_for :without_app_shell, "1" %>
+<% turbo_exempts_page_from_preview %>
+
+<main id="main" class="chat-main chat-main--framed side-chat-start" data-controller="framed-in-panel" data-action="turbo:before-fetch-request@document->framed-in-panel#markRequest">
+  <div class="side-chat-start__opening">
+    <h1 class="side-chat-start__title">About <%= @chat.display_title %></h1>
+    <p class="side-chat-start__lede">Ask about this chat without adding anything to it.</p>
+  </div>
+
+  <div class="chat-footer">
+    <%= render "chats/composer", url: chat_side_chats_path(@chat), scope: :chat, placeholder: "Ask about this chat",
+          picks_model: true, model: @chat.chat_model, effort: @chat.thinking_effort, web_search: @chat.web_search, error: (@side_chat.errors.full_messages.first if @side_chat) %>
+  </div>
+</main>

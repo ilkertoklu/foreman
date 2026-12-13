@@ -1,0 +1,8 @@
+<%# locals: (chat:, viewer:, sent_at:) -%>
+<%= turbo_stream_action_tag :replace, target: "messages", method: :morph, template: render("chats/messages", chat: chat, viewer: viewer), data: { sent_at: sent_at } %>
+<% if viewer.guest? %>
+  <%= turbo_stream_action_tag :replace, target: [ chat, :status ], template: render("chats/guest_status", chat: chat), data: { sent_at: sent_at } %>
+<% else %>
+  <%= turbo_stream_action_tag :replace, target: [ chat, :status ], template: render("chats/status", chat: chat, viewer: viewer), data: { sent_at: sent_at } %>
+  <%= turbo_stream_action_tag :update, target: [ chat, :announcement ], template: render("chats/announcement", chat: chat, viewer: viewer), data: { sent_at: sent_at } %>
+<% end %>

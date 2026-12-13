@@ -1,0 +1,30 @@
+<% content_for :title, "Settings · #{Current.account.name}" %>
+<% place_in "settings" %>
+
+<main id="main" class="sheet sheet--narrow settings">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">Settings</h1>
+      <p class="sheet__lede">You’re in <span data-account-name><%= Current.account.name %></span> as <%= Current.identity.email_address %>.</p>
+    </div>
+  </header>
+
+  <% groups = [ [ "personal", "You", "Settings that affect only you.", personal_settings_pages ],
+                [ "account", Current.account.name, (Current.user.owner? ? "Settings for everyone in the account. You can change them because you’re an account owner." : "Settings for everyone in the account. Account owners change them."), account_settings_pages ] ] %>
+  <% groups.each do |key, name, about, pages| %>
+    <section class="settings-index__group" aria-labelledby="settings_<%= key %>">
+      <h2 class="settings__heading" id="settings_<%= key %>" <%= tag.attributes(data: { account_name: (true if key == "account") }) %>><%= name %></h2>
+      <p class="settings__lede"><%= about %></p>
+      <ul class="settings-index__list">
+        <% pages.each do |page| %>
+          <li class="settings-index__entry">
+            <p><%= link_to page.name, page.path, class: "settings-index__name" %> — <%= page.gloss %></p>
+            <% if (state = page.state) %>
+              <span class="settings-index__state"><%= state %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</main>

@@ -1,0 +1,190 @@
+@layer components {
+  .home-areas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xl);
+  }
+
+  .home-areas__picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap-neutral) var(--gap-md);
+  }
+
+  .home-area { display: contents; }
+
+  .home-area__thumb {
+    position: relative;
+    display: grid;
+    flex: none;
+    align-content: start;
+    justify-items: center;
+    gap: var(--gap-xs);
+    inline-size: 7em;
+    color: var(--muted-foreground);
+    text-align: center;
+
+    & .home-credit {
+      max-inline-size: 100%;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    &:has(:checked) { color: var(--foreground); }
+    & .agent-face { color: light-dark(color-mix(in oklab, var(--agent-face) 55%, transparent), currentColor); }
+    &:has(:checked) .agent-face { color: var(--agent-face); }
+
+    &:has(:focus-visible) .home-area__figure {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has(:checked)) .agent-face__reel { animation-play-state: paused; }
+    }
+
+    @media (width < 40rem) { inline-size: calc((100% - var(--gap-md) * 2) / 3); }
+  }
+
+  .home-area__figure {
+    display: grid;
+    place-items: center;
+    inline-size: min(6em, 100%);
+    aspect-ratio: 1;
+    margin-block-end: 0.25em;
+    border-radius: var(--round-control);
+    background-color: var(--card);
+    box-shadow: var(--elevation-1);
+    transition: box-shadow var(--time-s) var(--curve-out);
+
+    .home-area__thumb:has(:checked) & { box-shadow: inset 0 0 0 2px var(--foreground), var(--sheet-ramp); }
+
+    @media (forced-colors: active) {
+      outline: 1px solid;
+      outline-offset: -1px;
+
+      .home-area__thumb:has(:checked) & { outline-width: 3px; }
+    }
+  }
+
+  .home-brief {
+    display: none;
+    flex: 0 0 100%;
+    order: 1;
+    min-inline-size: 0;
+    margin-block-start: var(--gap-neutral);
+    padding-block-end: 1.3em;
+
+    .home-area:has(:checked) > & { display: block; }
+  }
+
+  .home-brief__stack {
+    position: relative;
+    max-inline-size: 64em;
+    margin-inline: auto;
+    color: var(--foreground);
+    color-scheme: light;
+
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      border-radius: var(--round);
+      background-color: var(--card);
+      box-shadow: var(--elevation-1);
+    }
+
+    &::before {
+      inset-inline: 1.4em;
+      translate: 0 1.3em;
+    }
+
+    &::after {
+      inset-inline: 0.7em;
+      translate: 0 0.65em;
+    }
+  }
+
+  .home-brief__page {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
+    padding: var(--gap-xl);
+    border-radius: var(--round);
+    background-color: var(--card);
+    box-shadow: var(--elevation-1);
+    font-size: var(--type-body-md);
+
+    @media (width < 48rem) { padding: var(--gap-neutral); }
+
+    @media (forced-colors: active) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
+
+  .home-brief__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-xs) var(--gap-md);
+  }
+
+  .home-brief__route {
+    display: grid;
+    gap: var(--gap-xs);
+  }
+
+  .home-trail {
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: 5.5em;
+  }
+
+  .home-trail__line {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-dasharray: 0.1 8;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+
+  .home-trail__stop {
+    fill: var(--card);
+    stroke: var(--ring-line-firm);
+  }
+
+  .home-trail__stop--last {
+    fill: var(--foreground);
+    stroke: none;
+  }
+
+  .home-trail__sign, .home-trail__plug {
+    fill: none;
+    stroke: var(--card);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .home-trail__plug { stroke: var(--muted-foreground); }
+
+  .home-brief__recipes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-neutral) var(--gap-xl);
+    font-size: var(--type-body);
+
+    @media (width >= 64rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    & li {
+      display: grid;
+      align-content: start;
+      gap: 0.5em;
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<%# locals: (user:) -%>
+<div data-controller="dropdown">
+  <button type="button" class="btn btn--ghost btn--icon btn--sm" popovertarget="<%= dom_id(user, :menu) %>" data-dropdown-target="trigger" aria-label="Actions for <%= user.name %>" title="Actions for <%= user.name %>">
+    <%= icon :ellipsis %>
+  </button>
+  <%= menu_tag id: dom_id(user, :menu) do %>
+    <% if user.guest? %>
+      <%= button_to user_membership_path(user), class: "menu__item", data: { dropdown_target: "item" },
+            form: { data: { turbo_confirm: "Make #{user.name} a member? They’ll #{"count as a seat, " if Foreman.billing?}see the account’s projects and chats, and can ask questions." } } do %>
+        <%= icon :user %> Make member
+      <% end %>
+      <hr class="menu__separator">
+      <%= button_to user_path(user), method: :delete, class: "menu__item menu__item--destructive", data: { dropdown_target: "item" },
+            form: { data: { turbo_confirm: "Remove #{user.name} from the account? They’ll no longer see the chats shared with them." } } do %>
+        <%= icon :user_minus %> Remove from account
+      <% end %>
+    <% elsif user.member? %>
+      <%= button_to user_ownership_path(user), class: "menu__item", data: { dropdown_target: "item" },
+            form: { data: { turbo_confirm: "Make #{user.name} an account owner? They’ll be able to manage #{Foreman.billing? ? "settings, permissions and billing" : "settings and permissions"}." } } do %>
+        <%= icon :shield_check %> Make owner
+      <% end %>
+      <hr class="menu__separator">
+      <%= button_to user_path(user), method: :delete, class: "menu__item menu__item--destructive", data: { dropdown_target: "item" },
+            form: { data: { turbo_confirm: "Remove #{user.name} from the account? Their connections are deleted and their agents paused. Their chats stay theirs." } } do %>
+        <%= icon :user_minus %> Remove from account
+      <% end %>
+    <% else %>
+      <%= button_to user_ownership_path(user), method: :delete, class: "menu__item", data: { dropdown_target: "item" },
+            form: { data: { turbo_confirm: "Make #{user.name} a member instead of an owner?" } } do %>
+        <%= icon :user %> Make member
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

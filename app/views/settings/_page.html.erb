@@ -1,0 +1,17 @@
+<%# locals: (page:, lede: nil, actions: nil) -%>
+<% crumbs [ "Settings", profile_path ] %>
+<% current = settings_page(page) %>
+
+<main id="main" class="sheet sheet--narrow settings">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title"><%= current.name %></h1>
+      <% if lede %><p class="sheet__lede"><%= lede %></p><% end %>
+    </div>
+    <% if actions %><div class="sheet__actions"><%= actions %></div><% end %>
+  </header>
+
+  <%= yield %>
+
+  <%= render "settings/pages", current: current %>
+</main>

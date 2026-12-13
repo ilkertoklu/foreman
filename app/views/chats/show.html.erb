@@ -1,0 +1,47 @@
+<% content_for :title, "#{@chat.display_title} · #{Current.account.name}" %>
+<% turbo_exempts_page_from_cache %>
+<%= turbo_stream_from @chat, :messages, channel: ChatStreamChannel, data: { controller: "stream-catch-up" } %>
+<%= turbo_stream_from @chat, :messages, Current.user, channel: ChatStreamChannel %>
+<% mine = @chat.editable_by?(Current.user) %>
+<% panel = mine && !@chat.side_chat? && !framed_in_panel? %>
+<% panel_open = side_panel_open?("chat_panel", by_default: false) %>
+<% content_for :without_app_shell, "1" if framed_in_panel? %>
+
+<% unless framed_in_panel? %>
+  <% if @chat.run? && @chat.agent %>
+    <% crumbs [ "Agents", agents_path ], [ @chat.agent.name, @chat.agent ] %>
+  <% elsif @chat.project %>
+    <% crumbs [ "Projects", projects_path ], [ @chat.project.name, @chat.project ] %>
+  <% else %>
+    <% crumbs [ "Chats", chats_path ] %>
+  <% end %>
+<% end %>
+
+<main id="main" class="<%= class_names("sheet sheet--narrow chat-main", "chat-main--readonly": !mine, "chat-main--framed": framed_in_panel?) %>" data-controller="<%= token_list("withheld-streams", "framed-in-panel": framed_in_panel?) %>"
+  data-framed-in-panel-side-chat-value="<%= @chat.side_chat? %>" data-withheld-streams-viewer-value="<%= Current.user.id %>"
+  data-action="<%= token_list("turbo:before-stream-render@document->withheld-streams#skipOwn", "turbo:before-fetch-request@document->framed-in-panel#markRequest": framed_in_panel?) %>">
+  <p id="<%= dom_id(@chat, :announcement) %>" class="visually-hidden" aria-live="polite"></p>
+
+  <%= render "chats/head", chat: @chat, mine: mine, panel: panel, panel_open: panel_open %>
+
+  <div class="chat-reader" data-controller="autoscroll linked-decision" data-action="autoscroll:settle->linked-decision#keepInView autoscroll:moved->linked-decision#keepInView
+    wheel@window->linked-decision#letGo:capture:passive touchstart@window->linked-decision#letGo:capture:passive keydown@window->linked-decision#letGo:capture:passive pointerdown@window->linked-decision#letGo:capture:passive">
+    <div class="chat-scroll" data-autoscroll-target="scroller" data-linked-decision-target="scroller">
+      <%= render "chats/messages", chat: @chat, viewer: Current.user %>
+      <%= render "chats/queue", chat: @chat, viewer: Current.user %>
+      <%= render "chats/status", chat: @chat, viewer: Current.user %>
+    </div>
+    <div class="chat-jump" hidden data-autoscroll-target="jump" data-linked-decision-target="jump">
+      <button type="button" class="btn btn--outline btn--sm" data-action="autoscroll#jump"><%= icon :arrow_down %> Jump to the end</button>
+    </div>
+  </div>
+
+  <% if mine %>
+    <div id="composer" class="chat-footer">
+      <%= render "chats/composer", url: chat_messages_path(@chat), scope: :message, placeholder: "Reply…",
+            picks_model: true, model: @chat.chat_model, effort: @chat.thinking_effort, stop_url: chat_cancellation_path(@chat), web_search: @chat.web_search, chat: @chat %>
+    </div>
+
+    <%= render "chats/panel", chat: @chat, open: panel_open if panel %>
+  <% end %>
+</main>

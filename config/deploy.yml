@@ -1,0 +1,69 @@
+service: foreman
+image: foreman
+
+servers:
+  web:
+    hosts:
+      - 192.168.0.1
+    env:
+      clear:
+        CODE_SANDBOX: "off"
+  job:
+    hosts:
+      - 192.168.0.1
+    cmd: bin/jobs
+    env:
+      clear:
+        MXC_BWRAP_PROC: bind
+    options:
+      security-opt:
+        - seccomp=/etc/docker/seccomp/mxc-bwrap.json
+        - no-new-privileges
+      cap-drop: ALL
+      memory: 4g
+      cpus: 2
+      pids-limit: 512
+
+proxy:
+  ssl: true
+  host: foreman.example
+  buffering:
+    max_request_body: 105_000_000
+
+deploy_timeout: 180
+
+logging:
+  options:
+    max-size: 100m
+    max-file: 5
+
+registry:
+  server: localhost:5555
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - SMTP_ADDRESS
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
+    - SUPPORT_EMAIL
+    - RAILS_INBOUND_EMAIL_PASSWORD
+  clear:
+    LOG_REQUESTS: false
+    APP_HOST: foreman.example
+    MAIL_FROM: Foreman <notifications@foreman.example>
+    INBOUND_EMAIL_DOMAIN: inbound.foreman.example
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+volumes:
+  - "foreman_storage:/rails/storage"
+
+asset_path: /rails/public/assets
+
+builder:
+  arch: amd64

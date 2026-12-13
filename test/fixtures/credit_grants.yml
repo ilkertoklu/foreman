@@ -1,0 +1,13 @@
+acme_plan:
+  account: acme
+  source: plan
+  amount: 10000
+  remaining: 10000
+  expires_at: <%= 1.month.from_now.to_fs(:db) %>
+
+globex_trial:
+  account: globex
+  source: trial
+  amount: 250
+  remaining: 250
+  expires_at: <%= 30.days.from_now.to_fs(:db) %>

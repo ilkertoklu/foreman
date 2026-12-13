@@ -1,0 +1,32 @@
+<%# locals: (chat:, starting:, prefix:) -%>
+<div class="menu composer__commands" id="<%= prefix %>_commands" popover="manual" tabindex="0"
+     data-command-menu-target="popover" data-action="mousedown->command-menu#keepFocus mousemove->command-menu#point click->command-menu#pick turbo:before-morph-element->command-menu#keepWhileOpen">
+  <div role="listbox" id="<%= prefix %>_command_list" aria-label="Commands" data-command-menu-target="list"></div>
+  <p class="composer__commands-empty" hidden data-command-menu-target="nothing">There’s no command by that name. Press Esc to keep what you typed as your message.</p>
+</div>
+<p class="visually-hidden" role="status" data-command-menu-target="status"></p>
+
+<template data-command-menu-target="optionTemplate">
+  <div role="option" class="menu__item composer__command" aria-selected="false">
+    <span class="composer__command-icon"></span>
+    <span class="composer__command-label"></span>
+    <span class="composer__command-hint"></span>
+  </div>
+</template>
+
+<div hidden>
+  <% if starting && !current_page?(agents_recipes_path) %>
+    <%= link_to agents_recipes_path, data: { command_menu_target: "command", label: "New agent", words: "agent automation schedule recipe routine repeat daily" } do %>
+      <%= render "agents/face", size: 16 %>
+    <% end %>
+  <% end %>
+
+  <% if chat&.movable_by?(Current.user) %>
+    <button type="button" commandfor="<%= prefix %>_move_chat" command="show-modal"
+            data-command-menu-target="command" data-label="<%= chat.project ? "Change project" : "Move to a project" %>" data-words="project folder share team move"><%= icon :folder_input %></button>
+  <% end %>
+  <% if chat&.editable_by?(Current.user) %>
+    <span data-command-menu-target="command" data-label="Set up an agent from this chat" data-words="agent automation schedule routine repeat daily"
+          data-insert="Set up an agent that does the work in this chat: "><%= render "agents/face", size: 16 %></span>
+  <% end %>
+</div>

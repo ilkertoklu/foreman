@@ -1,0 +1,13 @@
+<%# locals: (membership:) -%>
+<section class="home-section" aria-labelledby="closing_title">
+  <div class="home-bounds home-prose">
+    <h2 class="home-heading" id="closing_title">Hand your first job to an agent.</h2>
+    <div class="home-prose__body">
+      <p class="home-lead">Pick a recipe or write what you want, and the agent takes it from there.</p>
+      <%= link_to start_path(membership), class: "home-button home-button--signup" do %><%= render "agents/face", size: 32 %> <%= start_label %><% end %>
+      <% if offers_trial? %>
+        <p class="home-caption home-muted"><%= render "pages/home/trial" %></p>
+      <% end %>
+    </div>
+  </div>
+</section>

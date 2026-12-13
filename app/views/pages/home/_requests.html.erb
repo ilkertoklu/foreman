@@ -1,0 +1,43 @@
+<%# locals: () -%>
+<% requests = [
+  { agent: "Support requests", trigger: "Email to its own address",
+    words: safe_join([ "Read every request that comes in to the support address. ", tag.mark("Check the records to find the cause", class: "home-mark"), ", and bring me the fix as a decision." ]) },
+  { agent: "Unanswered emails", trigger: "Every Friday at 16:00",
+    words: safe_join([ "Every Friday at 16:00, ", tag.mark("find customer emails nobody has answered", class: "home-mark"), " and post a short list to the Sales channel in Teams." ]) },
+  { agent: "Watch the fixes", trigger: "New item in a tool",
+    words: safe_join([ "When a pull request with the support label opens on GitHub, read the diff and ", tag.mark("ask me before merging", class: "home-mark"), "." ]) },
+  { agent: "Meeting notes", trigger: "Every weekday at 18:30",
+    words: safe_join([ "Pull the decisions out of our Teams meetings and ", tag.mark("draft a summary for the people who missed them", class: "home-mark"), "." ]) },
+  { agent: "Expense receipts", trigger: "Email to its own address",
+    words: safe_join([ "From the receipts I send you, ", tag.mark("pull out the total and the date", class: "home-mark"), ". If you’re not sure of the expense category, ask me." ]) },
+  { agent: "Stand‑up note", trigger: "Every weekday at 09:00",
+    words: safe_join([ "Every morning, ", tag.mark("write my stand‑up note", class: "home-mark"), " from the issues I closed and the commits I made yesterday." ]) },
+  { agent: "Stalled deals", trigger: "Every weekday at 09:00",
+    words: safe_join([ "Find the deals that have gone quiet for two weeks and ", tag.mark("draft a follow‑up email for each one", class: "home-mark"), "." ]) }
+] %>
+<section class="home-section" id="plain-words" aria-labelledby="requests_title">
+  <div class="home-bounds">
+    <div class="home-prose">
+      <h2 class="home-heading" id="requests_title">You don’t build workflows. You write what you want.</h2>
+      <div class="home-prose__body">
+        <p>You describe the agent in a chat, in plain words. Foreman proposes a single card that says when the agent runs, which tools it uses and where it writes the result. When you approve the card, the agent is set up and works out the steps by itself each time.</p>
+        <p class="home-muted">Here are a few examples of what you could write to an agent.</p>
+      </div>
+    </div>
+
+    <ul class="home-requests">
+      <% requests.each do |request| %>
+        <li class="home-request">
+          <blockquote>“<%= request[:words] %>”</blockquote>
+          <p class="home-request__credit">
+            <%= render "agents/face", size: 16 %>
+            <span><b class="home-caption"><%= request[:agent] %></b> <span class="home-caption home-muted"><%= request[:trigger] %></span></span>
+          </p>
+        </li>
+      <% end %>
+      <li>
+        <a class="home-requests__more" href="#recipes"><span>All <%= Agent::Recipe.all.size %> ready-made recipes</span> <%= icon :arrow_down %></a>
+      </li>
+    </ul>
+  </div>
+</section>

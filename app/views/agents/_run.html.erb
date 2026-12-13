@@ -1,0 +1,67 @@
+<%# locals: (run:, timeline: Chat::Timeline.of(run), viewer: Current.user) -%>
+<% working, asking = timeline.stage(:working), timeline.stage(:asking) %>
+<% yours = run.awaiting_decision_from?(viewer) %>
+<article id="<%= dom_id(run) %>" class="<%= class_names "run-card", "run-card--failed": run.failed? %>" aria-labelledby="<%= dom_id(run, :time) %>">
+  <header class="run-card__header">
+    <%= render "agents/face", state: Agent::Face.of_run(run, timeline: timeline, yours: yours), size: 32, prop: true %>
+    <h3 class="run-card__title">
+      <%= link_to chat_path(run), class: "run-card__link", id: dom_id(run, :time) do %>
+        <time datetime="<%= run.created_at.iso8601 %>"><%= l(run.created_at, format: :short) %></time>
+        <span class="visually-hidden">open run</span>
+      <% end %>
+    </h3>
+    <% logo, event = run_trigger_event(timeline) %>
+    <span class="run-card__meta">
+      <span class="run-card__trigger"><%= logo %><span><%= event %></span></span>
+      <% if run.rehearsal? %><span class="stamp">Rehearsal</span><% end %>
+    </span>
+    <%= run_status(run, timeline, yours: yours) %>
+  </header>
+
+  <ol class="run-card__stages">
+    <li class="run-stage run-stage--<%= working %>"<% if working == :current %> aria-current="step"<% end %>>
+      <p class="run-stage__title">On its own</p>
+      <% if timeline.activity.any? || timeline.changes.any? %>
+        <ul class="run-stage__steps">
+          <% timeline.activity.lines.each do |line| %>
+            <li class="run-stage__step run-stage__step--<%= run_line_state(line) %>">
+              <%= run_step_logo(line, timeline) %>
+              <span class="run-stage__text"><span class="run-stage__name"><%= line.name %></span> · <%= tool_activity_status(line) %></span>
+            </li>
+          <% end %>
+          <% timeline.changes.each do |change| %>
+            <li class="run-stage__step run-stage__step--<%= change.state == :running ? :busy : change.state %>">
+              <%= run_step_logo(change, timeline, icon_name: :pencil) %>
+              <span class="run-stage__text"><span class="run-stage__name"><%= change.label %></span> · <%= change_state_name(change.state) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="run-stage__note"><%= working == :current ? "Started…" : "Didn’t use any tools" %></p>
+      <% end %>
+    </li>
+
+    <li class="run-stage run-stage--asks run-stage--<%= asking %>"<% if asking == :current %> aria-current="step"<% end %>>
+      <p class="run-stage__title"><%= viewer&.decides_in?(run) ? "Your call" : "Asks first" %></p>
+      <% if timeline.decisions.any? %>
+        <ul class="run-stage__steps">
+          <% timeline.decisions.each do |decision| %>
+            <li class="run-stage__step run-stage__step--<%= decision.state %>"><span class="run-stage__text"><span class="run-stage__name"><%= decision.label %></span> · <%= run_decision_state(decision) %></span></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if asking == :current && yours %>
+        <%= link_to "Answer in Decisions", decisions_path, class: "run-stage__action link" %>
+      <% elsif timeline.decisions.none? %>
+        <p class="run-stage__note"><%= asking == :skipped ? "Nothing to ask" : "No questions yet" %></p>
+      <% end %>
+    </li>
+  </ol>
+
+  <% if (note = run_note(run, timeline)) %>
+    <p class="run-card__outcome"><%= note %></p>
+  <% end %>
+  <% if Foreman.billing? && timeline.credits.positive? %>
+    <footer class="run-card__footer">This run used <%= pluralize(credits(timeline.credits), "credit") %></footer>
+  <% end %>
+</article>

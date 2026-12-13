@@ -1,0 +1,63 @@
+<% content_for :title, "#{@query.present? ? "Search for “#{@query}”" : chat_list_name(@list)} · #{Current.account.name}" %>
+<% place_in "chats" %>
+
+<main id="main" class="sheet chats">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">Chats</h1>
+      <% if @query.present? %>
+        <p class="chats__count" role="status"><%= @results.any? ? "Found #{pluralize(@results.size, "chat")} for “#{@query}”" : "No chats match “#{@query}”" %></p>
+      <% else %>
+        <% if @chats_count.positive? %><p class="chats__count"><%= pluralize(@chats_count, @list == "archived" ? "archived chat" : "chat") %></p><% end %>
+      <% end %>
+    </div>
+    <div class="sheet__actions">
+      <%= link_to "New chat", new_chat_path, class: "btn" %>
+    </div>
+  </header>
+
+  <div class="list-tools">
+    <%= render "chats/list_switcher", list: (@list unless @query.present?), projects: @projects %>
+    <%= form_with url: chats_path, method: :get, class: "list-search", role: "search" do |form| %>
+      <%= hidden_field_tag :list, @list unless default_chat_list?(@list) %>
+      <%= form.label :q, "Search chats", class: "visually-hidden" %>
+      <%= icon :search, class: "list-search__icon" %>
+      <%= form.search_field :q, value: @query, class: "list-search__input", placeholder: "Search chats", autofocus: @query.present? %>
+    <% end %>
+  </div>
+
+  <% if @query.present? %>
+    <% if @results.any? %>
+      <nav class="sheet__rows chats__results" aria-label="Search results">
+        <% @results.each do |result| %>
+          <%= link_to result.chat, class: "chats__result" do %>
+            <span class="chats__result-head">
+              <span class="chats__title"><%= highlight_terms(result.chat.display_title, @query) %></span>
+              <span class="chats__credit"><%= chat_row_credit result.chat, result.chat.project&.name %></span>
+            </span>
+            <% if result.message %>
+              <span class="chats__snippet"><%= search_snippet(result.text, @query) %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </nav>
+    <% else %>
+      <div class="empty">
+        <p class="empty__description">Try another word. Search looks at chat titles and messages.</p>
+      </div>
+    <% end %>
+  <% elsif @chats.any? %>
+    <%= render "chats/groups", chats: @chats, list: @list, waiting: @waiting_chat_ids %>
+    <%= render "older_page", label: "Older chats", page: @next_page, list: (@list unless default_chat_list?(@list)) %>
+  <% else %>
+    <div class="empty">
+      <% if @list == "archived" %>
+        <h2 class="empty__title">No archived chats</h2>
+        <p class="empty__description">To archive a chat, choose “Archive” at the right of its row in Mine or All; on a computer the button appears when you point at the row. Archived chats are kept here, and you can unarchive them any time.</p>
+      <% else %>
+        <h2 class="empty__title">No chats yet</h2>
+        <p class="empty__description">Hand over a task or ask something, and the replies draw on what’s in the tools you connect. <%= link_to "Start a new chat", new_chat_path, class: "link" %>.</p>
+      <% end %>
+    </div>
+  <% end %>
+</main>

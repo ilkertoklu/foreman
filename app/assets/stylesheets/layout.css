@@ -1,0 +1,13 @@
+@layer components {
+  .turbo-progress-bar { background-color: var(--primary); }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: var(--z-toast);
+    translate: 0 calc(-100% - var(--space-4));
+
+    &:focus-visible { translate: none; }
+  }
+}

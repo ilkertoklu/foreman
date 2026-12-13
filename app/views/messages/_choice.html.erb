@@ -1,0 +1,18 @@
+<%# locals: (number:, label:, shortcuts:, url: nil, params: nil, details: nil) -%>
+<li class="question__choice">
+  <% choice = capture do %>
+    <span class="question__number" aria-hidden="true"><%= number %></span>
+    <span class="question__body">
+      <span class="question__label"><span class="visually-hidden">Option <%= number %>: </span><%= label %></span>
+      <%= details %>
+    </span>
+  <% end %>
+  <% options = { class: "question__option", aria: { keyshortcuts: (number.to_s if shortcuts && number < 10) }, data: { decisions_target: "option" } } %>
+  <% if params %>
+    <%= button_to url, params: params, form_class: "question__form", **options do %><%= choice %><% end %>
+  <% elsif url %>
+    <%= link_to url, **options do %><%= choice %><% end %>
+  <% else %>
+    <div class="question__option"><%= choice %></div>
+  <% end %>
+</li>

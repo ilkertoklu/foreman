@@ -1,0 +1,12 @@
+<%# locals: (user:) -%>
+<%= render layout: "settings/row", locals: { row_id: dom_id(user), id: dom_id(user, :name), media: tag.span(user.initials, class: "avatar", aria: { hidden: true }),
+      title: safe_join([ user.name, (tag.span(" · you", class: "txt-muted txt-normal") if user == Current.user) ]),
+      description: user.email_address } do %>
+  <%= role_flag(user) %>
+  <% if user.manageable_by?(Current.user) %>
+    <%= render "users/member_menu", user: user %>
+  <% elsif user == Current.user && !Current.user.owner? %>
+    <%= button_to "Leave the account", user_path(user), method: :delete, class: "btn btn--outline btn--sm",
+          form: { data: { turbo_confirm: "Leave #{Current.account.name}? To come back, you’ll need a new join link." } } %>
+  <% end %>
+<% end %>

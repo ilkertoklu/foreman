@@ -1,0 +1,16 @@
+<%# locals: (agent:, runs:, timelines:, viewer:, filtered: nil) -%>
+<div id="runs" class="run-list">
+  <% runs.each do |run| %>
+    <%= render "agents/run", run: run, timeline: timelines.fetch(run.id), viewer: viewer %>
+  <% end %>
+  <div class="empty">
+    <%= render "agents/face", state: agent.paused? ? :paused : :calm, size: 32 %>
+    <% if filtered %>
+      <h3 class="empty__title"><%= Agent::NO_RUNS.fetch(filtered) %></h3>
+      <p class="empty__description">You can see every run under All.</p>
+    <% else %>
+      <h3 class="empty__title">Hasn’t run yet</h3>
+      <p class="empty__description"><%= agent_first_run_note(agent) %></p>
+    <% end %>
+  </div>
+</div>

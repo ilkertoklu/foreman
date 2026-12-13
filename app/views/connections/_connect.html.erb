@@ -1,0 +1,47 @@
+<%# locals: (integration:, service: Integration::Category::Service.new(integration.name, integration), described_by: nil, return_to: nil, classes: "btn btn--outline btn--sm") -%>
+<% dialog_id = "connect_#{described_by || service.key}" %>
+<% if integration.needs_form? %>
+  <%= link_to "Connect", connections_path(service: integration.key, anchor: "integration_#{service.key}"), class: classes, aria: { describedby: described_by } %>
+<% else %>
+<%= form_with url: connections_path(integration: integration.key), class: "connect", id: "#{dialog_id}_form",
+      data: { controller: "dialog submit-once", turbo: false, action: "submit->submit-once#submit pageshow@window->submit-once#reset" } do %>
+  <%= hidden_field_tag :return_to, return_to, id: nil if return_to %>
+  <button type="button" class="<%= classes %>" aria-haspopup="dialog" <%= tag.attributes(aria: { describedby: described_by }) %> data-action="dialog#open">Connect</button>
+
+  <%= dialog_tag class: "connect__dialog", aria: { labelledby: "#{dialog_id}_title", describedby: "#{dialog_id}_next" } do %>
+    <div class="dialog__content">
+      <header class="connect__header">
+        <%= integration_logo(integration, service: service.name) %>
+        <h2 class="dialog__title" id="<%= dialog_id %>_title">Connect <%= integration.name %></h2>
+      </header>
+
+      <div class="connect__next" id="<%= dialog_id %>_next">
+        <p class="connect__label">Next · <%= integration.provider %> sign-in page</p>
+        <% if integration.consent.any? %>
+          <ul class="connect__asks">
+            <% integration.consent.each do |ask| %>
+              <li><%= ask %></li>
+            <% end %>
+          </ul>
+          <p class="connect__note"><%= integration.grants_permissions_one_by_one? ? "Check every box. Foreman can’t do the work you leave unchecked." : "Once you accept, you’ll come back to Foreman." %></p>
+        <% else %>
+          <p class="connect__note">Sign in and give permission, then you’ll come back to Foreman.</p>
+        <% end %>
+      </div>
+
+      <ul class="connect__promises">
+        <li>Foreman only looks when you or your agents ask. It never scans anything ahead of time.</li>
+        <li>Your access details are stored encrypted.</li>
+        <li>Your chats stay until you delete them.</li>
+        <li>When you disconnect, your access details are deleted.</li>
+      </ul>
+
+      <footer class="dialog__footer">
+        <button type="button" class="btn btn--ghost" data-action="dialog#close">Cancel</button>
+        <button type="submit" class="btn">Continue</button>
+      </footer>
+      <button type="button" class="dialog__close" data-action="dialog#close" aria-label="Close" title="Close (Esc)"><%= icon :x %></button>
+    </div>
+  <% end %>
+<% end %>
+<% end %>

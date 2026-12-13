@@ -1,0 +1,23 @@
+<%# locals: (files:, chat:, images: false) -%>
+<% pictures, files = images ? files.partition { picture_shown_inline?(it) } : [ [], files ] %>
+<% pictures.each do |file| %>
+  <figure class="output-image">
+    <%= link_to chat_attachment_path(chat, file), target: "_blank", rel: "noopener" do %>
+      <%= image_tag chat_attachment_path(chat, file), alt: file.filename.base.humanize, loading: "lazy" %>
+    <% end %>
+    <figcaption><%= file.filename %></figcaption>
+  </figure>
+<% end %>
+<% if files.any? || pictures.any? %>
+  <ul class="output-files" aria-label="Files made">
+    <% (pictures + files).each do |file| %>
+      <li>
+        <%= link_to chat_attachment_path(chat, file), class: "file-chip file-chip--output", download: file.filename.to_s do %>
+          <%= icon :download %>
+          <span class="file-chip__name"><%= file.filename %></span>
+          <span class="file-chip__size"><%= number_to_human_size(file.byte_size) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

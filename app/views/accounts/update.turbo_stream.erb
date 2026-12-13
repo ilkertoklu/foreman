@@ -1,0 +1,10 @@
+<% if @sent_fields.include?("name") %>
+  <%= turbo_stream.replace "account_name_form", partial: "accounts/name_form", locals: { account: @account }, method: :morph %>
+<% end %>
+<% if @sent_fields.include?("member_credit_budget") %>
+  <%= turbo_stream.replace "member_credit_budget_form", partial: "accounts/credit_budget_form", locals: { account: @account }, method: :morph %>
+<% end %>
+<% if @account.saved_change_to_name? %>
+  <%= turbo_stream.update_all "[data-account-name]", h(@account.name) %>
+  <%= turbo_stream.update_all "head title", h("Account · #{@account.name}") %>
+<% end %>

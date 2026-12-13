@@ -1,0 +1,167 @@
+@layer components {
+  .home-intro { padding-block-start: var(--gap-xl); }
+
+  .home-intro__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xl);
+
+    @media (width >= 64rem) {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: start;
+    }
+  }
+
+  .home-intro__words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--gap-md);
+  }
+
+  .home-intro__pitch { max-inline-size: 34em; }
+
+  .home-intro__index {
+    display: grid;
+    gap: var(--gap-xs);
+    max-inline-size: 36em;
+    margin-block: var(--gap-sm);
+  }
+
+  .home-intro__start {
+    display: grid;
+    justify-items: start;
+    gap: var(--gap-sm);
+  }
+
+  .home-sample {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-neutral);
+    padding: var(--gap-lg);
+    box-shadow: inset 0 0 0 1px var(--ring-line), var(--elevation-4);
+
+    @media (width < 40rem) { padding: var(--gap-neutral); }
+  }
+
+  .home-sample__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--gap-md);
+  }
+
+  .home-sample__agent {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+
+    & > span:last-child {
+      display: grid;
+      min-inline-size: 0;
+    }
+  }
+
+  .home-sample__face--approved, .home-sample__face--denied,
+  .home-sample:has(:checked) .home-sample__face--waiting,
+  .home-sample__step--settled,
+  .home-sample:has(:checked) .home-sample__step--waiting { display: none; }
+
+  .home-sample:has([value="approved"]:checked) .home-sample__face--approved,
+  .home-sample:has([value="denied"]:checked) .home-sample__face--denied { display: block; }
+
+  .home-sample:has(:checked) .home-sample__step--settled { display: grid; }
+
+  .home-sample__log {
+    display: grid;
+    gap: var(--gap-xs);
+
+    & li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--gap-xs);
+    }
+
+    & svg {
+      inline-size: 1.1em;
+      block-size: 1.5em;
+      color: var(--muted-foreground);
+    }
+  }
+
+  .home-verdict {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-md);
+    padding: var(--gap-neutral);
+    border-radius: var(--round);
+    background-color: var(--secondary);
+    box-shadow: inset 0 0 0 1px var(--ring-line);
+
+    @media (forced-colors: active) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
+
+  .home-verdict__ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--gap-xs);
+    font-weight: 600;
+  }
+
+  .home-verdict__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xs);
+
+    & > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--gap-sm);
+    }
+
+    & dt {
+      flex: 0 0 5.5em;
+      color: var(--muted-foreground);
+    }
+
+    & dd {
+      flex: 1 1 10em;
+      min-inline-size: 0;
+    }
+  }
+
+  .home-verdict__choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-xs);
+
+    & .home-button {
+      position: relative;
+      transition: background-color var(--time-s) var(--curve-out), color var(--time-s) var(--curve-out);
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--link);
+        outline-offset: 2px;
+      }
+    }
+
+    & .home-button--quiet { box-shadow: inset 0 0 0 1px var(--ring-line-firm); }
+    &:has(:checked) .home-button:not(.home-button--quiet, :has(:checked)) {
+      background-color: light-dark(oklch(from var(--primary) 0.92 calc(c * 0.3) h), oklch(from var(--primary) 0.32 calc(c * 0.45) h));
+      color: var(--link);
+    }
+
+    &:has(:checked) .home-button--quiet:not(:has(:checked)) { color: var(--fg-dim); }
+  }
+
+  .home-verdict__outcome,
+  .home-verdict:has(:checked) .home-verdict__hint { display: none; }
+
+  .home-verdict:has([value="approved"]:checked) .home-verdict__outcome--approved,
+  .home-verdict:has([value="denied"]:checked) .home-verdict__outcome--denied { display: block; }
+}

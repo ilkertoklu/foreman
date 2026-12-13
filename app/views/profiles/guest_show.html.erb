@@ -1,0 +1,25 @@
+<% content_for :title, "Profile · #{Current.account.name}" %>
+<% place_in "settings" %>
+
+<main id="main" class="sheet sheet--narrow settings">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">Profile</h1>
+      <p class="sheet__lede">You’re a guest in <%= Current.account.name %> as <%= Current.identity.email_address %>.</p>
+    </div>
+  </header>
+
+  <%= render layout: "settings/section", locals: { title: "Your name", id: "name", autosave: true, description: "This is how the team that invited you sees you." } do %>
+    <div class="settings__group">
+      <%= render "profiles/name_form", user: @user %>
+    </div>
+  <% end %>
+
+  <%= render "profiles/appearance" %>
+
+  <%= render layout: "settings/section", locals: { title: "Leave the account", id: "leave", destructive: true,
+        description: "You’ll no longer see the chats shared with you. To come back, an account owner has to invite you again." } do %>
+    <%= button_to "Leave the account", user_path(@user), method: :delete, class: "btn btn--outline btn--destructive-text btn--sm",
+          form: { data: { turbo_confirm: "Leave #{Current.account.name}?" } } %>
+  <% end %>
+</main>

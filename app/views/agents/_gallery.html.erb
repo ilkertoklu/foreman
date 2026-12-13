@@ -1,0 +1,35 @@
+<%# locals: (gallery:, connections:, project: nil) -%>
+<main id="main" class="sheet sheet--narrow agent-start" data-controller="suggestions">
+  <header class="sheet__header">
+    <div class="sheet__titles">
+      <h1 class="sheet__title">What should your agent do?</h1>
+      <p class="sheet__lede">In your own words, say what you want done, when, and where the result should go. The assistant asks about anything missing in the chat and sets up the agent once you approve.</p>
+      <% if project %>
+        <p class="agent-start__project">This agent will be in <%= link_to project.name, project %>. Everyone in the project can chat with it, and it works with the connections you give it.</p>
+      <% end %>
+    </div>
+  </header>
+
+  <% if (models = ChatModel.available).any? %>
+    <div class="agent-start__write">
+      <%= render layout: "connections/picker", locals: { return_to: agents_recipes_path(project_id: project&.id) } do %>
+        <%= render "chats/composer", url: chats_path, scope: :chat, placeholder: "Write what it should do, and when", picks_model: true, project: project, starting: true, content: agent_request %>
+        <%= render "chats/services", connections: connections %>
+      <% end %>
+      <% unless gallery.agents_made? %>
+        <div class="agent-start__examples">
+          <p class="agent-start__examples-title">For example</p>
+          <ul aria-label="Example agents">
+            <% example_agent_requests.each do |example| %>
+              <li><button type="button" class="agent-start__example" data-action="suggestions#use" data-suggestions-text-param="<%= agent_request + example %>"><%= example %></button></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="agent-start__unavailable" role="status">No model is available right now, so try describing the agent again in a little while. Meanwhile, you can set one up from a recipe below or with a blank form.</p>
+  <% end %>
+
+  <%= render "agents/recipes", gallery: gallery, project: project %>
+</main>

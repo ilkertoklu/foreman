@@ -1,0 +1,8 @@
+<%# locals: (description:, error:, project: nil, focus: true) -%>
+<%= form_with url: agents_draft_path, scope: :draft, class: "agent-builder__composer", id: "agent_draft_composer", data: { controller: "composer", action: "submit->composer#sent keydown->composer#submitOnEnter" } do |form| %>
+  <%= hidden_field_tag :project_id, project.id if project %>
+  <%= form.label :description, "Describe the agent", class: "visually-hidden" %>
+  <%= form.text_area :description, value: (description if error), rows: 3, class: "input agent-builder__input", maxlength: Agent::Draft::DESCRIPTION_LIMIT,
+        autofocus: focus, placeholder: "e.g. Every morning at 9, sum up the HubSpot deals expected to close this month and email it to me.", data: { composer_target: "input", action: "focus->composer#placeCaretAfterPrefill" } %>
+  <%= form.button "Fill in the form", class: "btn btn--outline btn--sm agent-builder__send", data: { composer_target: "send", turbo_submits_with: "Filling in…" } %>
+<% end %>

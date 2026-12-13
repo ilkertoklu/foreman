@@ -1,0 +1,23 @@
+Hi <%= @decider.name %>,
+
+<% if @question %>
+"<%= @run.agent.name %>" has a question for you:
+
+<%= @question.to_plain_text %>
+
+Answer it here: <%= @url %>
+
+The agent waits in this run until you answer. It won’t pick an option on its own.
+<% else %>
+"<%= @run.agent.name %>" is waiting for your approval to take an action. To see the details and approve or deny it:
+
+<%= @url %>
+<% end %>
+
+<% if @run.outside_input? %>
+<%= outside_input_warning(@run) %>
+
+<% end %>
+<% unless @question %>
+The agent won’t make any other changes in this run until you approve.
+<% end %>

@@ -1,0 +1,27 @@
+@layer components {
+  .home-footer { padding-block: var(--pause) var(--gap-xxl); }
+
+  .home-footer__index {
+    font-size: var(--type-title);
+    font-weight: 600;
+
+    & li { display: inline; }
+
+    & li:not(:last-child)::after {
+      content: "\a0·";
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+  }
+
+  .home-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-sm) var(--gap-neutral);
+    margin-block-start: var(--gap-xl);
+
+    & .brand { --brand-height: calc(var(--u) * 1.1); }
+    & .home-link { margin-inline-start: auto; }
+  }
+}

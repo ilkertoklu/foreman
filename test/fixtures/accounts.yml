@@ -1,0 +1,9 @@
+acme:
+  name: Acme
+  external_id: 1000001
+  join_code: acme-join-code
+
+globex:
+  name: Globex
+  external_id: 1000002
+  join_code: globex-join-code

@@ -1,0 +1,10 @@
+<%# locals: (jump_panel:) -%>
+<nav class="jump-panel__group" aria-labelledby="jump_panel_list_label">
+  <div class="jump-panel__label" id="jump_panel_list_label">Recent</div>
+  <% if jump_panel.recent_chats.any? %>
+    <%= render partial: "layouts/jump_panel/chat", collection: jump_panel.recent_chats %>
+    <%= link_to "See all by date", chats_path, class: "jump-panel__more" %>
+  <% else %>
+    <p class="jump-panel__empty">Your chats will show up here.</p>
+  <% end %>
+</nav>

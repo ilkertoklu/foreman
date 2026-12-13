@@ -1,0 +1,25 @@
+<%# locals: (message:, viewer: nil) -%>
+<% turns = tool_turns_of(message.chat, viewer) %>
+<% body = capture do %>
+  <% if message.content.present? %>
+    <div class="message__content prose"><%= markdown(message.content, disclosure: turns.disclosure(message)) %></div>
+  <% end %>
+  <% if (activity = turns.working_on(message)) %>
+    <%= render "messages/tool_activity", activity: activity, chat: message.chat, folded: turns.answered?(message), viewer: viewer %>
+  <% end %>
+
+  <% message.ruby_llm_tool_calls.each do |tool_call| %>
+    <% if message.chat.awaiting_decision_on?(tool_call) %>
+      <% if turns.reveals?(tool_call) || viewer&.decides_in?(message.chat) %>
+        <%= render tool_call_partial(tool_call), chat: message.chat, tool_call: tool_call, viewer: viewer %>
+      <% else %>
+        <%= render "messages/tool_call", tool_call: tool_call, chat: message.chat, title: message.chat.tool_label(tool_call.name), revealed: false, asker: message.chat.creator %>
+      <% end %>
+    <% elsif tool_call.signed_decision? && turns.reveals?(tool_call) %>
+      <%= render tool_call_partial(tool_call), chat: message.chat, tool_call: tool_call, viewer: viewer, signed: true %>
+    <% elsif tool_call.rehearsed? && turns.reveals?(tool_call) %>
+      <%= render "messages/approval", chat: message.chat, tool_call: tool_call, viewer: viewer, rehearsed: true %>
+    <% end %>
+  <% end %>
+<% end %>
+<%= tag.div body, id: dom_id(message), class: "message message--tools", hidden: body.blank? %>

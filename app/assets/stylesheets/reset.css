@@ -1,0 +1,65 @@
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    tab-size: 4;
+  }
+
+  img, svg, video, canvas, picture {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  svg { flex-shrink: 0; }
+
+  input, button, textarea, select {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    background: transparent;
+  }
+
+  :where(
+    a[href], button, summary, select,
+    [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role^="menuitem"],
+    input:is([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="reset"], [type="button"], [type="image"], [type="range"], [type="color"]),
+    label:has(input:is([type="checkbox"], [type="radio"], [type="file"])),
+    input:is([type="checkbox"], [type="radio"], [type="file"]) + label
+  ) { cursor: pointer; }
+
+  :where(:disabled, [aria-disabled="true"], label:has(:disabled), :disabled + label) { cursor: not-allowed; }
+
+  a, button, input, select, textarea, label, summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ol, ul { list-style: none; }
+
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+    overflow-wrap: break-word;
+  }
+
+  p { overflow-wrap: break-word; }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  [hidden]:not([hidden="until-found"]) { display: none !important; }
+}

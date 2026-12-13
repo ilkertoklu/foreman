@@ -1,0 +1,9 @@
+<%# locals: (form:, field:, options:, prompt:, missing:) -%>
+<% if options.any? %>
+  <%= form.select field, options, { include_blank: prompt }, class: "input" %>
+<% elsif form.object.microsoft_connection %>
+  <%= form.select field, [], { include_blank: missing }, class: "input", disabled: true %>
+  <p class="field__hint">Try again in a moment.</p>
+<% else %>
+  <%= form.select field, [], { include_blank: "First connect Microsoft 365 on the Connections page" }, class: "input", disabled: true %>
+<% end %>

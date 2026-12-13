@@ -1,0 +1,6 @@
+<%# locals: () -%>
+<div data-controller="dialog">
+  <%= dialog_tag id: "jump_panel_dialog", aria: { labelledby: "dialog_form_title" } do %>
+    <%= turbo_frame_tag :dialog_form, data: { action: "turbo:frame-load->dialog#open turbo:submit-end->dialog#closeOnSuccess" } %>
+  <% end %>
+</div>

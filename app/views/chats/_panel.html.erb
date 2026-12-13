@@ -1,0 +1,40 @@
+<%# locals: (chat:, open:) -%>
+<% head = capture do %>
+  <div class="chat-panel__tabs" role="tablist" aria-label="Beside this chat">
+    <button type="button" role="tab" class="chat-panel__tab" id="chat_panel_details_tab" aria-controls="chat_panel_details" aria-selected="true"
+      data-tabs-target="tab" data-action="tabs#select keydown->tabs#step">Details</button>
+    <button type="button" role="tab" class="chat-panel__tab" id="chat_panel_side_chats_tab" aria-controls="chat_panel_side_chats" aria-selected="false" tabindex="-1"
+      data-tabs-target="tab" data-action="tabs#select keydown->tabs#step">Side chats</button>
+  </div>
+<% end %>
+
+<%= render layout: "layouts/side_panel", locals: { id: "chat_panel", label: "Beside this chat", cookie: "chat_panel", open: open, hide_label: "Hide the panel", head: head,
+      controller: "chat-panel tabs", action: "side-panel:changed->chat-panel#refresh", data: { chat_panel_new_side_chat_url_value: new_chat_side_chat_path(chat), chat_panel_new_side_chat_title_value: "New side chat",
+              chat_panel_any_side_chats_value: chat.side_chats.exists? } } do %>
+  <div class="side-panel__scroll">
+    <section id="chat_panel_details" class="chat-panel__page" role="tabpanel" aria-labelledby="chat_panel_details_tab" data-tabs-target="panel">
+      <%= turbo_frame_tag chat, :details, src: chat_details_path(chat), loading: :lazy, refresh: :morph, data: { chat_panel_target: "details" } %>
+    </section>
+
+    <section id="chat_panel_side_chats" class="side-chats" role="tabpanel" aria-labelledby="chat_panel_side_chats_tab" hidden
+      data-tabs-target="panel" data-action="tabs:shown->chat-panel#startFirstSideChat">
+      <div class="side-chats__list" data-chat-panel-target="list">
+        <p class="side-chats__about">A side chat reads this chat but never adds to it. Ask a question that comes to mind here without pulling the chat off topic.</p>
+        <button type="button" class="btn btn--outline btn--sm side-chats__new" data-action="chat-panel#newSideChat"><%= icon :plus %> New side chat</button>
+        <%= turbo_frame_tag chat, :side_chats, src: chat_side_chats_path(chat), loading: :lazy, refresh: :morph, data: { chat_panel_target: "rows" } %>
+      </div>
+
+      <div class="side-chats__item" data-chat-panel-target="item" hidden>
+        <header class="side-chats__head" data-chat-panel-target="head">
+          <button type="button" class="side-chats__back" data-action="chat-panel#back">
+            <%= icon :chevron_left %> Back to side chats
+          </button>
+          <a class="side-chats__page" href="#" data-chat-panel-target="page" data-turbo-frame="_top" hidden>Open in full page <%= icon :external_link %></a>
+          <h2 class="side-chats__name" data-chat-panel-target="name"></h2>
+          <p class="side-chats__hint" data-chat-panel-target="hint">Reads this chat, never adds to it.</p>
+        </header>
+        <iframe class="side-chats__frame" title="Side chat" data-chat-panel-target="frame" data-action="framed-in-panel:shown->chat-panel#framed"></iframe>
+      </div>
+    </section>
+  </div>
+<% end %>

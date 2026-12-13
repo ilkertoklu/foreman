@@ -1,0 +1,91 @@
+<%# locals: (agent:, mine:) -%>
+<dl class="agent-facts" id="agent_card" role="group" aria-label="About <%= agent.name_in_database %>">
+  <div class="agent-facts__fact" id="agent_card_when">
+    <dt>When</dt>
+    <dd>
+      <ul class="agent-facts__list">
+        <% agent.trigger_summaries.each do |line| %>
+          <li><%= line %></li>
+        <% end %>
+        <% if (place = agent.teams_place) %>
+          <li><%= place.title %> · when someone mentions Foreman</li>
+        <% end %>
+      </ul>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_when_title"), class: "agent-facts__change", aria: { label: "Change when it runs" } if mine %>
+    </dd>
+  </div>
+
+  <div class="agent-facts__fact" id="agent_card_uses">
+    <dt>Uses</dt>
+    <dd>
+      <% if (uses = agent_uses(agent, viewer: Current.user)).any? %>
+        <ul class="agent-facts__list agent-facts__list--inline">
+          <% uses.each do |logo, name| %>
+            <li><span class="agent-facts__logo"><%= logo %></span><span><%= name %></span></li>
+          <% end %>
+        </ul>
+        <% if mine && agent.usable_connections.any? %>
+          <p class="agent-facts__note"><%= agent_connection_role(agent).upcase_first %>.</p>
+        <% end %>
+      <% else %>
+        <p>It doesn’t use any tools.</p>
+      <% end %>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_uses_title"), class: "agent-facts__change", aria: { label: "Change what it uses" } if mine %>
+    </dd>
+  </div>
+
+  <div class="agent-facts__fact agent-facts__fact--does" id="agent_card_does">
+    <dt>Does</dt>
+    <dd>
+      <% folded = instructions_worth_folding?(agent) %>
+      <div class="<%= class_names("fold agent-facts__fold", "fold--folded": folded) %>" data-controller="fold" data-fold-folded-class="fold--folded">
+        <p class="agent-facts__instructions fold__content" id="agent_instructions" data-fold-target="content"><%= agent.instructions %></p>
+        <button type="button" class="fold__toggle" aria-expanded="false" aria-controls="agent_instructions" data-fold-target="toggle" data-action="fold#toggle" <%= tag.attributes(hidden: !folded) %>>
+          <span class="fold__more">Show all</span><span class="fold__less">Show less</span>
+        </button>
+      </div>
+      <% if (note = agent_instruction_layers_note(agent, viewer: Current.user)) %>
+        <p class="agent-facts__note"><%= note %></p>
+      <% end %>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_does_title"), class: "agent-facts__change", aria: { label: "Change what it does" } if mine %>
+    </dd>
+  </div>
+
+  <% if mine %>
+    <div class="agent-facts__fact" id="agent_card_result">
+      <dt>Result</dt>
+      <dd>
+        <p><%= agent.delivery_summary %>.</p>
+        <p class="agent-facts__note"><%= agent.notify_summary %></p>
+        <%= link_to "Change", edit_agent_path(agent, anchor: "agent_result_title"), class: "agent-facts__change", aria: { label: "Change where the result goes" } %>
+      </dd>
+    </div>
+  <% end %>
+
+  <div class="agent-facts__fact" id="agent_card_seen">
+    <dt>Who sees it</dt>
+    <dd>
+      <p><%= agent.project ? safe_join([ "Everyone in ", link_to(agent.project.name, agent.project) ]) : "Only #{mine ? "you" : agent.creator.name}" %></p>
+      <% if mine %>
+        <div data-controller="dialog">
+          <button type="button" class="agent-facts__change" data-action="dialog#open" aria-label="Change who sees it">Change</button>
+          <%= dialog_tag aria: { labelledby: "agent_project_title" } do %>
+            <%= render "agents/projects/form", agent: agent, id: "agent_project", title: "Who should see it?", submit: "Save",
+                  description: "If you move it to a project, everyone in the project can chat with this agent and read its runs. The agent works with your connections, asks its approvers before making changes, and follows the project’s instructions and document templates." %>
+          <% end %>
+        </div>
+      <% end %>
+    </dd>
+  </div>
+
+  <% if mine %>
+    <%= render "agents/keepers", agent: agent %>
+  <% end %>
+
+  <% if mine && agent.accepts_webhooks? %>
+    <%= render "agents/address", agent: agent, kind: :webhook %>
+  <% end %>
+  <% if mine && agent.accepts_email? %>
+    <%= render "agents/address", agent: agent, kind: :email %>
+  <% end %>
+</dl>

@@ -1,0 +1,13 @@
+<%# locals: (account:) -%>
+<%= form_with model: account, url: account_path, id: "account_name_form", html: { novalidate: true }, data: { autosave_target: "form" } do |form| %>
+  <div class="settings__group">
+    <div class="settings__field">
+      <%= form.label :name, "Account name", class: "visually-hidden" %>
+      <div class="settings__field-control">
+        <%= form.text_field :name, class: "input", required: true, maxlength: Account::MAX_NAME, autocomplete: "organization", aria: { describedby: "account_name_hint" } %>
+        <%= field_error form, :name %>
+        <p class="field__hint" id="account_name_hint">Your team sees the account under this name, and the project everyone is in uses it too. The account has <%= pluralize(account.members.count, "person", plural: "people") %>.</p>
+      </div>
+    </div>
+  </div>
+<% end %>
