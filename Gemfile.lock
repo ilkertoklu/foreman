@@ -203,8 +203,8 @@ GEM
       prism (~> 1.5)
     msgpack (1.8.7)
     multipart-post (2.4.1)
-    mxc (0.4.1-arm64-darwin)
-    mxc (0.4.1-x86_64-linux)
+    mxc (0.5.0-arm64-darwin)
+    mxc (0.5.0-x86_64-linux)
     net-http (0.10.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
@@ -522,8 +522,8 @@ CHECKSUMS
   minitest (6.0.6) sha256=153ea36d1d987a62942382b61075745042a2b3123b1cd48f4c3675af9cc7d6f1
   msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
   multipart-post (2.4.1) sha256=9872d03a8e552020ca096adadbf5e3cb1cd1cdd6acd3c161136b8a5737cdb4a8
-  mxc (0.4.1-arm64-darwin) sha256=21a3fd80677e5bd6dc784f1317dd7ec3aee3b62dd01b332700f77da6316ccec2
-  mxc (0.4.1-x86_64-linux) sha256=230788e3c9b11786ac4ef4857a859c3e6d56c76ec16cc73eccb6f14a7a14a4ab
+  mxc (0.5.0-arm64-darwin) sha256=2eccf3feb2bbf01a0659aac2b4c291b55620acfa088c3fa1245b424045738ca0
+  mxc (0.5.0-x86_64-linux) sha256=214676256bdd7df9aeb72ffbe1b0de08d694421b91e425f8865aa2e12e26ac0a
   net-http (0.10.0) sha256=1a2ff6e37a05724973c43f2bf7bf105f59c36a4cd0a7e9b1c021a0a566987c27
   net-imap (0.6.8) sha256=eb30bb62227b64a3af6b518b04b2375113d69f68f15de59b0193b07d98acf6d9
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3

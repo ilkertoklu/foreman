@@ -48,6 +48,7 @@ class CodeSandboxTest < ActiveSupport::TestCase
   test "code reads nothing of the application, its secrets or its database, and writes nowhere but its run" do
     secret = Rails.root.join("tmp/sandbox-secret-#{SecureRandom.hex(4)}").tap { File.write(it, "secret") }
     escape = Rails.root.join("tmp/sandbox-escape-#{SecureRandom.hex(4)}")
+    home_escape = File.join(Dir.home, ".foreman-sandbox-escape-#{SecureRandom.hex(4)}")
 
     report = run_in(@chat, <<~PY)
       import os
@@ -55,14 +56,15 @@ class CodeSandboxTest < ActiveSupport::TestCase
       #{attempt("open(#{Rails.root.join("Gemfile").to_s.to_json}).read()")}
       #{attempt("open(#{ActiveRecord::Base.connection_db_config.database.then { File.expand_path(it, Rails.root) }.to_json}, 'rb').read(16)")}
       #{attempt("open(#{escape.to_s.to_json}, 'w').write('x')")}
-      #{attempt("open('/etc/foreman-escape', 'w').write('x')")}
+      #{attempt("open(#{home_escape.to_json}, 'w').write('x')")}
     PY
 
     assert_equal 0, report["exit_code"], report["stderr"]
     assert_no_match "reached", report["stdout"]
     assert_not File.exist?(escape)
+    assert_not File.exist?(home_escape)
   ensure
-    FileUtils.rm_f([ secret, escape ].compact)
+    FileUtils.rm_f([ secret, escape, home_escape ].compact)
   end
 
   test "code gets none of the server's environment" do
