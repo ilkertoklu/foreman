@@ -45,26 +45,30 @@ class CodeSandboxTest < ActiveSupport::TestCase
     assert_no_match "reached", report["stdout"]
   end
 
-  test "code reads nothing of the application, its secrets or its database, and writes nowhere but its run" do
+  test "code reads nothing of the application, its secrets or its database" do
     secret = Rails.root.join("tmp/sandbox-secret-#{SecureRandom.hex(4)}").tap { File.write(it, "secret") }
-    escape = Rails.root.join("tmp/sandbox-escape-#{SecureRandom.hex(4)}")
-    home_escape = File.join(Dir.home, ".foreman-sandbox-escape-#{SecureRandom.hex(4)}")
 
     report = run_in(@chat, <<~PY)
-      import os
       #{attempt("open(#{secret.to_s.to_json}).read()")}
       #{attempt("open(#{Rails.root.join("Gemfile").to_s.to_json}).read()")}
       #{attempt("open(#{ActiveRecord::Base.connection_db_config.database.then { File.expand_path(it, Rails.root) }.to_json}, 'rb').read(16)")}
-      #{attempt("open(#{escape.to_s.to_json}, 'w').write('x')")}
-      #{attempt("open(#{home_escape.to_json}, 'w').write('x')")}
     PY
 
     assert_equal 0, report["exit_code"], report["stderr"]
     assert_no_match "reached", report["stdout"]
-    assert_not File.exist?(escape)
-    assert_not File.exist?(home_escape)
   ensure
-    FileUtils.rm_f([ secret, escape, home_escape ].compact)
+    FileUtils.rm_f(secret)
+  end
+
+  test "what code writes outside its run never reaches the server's disk" do
+    escapes = [ Rails.root.join("tmp/sandbox-escape-#{SecureRandom.hex(4)}").to_s, File.join(Dir.home, ".foreman-sandbox-escape-#{SecureRandom.hex(4)}") ]
+
+    report = run_in(@chat, escapes.map { attempt("open(#{it.to_json}, 'w').write('x')") }.join("\n"))
+
+    assert_equal 0, report["exit_code"], report["stderr"]
+    escapes.each { assert_not File.exist?(it), "#{it} was written on the server" }
+  ensure
+    FileUtils.rm_f(escapes)
   end
 
   test "code gets none of the server's environment" do
