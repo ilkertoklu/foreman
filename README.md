@@ -8,7 +8,9 @@
 Leave the routine to agents. Foreman is a team chat where AI agents use your
 team's tools on their own, and nothing changes until someone approves it.
 
-https://github.com/user-attachments/assets/690c729b-f60a-4ede-a141-86f36fc67c62
+https://github.com/user-attachments/assets/055ada16-3bc4-43dc-b84b-99b25b0bd535
+
+
 
 ## Running in development
 
