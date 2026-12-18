@@ -24,10 +24,8 @@ class ChatAgent < ApplicationAgent
   before_request { chat.charge_and_check_credits }
   before_request { |payload| Chat::TemplateMarkers.escape(payload, model: chat.to_llm.model) }
 
-  before_tool_call do |tool_call|
-    record_unasked_change(tool_call)
-    chat.broadcast_turn
-  end
+  before_tool_call { |tool_call| chat.record_unasked_change(tool_call) }
+  before_tool_call { chat.broadcast_turn }
 
   around_tool_call { |tool_call, &run| Current.set(tool_call_id: tool_call.id, &run) }
 
@@ -39,14 +37,4 @@ class ChatAgent < ApplicationAgent
       chat.with_thinking(effort: chat.thinking_effort.to_sym) if chat.thinking_effort
     end
   end
-
-  private
-    def record_unasked_change(tool_call)
-      tool, source = chat.to_llm.tools[tool_call.name.to_sym], chat.tool_source(tool_call.name)
-      return if tool.nil? || source.nil? || tool.read_only? || chat.asks_approval_for?(source, tool)
-
-      if (unasked = chat.tool_calls.find_by(tool_call_id: tool_call.id, approval: nil))
-        Chat::UnaskedChange.find_or_create_by!(tool_call: unasked)
-      end
-    end
 end

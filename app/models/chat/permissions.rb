@@ -59,6 +59,15 @@ module Chat::Permissions
     !(allows_edits? || allowed_tool_names.include?(tool.name))
   end
 
+  def record_unasked_change(tool_call)
+    tool, source = to_llm.tools[tool_call.name.to_sym], tool_source(tool_call.name)
+    return if tool.nil? || source.nil? || tool.read_only? || asks_approval_for?(source, tool)
+
+    if (unasked = tool_calls.find_by(tool_call_id: tool_call.id, approval: nil))
+      Chat::UnaskedChange.find_or_create_by!(tool_call: unasked)
+    end
+  end
+
   def reason_for_asking_about(tool_call)
     source = tool_source(tool_call.name)
 
