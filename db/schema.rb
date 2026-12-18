@@ -615,6 +615,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_210134) do
     t.datetime "canceled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "renewal_attempted_for"
     t.index ["account_id"], name: "index_subscriptions_on_account_id", unique: true
     t.index ["current_period_end"], name: "index_subscriptions_on_current_period_end"
   end

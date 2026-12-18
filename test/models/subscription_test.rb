@@ -42,6 +42,27 @@ class SubscriptionTest < ActiveSupport::TestCase
     end
   end
 
+  test "a renewal started again while the first is still charging charges once" do
+    @account.purchases.for_plan("standard", seats: 2).tap(&:save!).complete(reference: "ref")
+    period_end = @account.subscription.current_period_end
+
+    travel 1.month do
+      overlapping = Subscription.find(@account.subscription.id)
+      charges = 0
+      gateway = PaymentGateway::Simulated.dup
+      gateway.define_singleton_method(:charge_renewal) do |purchase|
+        charges += 1
+        overlapping.renew if charges == 1
+        "ref_#{charges}"
+      end
+
+      with_payment_gateway(gateway) { @account.subscription.renew }
+
+      assert_equal 1, charges
+      assert_equal period_end + 1.month, @account.subscription.reload.current_period_end
+    end
+  end
+
   test "a renewal bills today's team size" do
     @account.purchases.for_plan("standard", seats: 2).tap(&:save!).complete(reference: "ref")
     @account.join(identities(:zoe), name: "Zoe")
@@ -93,9 +114,13 @@ class SubscriptionTest < ActiveSupport::TestCase
   end
 
   private
-    def without_payment_gateway
+    def without_payment_gateway(&)
+      with_payment_gateway(nil, &)
+    end
+
+    def with_payment_gateway(gateway)
       original = PaymentGateway.method(:current)
-      PaymentGateway.define_singleton_method(:current) { nil }
+      PaymentGateway.define_singleton_method(:current) { gateway }
       yield
     ensure
       PaymentGateway.define_singleton_method(:current, original)

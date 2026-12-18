@@ -3,7 +3,10 @@ class Subscription < ApplicationRecord
 
   belongs_to :account
 
-  scope :due_for_renewal, -> { where(canceled_at: nil, current_period_end: ..RENEWAL_LEAD_TIME.from_now) }
+  scope :due_for_renewal, -> {
+    where(canceled_at: nil, current_period_end: ..RENEWAL_LEAD_TIME.from_now)
+      .where(arel_table[:renewal_attempted_for].is_distinct_from(arel_table[:current_period_end]))
+  }
 
   def self.renew_due
     due_for_renewal.find_each { |subscription| Rails.error.handle { subscription.renew } }
@@ -26,7 +29,7 @@ class Subscription < ApplicationRecord
   end
 
   def renew
-    return unless self.class.due_for_renewal.exists?(id)
+    return unless claim_renewal
 
     gateway = PaymentGateway.current
     purchase = account.purchases.for_plan(plan_key, seats: account.seats)
@@ -39,4 +42,10 @@ class Subscription < ApplicationRecord
       cancel
     end
   end
+
+  private
+    # Claimed before the charge, not locked across it: a lock would hold SQLite's write lock for the whole HTTP call.
+    def claim_renewal
+      self.class.due_for_renewal.where(id: id, current_period_end: current_period_end).update_all(renewal_attempted_for: current_period_end) == 1
+    end
 end
