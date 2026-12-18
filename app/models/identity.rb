@@ -61,6 +61,6 @@ class Identity < ApplicationRecord
       base = local.split("+").first
       pattern = "#{self.class.sanitize_sql_like(base)}+%@#{self.class.sanitize_sql_like(domain)}"
 
-      self.class.where(email_address: "#{base}@#{domain}").or(self.class.where("email_address LIKE ? ESCAPE '\\'", pattern))
+      self.class.where(email_address: "#{base}@#{domain}").or(self.class.where(self.class.arel_table[:email_address].matches(pattern, "\\")))
     end
 end
