@@ -48,6 +48,16 @@ class TeamsConversationTest < ActiveSupport::TestCase
     assert_includes teams_texts, "I’ve started a new chat. Write your question."
   end
 
+  test "a message that arrives with another one opening the same conversation is still heard" do
+    opening_the_same_conversation = -> { identities(:amy).teams_conversations.create!(conversation_id: "personal-amy", user: @amy, service_url: TeamsBotTestHelper::SERVICE_URL) }
+
+    perform_enqueued_jobs do
+      racing(opening_the_same_conversation) { receive teams_activity("What are the open tickets?") }
+    end
+
+    assert_equal "What are the open tickets?", TeamsConversation.sole.chat.messages.where(role: "user").sole.content
+  end
+
   test "a message that starts with an agent's name still goes to the person's own assistant" do
     agents(:daily_summary).update!(project: projects(:budget))
     identities(:mike).update!(microsoft_tenant_id: "tenant-acme", microsoft_user_id: "oid-mike")

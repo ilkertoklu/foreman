@@ -15,7 +15,9 @@ class TeamsConversation < ApplicationRecord
         TeamsBot.deliver(activity.service_url, activity.conversation_id, type: "message", text: GREETING)
       elsif activity.message?
         if (identity = identity_for(activity)) && (user = identity.users.active.not_guest.order(updated_at: :desc).first)
-          conversation = identity.teams_conversations.find_or_initialize_by(conversation_id: activity.conversation_id)
+          conversation = identity.teams_conversations.create_or_find_by!(conversation_id: activity.conversation_id) do
+            it.user, it.service_url = user, activity.service_url
+          end
           conversation.user = user unless identity.users.active.not_guest.exists?(conversation.user_id)
           conversation.update! service_url: activity.service_url, reply_to_id: activity.id
           conversation.hear activity.text

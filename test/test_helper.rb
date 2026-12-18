@@ -17,6 +17,7 @@ require_relative "test_helpers/push_test_helper"
 require_relative "test_helpers/request_body_test_helper"
 require_relative "test_helpers/code_execution_test_helper"
 require_relative "test_helpers/query_count_test_helper"
+require_relative "test_helpers/race_test_helper"
 
 module ActiveSupport
   class TestCase
@@ -33,6 +34,7 @@ module ActiveSupport
     include OfficeFilesTestHelper
     include CodeExecutionTestHelper
     include QueryCountTestHelper
+    include RaceTestHelper
     include Turbo::Broadcastable::TestHelper
 
     setup :forget_rate_limits, :stub_upstream_calls
