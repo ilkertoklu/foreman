@@ -5,8 +5,11 @@ class Agents::ProjectsController < ApplicationController
   end
 
   def update
-    @agent.update!(project: chosen_project)
-    redirect_back_or_to @agent, notice: moved_notice
+    if @agent.update(project: chosen_project)
+      redirect_back_or_to @agent, notice: moved_notice
+    else
+      redirect_back_or_to @agent, alert: @agent.errors.full_messages.to_sentence
+    end
   end
 
   private

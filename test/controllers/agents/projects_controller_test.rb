@@ -32,6 +32,16 @@ class Agents::ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "#{@agent.name} moved to #{projects(:budget).name}. Everyone in the project can talk to it.", flash[:notice]
   end
 
+  test "an agent that no longer passes its checks stays where it is and says why" do
+    @agent.update_columns(trigger: "outlook")
+
+    patch agent_project_path(@agent), params: { agent: { project_id: "" } }
+
+    assert_redirected_to agent_path(@agent)
+    assert_equal projects(:budget), @agent.reload.project
+    assert_equal "Trigger needs Microsoft 365 connected first on the Connections page", flash[:alert]
+  end
+
   test "an agent can't move into a project its owner can't see, nor be moved by someone else" do
     elsewhere = accounts(:globex).projects.create!(name: "Hidden", creator: users(:zoe_globex))
 
