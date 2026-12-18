@@ -59,6 +59,19 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "an owner made a member has their open streams reconnect and check their access again, while the last owner stays and keeps theirs" do
+    @mike.owner!
+
+    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
+      assert @mike.demote_unless_last_owner
+    end
+    assert @mike.member?
+
+    assert_no_broadcasts "action_cable/#{identities(:amy).to_gid_param}" do
+      assert_not @amy.demote_unless_last_owner
+    end
+  end
+
   test "reconnecting a group of people reads their identities in one go" do
     assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
       assert_queries_count(2) { @account.users.reconnect_streams }

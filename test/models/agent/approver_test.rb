@@ -152,6 +152,24 @@ class Agent::ApproverTest < ActiveSupport::TestCase
     assert_not Chat.accessible_to(stranger).exists?(run.id)
   end
 
+  test "an approver taken off an agent outside any project has their open streams reconnect; one in a project still reads its runs and keeps them" do
+    @agent.update_approvers [ @amy, @mike ]
+
+    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
+      assert_no_broadcasts "action_cable/#{identities(:amy).to_gid_param}" do
+        @agent.update_approvers [ @amy ]
+      end
+    end
+    assert_not @agent.runs_visible_to?(@mike)
+
+    @agent.update!(project: projects(:budget))
+    @agent.update_approvers [ @amy, @mike ]
+    assert_no_broadcasts "action_cable/#{identities(:mike).to_gid_param}" do
+      @agent.update_approvers [ @amy ]
+    end
+    assert @agent.runs_visible_to?(@mike)
+  end
+
   test "a run's approval email goes to whoever decides it" do
     agent = agents(:support_tickets)
     agent.update_approvers users(:dana_globex, :zoe_globex)

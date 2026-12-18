@@ -66,7 +66,9 @@ module Agent::Ownership
       users.each { approverships.find_or_create_by!(user: it) }
     end
     approvers.reset
-    ((before - users) | (users - before)).each { Decision.broadcast_to(it) }
+    removed = before - users
+    (removed | (users - before)).each { Decision.broadcast_to(it) }
+    removed.each(&:reconnect_streams) unless project
     true
   end
 
