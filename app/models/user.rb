@@ -15,7 +15,7 @@ class User < ApplicationRecord
   has_many :project_accesses, class_name: "Project::Access", dependent: :delete_all
   has_many :memories, dependent: :delete_all
   has_many :push_subscriptions, dependent: :delete_all
-  has_and_belongs_to_many :guest_projects, class_name: "Project", join_table: :project_guests
+  has_many :invited_projects, through: :project_accesses, source: :project
 
   MAX_INSTRUCTIONS = 4_000
   MAX_NAME = 100

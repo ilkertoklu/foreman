@@ -23,12 +23,12 @@ module Project::People
   def seat(people)
     choosable = people_to_choose_from
     chosen = choosable.where(id: people)
-    on_it = choosable.where(id: accesses.select(:user_id)).or(choosable.where(id: guests.select(:id)))
+    on_it = choosable.where(id: accesses.select(:user_id))
     leaving, arriving = on_it.where.not(id: chosen.select(:id)).includes(:identity).to_a, chosen.where.not(id: on_it.select(:id)).to_a
 
     transaction do
-      take_off leaving
-      put_on arriving
+      accesses.revoke_from leaving
+      accesses.grant_to arriving
     end
     accesses.reset
     members.reset
@@ -38,16 +38,6 @@ module Project::People
 
   private
     def on_it?(person)
-      person.guest? ? guests.include?(person) : accesses.any? { it.user_id == person.id }
-    end
-
-    def take_off(people)
-      leaving_guests, leaving_members = people.partition(&:guest?)
-      accesses.where(user: leaving_members).delete_all
-      guests.delete(*leaving_guests)
-    end
-
-    def put_on(people)
-      people.each { it.guest? ? guests << it : accesses.create!(user: it) }
+      accesses.any? { it.user_id == person.id }
     end
 end

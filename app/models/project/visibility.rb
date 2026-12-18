@@ -3,16 +3,23 @@ module Project::Visibility
 
   VISIBLE_TO_THE_JOINED_USER = <<~SQL.squish
     projects.account_id = users.account_id AND (
-      (users.role = 'guest' AND EXISTS (SELECT 1 FROM project_guests WHERE project_guests.project_id = projects.id AND project_guests.user_id = users.id))
-      OR users.role = 'owner'
-      OR (users.role = 'member' AND (projects.all_access OR projects.creator_id = users.id
-        OR EXISTS (SELECT 1 FROM project_accesses WHERE project_accesses.project_id = projects.id AND project_accesses.user_id = users.id))))
+      users.role = 'owner'
+      OR (users.role = 'member' AND (projects.all_access OR projects.creator_id = users.id))
+      OR EXISTS (SELECT 1 FROM project_accesses WHERE project_accesses.project_id = projects.id AND project_accesses.user_id = users.id))
   SQL
 
   included do
-    has_many :accesses, dependent: :delete_all
-    has_many :members, -> { active.alphabetically }, through: :accesses, source: :user
-    has_and_belongs_to_many :guests, -> { active.alphabetically }, class_name: "User", join_table: :project_guests
+    has_many :accesses, dependent: :delete_all do
+      def grant_to(users)
+        insert_all users.map { { user_id: it.id } }
+      end
+
+      def revoke_from(users)
+        where(user: users).delete_all
+      end
+    end
+    has_many :members, -> { active.not_guest.alphabetically }, through: :accesses, source: :user
+    has_many :guests, -> { active.guest.alphabetically }, through: :accesses, source: :user
 
     before_destroy -> { Chat::GuestShare.where(chat: chats).delete_all }
     after_update_commit :disconnect_the_uninvited, if: -> { saved_change_to_all_access?(to: false) }

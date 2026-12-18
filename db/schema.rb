@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_093152) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -376,13 +376,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_093152) do
     t.index ["user_id"], name: "index_project_accesses_on_user_id"
   end
 
-  create_table "project_guests", force: :cascade do |t|
-    t.integer "project_id", null: false
-    t.integer "user_id", null: false
-    t.index ["project_id", "user_id"], name: "index_project_guests_on_project_id_and_user_id", unique: true
-    t.index ["user_id"], name: "index_project_guests_on_user_id"
-  end
-
   create_table "projects", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "creator_id"
@@ -746,8 +739,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_093152) do
   add_foreign_key "phones", "users", on_delete: :cascade
   add_foreign_key "project_accesses", "projects", on_delete: :cascade
   add_foreign_key "project_accesses", "users", on_delete: :cascade
-  add_foreign_key "project_guests", "projects", on_delete: :cascade
-  add_foreign_key "project_guests", "users", on_delete: :cascade
   add_foreign_key "projects", "accounts"
   add_foreign_key "projects", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "projects", "users", column: "instructions_author_id", on_delete: :nullify

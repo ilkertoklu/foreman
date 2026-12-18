@@ -21,7 +21,6 @@ customer_acme:
   identity: customer
   name: Morgan
   role: guest
-  guest_projects: budget
 
 dana_globex:
   account: globex

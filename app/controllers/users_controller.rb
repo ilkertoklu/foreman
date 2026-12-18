@@ -3,7 +3,7 @@ class UsersController < ApplicationController
 
   def index
     @users = Current.account.members.includes(identity: :sessions).alphabetically
-    @guests = Current.account.guests.includes(:guest_projects, identity: :sessions).alphabetically
+    @guests = Current.account.guests.includes(:invited_projects, identity: :sessions).alphabetically
     @projects = Current.user.visible_projects.includes(:account, :creator, :accesses).alphabetically
     @guest_projects = Current.account.projects.excluding_hq.alphabetically.to_a
   end

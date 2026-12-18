@@ -15,7 +15,7 @@ class UsersHelperTest < ActionView::TestCase
   end
 
   test "a guest without projects says so" do
-    @guest.guest_projects.clear
+    @guest.invited_projects.clear
     assert_match "Projects: none", guest_note(@guest, visible_projects: users(:amy_acme).visible_projects)
   end
 

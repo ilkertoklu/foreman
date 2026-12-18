@@ -9,7 +9,7 @@ module Chat::GuestVisibility
 
   class_methods do
     def shown_to_guest(user)
-      conversations.shown_to_guests.where(account: user.account, project_id: user.guest_project_ids)
+      conversations.shown_to_guests.where(account: user.account, project_id: user.invited_project_ids)
     end
   end
 

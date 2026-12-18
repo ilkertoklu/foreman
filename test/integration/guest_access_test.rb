@@ -71,7 +71,7 @@ class GuestAccessTest < ActionDispatch::IntegrationTest
     delete user_path(@guest)
     assert_redirected_to session_menu_url(script_name: "")
     assert @guest.reload.deactivated?
-    assert_empty @guest.guest_projects
+    assert_empty @guest.invited_projects
 
     get chat_path(@shown)
     assert_response :not_found

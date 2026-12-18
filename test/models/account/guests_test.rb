@@ -96,7 +96,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
     guest.deactivate
 
     assert_not_includes @project.reload.guests, guest
-    assert_empty guest.guest_projects
+    assert_empty guest.invited_projects
   end
 
   test "an owner can make a guest a member, who then sees projects as members do" do
@@ -106,7 +106,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
       guest.become_member
     end
     assert guest.member?
-    assert_empty guest.guest_projects
+    assert_empty guest.invited_projects
   end
 
   test "a guest is never an agent's approver" do

@@ -22,7 +22,6 @@ module User::Deactivatable
       push_subscriptions.delete_all
       phone&.destroy
       project_accesses.delete_all
-      guest_projects.clear
       update!(deactivated_at: Time.current)
       account.regenerate_join_code if removed_member?(by)
     end

@@ -8,9 +8,9 @@ module UsersHelper
   end
 
   def guest_note(guest, visible_projects:)
-    if guest.guest_projects.none?
+    if guest.invited_projects.none?
       "Projects: none"
-    elsif (names = (visible_projects & guest.guest_projects).map(&:name)).any?
+    elsif (names = (visible_projects & guest.invited_projects).map(&:name)).any?
       "Projects: #{names.join(", ")}"
     end
   end

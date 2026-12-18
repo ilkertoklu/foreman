@@ -1,0 +1,6 @@
+_fixture:
+  model_class: Project::Access
+
+budget_customer_acme:
+  project: budget
+  user: customer_acme

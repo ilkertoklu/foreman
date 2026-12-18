@@ -24,7 +24,7 @@ module User::Role
   def become_member
     transaction do
       member!
-      guest_projects.clear
+      project_accesses.delete_all
     end
     reconnect_streams
   end
