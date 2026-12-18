@@ -10,7 +10,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
       assert_equal [ decisions_path, chats_path, agents_path, projects_path ], css_select("header.bar nav[aria-label='Main menu'] a").map { it["href"] }, identity.email_address
       assert_select "header.bar button[popovertarget=jump_panel]", text: /Search or jump to/
-      assert_select "#user-menu a[href=?]", profile_path, text: "Settings", count: 1
+      assert_select "#user-menu a[href=?]", profile_path, text: /\ASettings\b/, count: 1
     end
   end
 
@@ -51,7 +51,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
     [ profile_path, profile_security_path ].each do |path|
       get path
-      assert_select "#user-menu a[aria-current=page]", { count: 1, text: "Settings" }, path
+      assert_select "#user-menu a[aria-current=page]", { count: 1, text: /\ASettings\b/ }, path
       assert_select "body.place--settings", 1, path
     end
   end
@@ -121,7 +121,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
     { profile_security_path => "Security", connections_path => "Connections", profile_assistant_path => "Assistant" }.each do |path, page|
       get path
-      assert_select "#user-menu a[aria-current=page]", count: 1, text: "Settings"
+      assert_select "#user-menu a[aria-current=page]", count: 1, text: /\ASettings\b/
       assert_select ".crumbs a[href=?]", profile_path, "Settings"
       assert_select "h1", page
       assert_select "nav[aria-label=Settings] [aria-current=page]", count: 1, text: page
@@ -135,7 +135,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
     { edit_account_path => "Account", account_apps_path => "Apps", billing_path => "Billing" }.each do |path, page|
       get path
       assert_select "h1", page
-      assert_select "#user-menu a[aria-current=page]", count: 1, text: "Settings"
+      assert_select "#user-menu a[aria-current=page]", count: 1, text: /\ASettings\b/
       assert_select "nav[aria-label=Settings] [aria-current=page]", count: 1, text: page
       assert_select "nav[aria-label=Settings] .settings-pages__label", accounts(:acme).name
     end

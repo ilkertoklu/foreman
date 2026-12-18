@@ -41,7 +41,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     get users_path
 
-    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, text: "Settings"
+    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, text: /\ASettings\b/
     assert_select ".crumbs a[href=?]", profile_path, "Settings"
     assert_select "nav[aria-label=Settings] a", count: 5
     assert_select "nav[aria-label=Settings] [aria-current=page]", "People"
@@ -52,7 +52,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     get users_path
 
-    assert_select "#user-menu a[href=?]", profile_path, text: "Settings"
+    assert_select "#user-menu a[href=?]", profile_path, text: /\ASettings\b/
     assert_select "nav[aria-label=Settings] a", count: 8
     assert_select "nav[aria-label=Settings] a[href=?]", billing_path
     assert_select "nav[aria-label=Settings] a[href=?]", account_apps_path, text: "Apps"

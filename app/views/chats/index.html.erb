@@ -12,7 +12,7 @@
       <% end %>
     </div>
     <div class="sheet__actions">
-      <%= link_to "New chat", new_chat_path, class: "btn" %>
+      <%= link_to "New chat", new_chat_path, class: "btn", title: shortcut_title("New chat", %w[ ⌥ N ]), aria: { keyshortcuts: "Alt+N" } %>
     </div>
   </header>
 

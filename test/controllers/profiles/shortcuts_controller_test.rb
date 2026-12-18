@@ -25,6 +25,23 @@ class Profiles::ShortcutsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the places and Settings show their keys while single keys are on, the new buttons always" do
+    get chats_path
+    assert_select ".bar__place[title]", count: 4
+    assert_select ".bar__place[title='Chats (G C)']", "Chats"
+    assert_select "#user-menu .menu__item", /Settings\s+G ,/
+    assert_select ".sheet__actions a[aria-keyshortcuts='Alt+N'][title='New chat (Alt N)']", "New chat"
+
+    get agents_path
+    assert_select ".sheet__actions a[aria-keyshortcuts='Alt+A'][title='New agent (Alt A)']", "New agent"
+
+    @user.update!(single_key_shortcuts: false)
+    get chats_path
+    assert_select ".bar__place[title]", count: 0
+    assert_select "#user-menu .menu__item", text: /Settings\s+G ,/, count: 0
+    assert_select ".sheet__actions a[aria-keyshortcuts='Alt+N']", "New chat"
+  end
+
   test "without scripts the switch saves and comes back to the profile" do
     patch profile_shortcuts_path, params: { user: { single_key_shortcuts: "0" } }
 

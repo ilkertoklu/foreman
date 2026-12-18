@@ -8,7 +8,7 @@
       <p class="sheet__lede">Agents run on their own at set times or when something new happens in a tool. They take care of repeating work and ask you in Decisions before changing anything.</p>
     </div>
     <div class="sheet__actions">
-      <%= link_to "New agent", agents_recipes_path, class: "btn" %>
+      <%= link_to "New agent", agents_recipes_path, class: "btn", title: shortcut_title("New agent", %w[ ⌥ A ]), aria: { keyshortcuts: "Alt+A" } %>
     </div>
   </header>
 

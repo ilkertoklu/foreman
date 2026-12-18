@@ -1,4 +1,5 @@
 <%# locals: () -%>
+<% single_keys = Current.user.single_key_shortcuts? %>
 <%= tag.header class: class_names("bar", "bar--guest": Current.user.guest?) do %>
   <%= render "layouts/brand", path: root_path, classes: "bar__brand" %>
 
@@ -6,12 +7,12 @@
     <% if Current.user.guest? %>
       <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place" %>
     <% else %>
-      <%= nav_link_to decisions_path, place: "decisions", class: "bar__place" do %>
+      <%= nav_link_to decisions_path, place: "decisions", class: "bar__place", title: (shortcut_title("Decisions", %w[ G D ]) if single_keys) do %>
         Decisions <%= render "decisions/count", count: Current.user.decisions_waiting_count %>
       <% end %>
-      <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place" %>
-      <%= nav_link_to "Agents", agents_path, place: "agents", class: "bar__place" %>
-      <%= nav_link_to "Projects", projects_path, place: "projects", class: "bar__place" %>
+      <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place", title: (shortcut_title("Chats", %w[ G C ]) if single_keys) %>
+      <%= nav_link_to "Agents", agents_path, place: "agents", class: "bar__place", title: (shortcut_title("Agents", %w[ G A ]) if single_keys) %>
+      <%= nav_link_to "Projects", projects_path, place: "projects", class: "bar__place", title: (shortcut_title("Projects", %w[ G P ]) if single_keys) %>
     <% end %>
   </nav>
 
@@ -37,10 +38,10 @@
           <% end %>
         <% else %>
           <%= nav_link_to profile_path, place: "settings", class: "menu__item", data: { dropdown_target: "item" } do %>
-            <%= icon :settings %> Settings
+            <%= icon :settings %> Settings<% if single_keys %> <span class="menu__shortcut" aria-hidden="true">G ,</span><% end %>
           <% end %>
           <button type="button" class="menu__item bar__shortcuts" aria-haspopup="dialog" commandfor="keyboard_shortcuts" command="show-modal" data-dropdown-target="item" data-action="dropdown#close">
-            <%= icon :keyboard %> Keyboard shortcuts<% if Current.user.single_key_shortcuts? %> <span class="menu__shortcut" aria-hidden="true">?</span><% end %>
+            <%= icon :keyboard %> Keyboard shortcuts<% if single_keys %> <span class="menu__shortcut" aria-hidden="true">?</span><% end %>
           </button>
         <% end %>
         <%= mail_to_support class: "menu__item", data: { dropdown_target: "item" } do %>

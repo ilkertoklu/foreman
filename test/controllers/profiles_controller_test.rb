@@ -11,7 +11,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", "Settings"
     assert_select "title", /\ASettings/
-    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, "Settings"
+    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, /\ASettings\b/
     assert_select "#settings_personal + .settings__lede + .settings-index__list .settings-index__name", 5
     assert_select ".settings-index__entry", /Profile — change the name your team sees/
     assert_select ".settings-index__name[href=?]", connections_path, "Connections"
@@ -50,7 +50,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", /\AProfile/
     assert_select ".crumbs a[href=?]", profile_path, "Settings"
     assert_select "nav[aria-label=Settings] [aria-current=page]", "Profile"
-    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, "Settings"
+    assert_select "#user-menu a[href=?][aria-current=page]", profile_path, /\ASettings\b/
     assert_select ".menu a[href^='mailto:support@foreman.example']", "Help and support"
 
     patch profile_path, params: { user: { name: "Mike Davis" } }
