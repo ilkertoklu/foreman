@@ -29,7 +29,7 @@ class Integration::GmailTest < ActiveSupport::TestCase
     assert_empty @sent
     tool_call = @chat.undecided_tool_calls.sole
     assert_equal "Gmail · Send draft", @chat.tool_label(tool_call.name)
-    assert_not @chat.allowable_in_chat?(tool_call)
+    assert_not @chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat))
 
     stub_replies "Sent."
     perform_enqueued_jobs { @chat.decide tool_call, approved: true }
