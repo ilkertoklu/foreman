@@ -1,3 +1,3 @@
-<%# locals: (limit:) -%>
-<%= tag.button credit_left(limit), type: "button", class: class_names("bar__credit-label", "bar__credit-label--#{credit_warning(limit)}": credit_warning(limit)),
+<%# locals: (limit:, id: nil) -%>
+<%= tag.button credit_left(limit), type: "button", id: id, class: class_names("bar__credit-label", "bar__credit-label--#{credit_warning(limit)}": credit_warning(limit)),
       popovertarget: "usage_panel", data: { dropdown_target: "trigger" } %>

@@ -1,7 +1,7 @@
 <%# locals: (usage:) -%>
 <% pressing = usage.most_pressing %>
 <div class="bar__credit" data-controller="dropdown">
-  <%= render "layouts/bar/credit_label", limit: pressing %>
+  <%= render "layouts/bar/credit_label", limit: pressing, id: "usage_panel_trigger" %>
 
   <%= menu_tag id: "usage_panel", class: "usage-panel menu--sheet", aria: { labelledby: "usage_panel_title" } do %>
     <header class="usage-panel__header">

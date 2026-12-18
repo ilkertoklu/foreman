@@ -1,7 +1,7 @@
 <%# locals: (agent:, mine:, managing:, pinnable:) -%>
 <% owner = Current.user.owner? %>
 <div data-controller="dropdown">
-  <button type="button" class="btn btn--ghost btn--icon btn--sm" popovertarget="agent-menu" data-dropdown-target="trigger" aria-label="Agent options" title="Agent options">
+  <button type="button" class="btn btn--ghost btn--icon btn--sm" id="agent-menu_trigger" popovertarget="agent-menu" data-dropdown-target="trigger" aria-label="Agent options" title="Agent options">
     <%= icon :ellipsis %>
   </button>
   <%= menu_tag id: "agent-menu", class: "menu--sheet" do %>

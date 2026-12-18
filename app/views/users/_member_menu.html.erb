@@ -1,6 +1,6 @@
 <%# locals: (user:) -%>
 <div data-controller="dropdown">
-  <button type="button" class="btn btn--ghost btn--icon btn--sm" popovertarget="<%= dom_id(user, :menu) %>" data-dropdown-target="trigger" aria-label="Actions for <%= user.name %>" title="Actions for <%= user.name %>">
+  <button type="button" class="btn btn--ghost btn--icon btn--sm" id="<%= dom_id(user, :menu) %>_trigger" popovertarget="<%= dom_id(user, :menu) %>" data-dropdown-target="trigger" aria-label="Actions for <%= user.name %>" title="Actions for <%= user.name %>">
     <%= icon :ellipsis %>
   </button>
   <%= menu_tag id: dom_id(user, :menu) do %>

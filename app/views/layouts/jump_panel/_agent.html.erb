@@ -7,7 +7,7 @@
     <% if credit.any? %><span class="jump-panel__credit"><%= safe_join credit, " · " %></span><% end %>
   <% end %>
   <div class="jump-panel__row-actions" data-controller="dropdown">
-    <%= tag.button "Edit", type: "button", class: "jump-panel__action", popovertarget: dom_id(agent, :jump_panel_menu), data: { dropdown_target: "trigger" },
+    <%= tag.button "Edit", type: "button", class: "jump-panel__action", id: "#{dom_id(agent, :jump_panel_menu)}_trigger", popovertarget: dom_id(agent, :jump_panel_menu), data: { dropdown_target: "trigger" },
           title: (shortcut_title("Edit", ".") if Current.user.single_key_shortcuts?), aria: { describedby: dom_id(agent, :jump_panel_name), keyshortcuts: ("." if Current.user.single_key_shortcuts?) } %>
     <%= menu_tag id: dom_id(agent, :jump_panel_menu) do %>
       <%= render "agents/pins/menu_item", agent: agent, pinned: jump_panel.pinned?(agent) %>

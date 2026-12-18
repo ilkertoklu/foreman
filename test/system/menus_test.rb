@@ -36,6 +36,24 @@ class MenusTest < ApplicationSystemTestCase
     end
   end
 
+  test "an open menu stays under its button when the page refreshes behind it" do
+    visit new_chat_path
+    find("[popovertarget=user-menu]").click
+    assert_selector "#user-menu:popover-open"
+
+    execute_script "addEventListener('turbo:load', () => window.refreshed = true, { once: true })"
+    deliver Turbo::StreamsChannel.turbo_stream_refresh_tag
+    assert_eventually("The page never refreshed") { evaluate_script("window.refreshed") }
+
+    assert_selector "#user-menu:popover-open"
+    assert_eventually("The menu left its button") do
+      evaluate_script(<<~JS)
+        ((menu, button) => Math.abs(menu.right - button.right) < 1 && menu.top >= button.bottom)(
+          document.getElementById("user-menu").getBoundingClientRect(), document.querySelector("[popovertarget=user-menu]").getBoundingClientRect())
+      JS
+    end
+  end
+
   test "on a phone a menu in the jump panel opens over it and Escape puts focus back on the menu's button" do
     page.current_window.resize_to 390, 844
     chat = users(:amy_acme).chats.start("Refund policy", model: ChatModel.default_for(users(:amy_acme)))

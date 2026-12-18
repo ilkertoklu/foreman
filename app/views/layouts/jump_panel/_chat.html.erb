@@ -6,7 +6,7 @@
   <% end %>
   <% if chat.editable_by?(Current.user) %>
     <div class="jump-panel__row-actions" data-controller="dropdown">
-      <%= tag.button "Edit", type: "button", class: "jump-panel__action", popovertarget: dom_id(chat, :jump_panel_menu), data: { dropdown_target: "trigger" },
+      <%= tag.button "Edit", type: "button", class: "jump-panel__action", id: "#{dom_id(chat, :jump_panel_menu)}_trigger", popovertarget: dom_id(chat, :jump_panel_menu), data: { dropdown_target: "trigger" },
             title: (shortcut_title("Edit", ".") if Current.user.single_key_shortcuts?), aria: { describedby: dom_id(chat, :jump_panel_title), keyshortcuts: ("." if Current.user.single_key_shortcuts?) } %>
       <%= menu_tag id: dom_id(chat, :jump_panel_menu) do %>
         <%= link_to edit_chat_title_path(chat), class: "menu__item", aria: { haspopup: "dialog" }, data: { dropdown_target: "item", turbo_frame: "dialog_form", action: "dropdown#close" } do %>

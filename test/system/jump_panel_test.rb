@@ -230,6 +230,34 @@ class JumpPanelTest < ApplicationSystemTestCase
     assert_selector "#jump_panel .jump-panel__action:focus"
   end
 
+  test "a row's menu stays under its button when the list it sits in arrives behind it" do
+    agents(:daily_summary).pin_by(@amy)
+    show_only_agents
+    open_jump_panel
+    page.execute_script(<<~JS)
+      document.getElementById("jump_panel_list").addEventListener("turbo:before-frame-render", (event) => {
+        event.preventDefault()
+        window.showList = event.detail.resume
+        document.documentElement.dataset.listHeld = ""
+      }, { once: true })
+    JS
+    find("label.jump-panel__view", text: "All").click
+    assert_selector "html[data-list-held]", visible: :all
+
+    open_jump_panel_menu_of agents(:daily_summary).name
+    page.execute_script("showList()")
+
+    assert_selector "#jump_panel_list_label", text: "PROJECTS"
+    assert_selector "#jump_panel .menu:popover-open"
+    assert_eventually("The menu left its button") do
+      page.evaluate_script(<<~JS)
+        ((menu) => ((shown, button) => Math.abs(shown.right - button.right) < 1 && (shown.top >= button.bottom || shown.bottom <= button.top))(
+          menu.getBoundingClientRect(), document.querySelector(`[popovertarget="${menu.id}"]`).getBoundingClientRect()))(
+          document.querySelector("#jump_panel .menu:popover-open"))
+      JS
+    end
+  end
+
   test "an agent's menu in the panel renames, moves and pauses it, and a refused name comes back in the dialog" do
     show_only_agents
 
