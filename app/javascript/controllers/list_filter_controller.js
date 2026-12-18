@@ -28,7 +28,7 @@ export default class extends Controller {
   }
 
   enterList(event) {
-    const first = this.#bestMatch ?? this.#linkOf(this.#shownItems.at(0))
+    const first = this.#bestMatch ?? this.#controlOf(this.#shownItems.at(0))
     if (!first) return
 
     event.preventDefault()
@@ -68,8 +68,8 @@ export default class extends Controller {
     return 2
   }
 
-  #linkOf(item) {
-    return item?.querySelector("a[href]")
+  #controlOf(item) {
+    return item?.querySelector("a[href], input[type=checkbox]")
   }
 
   #buttonOf(fold) {
@@ -81,7 +81,7 @@ export default class extends Controller {
     if (!query) return null
 
     const items = this.#shownItems
-    return this.#linkOf(items.reduce((best, item) => this.#rank(item, query) < this.#rank(best, query) ? item : best, items[0]))
+    return this.#controlOf(items.reduce((best, item) => this.#rank(item, query) < this.#rank(best, query) ? item : best, items[0]))
   }
 
   get #query() {

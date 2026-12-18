@@ -21,12 +21,22 @@
             <h2 class="dialog__title" id="keepers_dialog_title">Who approves for <%= agent.name %>?</h2>
             <p class="dialog__description">The people you choose approve or deny changes made with your connections, and they read the runs.<% if agent.project %> Only people who can see <%= agent.project.name %> can be chosen.<% end %></p>
           </header>
-          <fieldset class="stack gap-2">
-            <legend class="visually-hidden">Approvers</legend>
-            <%= form.collection_check_boxes :user_ids, agent.possible_keepers, :id, :name, checked: keepers.map(&:id) do |box| %>
-              <%= box.label(class: "label") { box.check_box(class: "checkbox") + box.text + (box.object == Current.user ? tag.span(" · you", class: "txt-muted") : "") } %>
-            <% end %>
-          </fieldset>
+          <div class="stack gap-3" data-controller="list-filter" data-list-filter-none-value="No one has that name.">
+            <div class="search" role="search">
+              <label class="visually-hidden" for="keepers_search">Search people</label>
+              <%= icon :search, class: "search__icon" %>
+              <input type="search" id="keepers_search" class="input search__input" placeholder="Search people" autocomplete="off" autofocus
+                     data-list-filter-target="input" data-action="input->list-filter#filter keydown.esc->list-filter#clear keydown.down->list-filter#enterList keydown.enter->list-filter#openBestMatch:prevent">
+            </div>
+            <fieldset class="stack gap-2">
+              <legend class="visually-hidden">Approvers</legend>
+              <%= form.collection_check_boxes :user_ids, agent.possible_keepers.partition { keepers.include?(it) }.flatten, :id, :name, checked: keepers.map(&:id) do |box| %>
+                <%= box.label(class: "label", data: { list_filter_target: "item", terms: box.text }) { box.check_box(class: "checkbox") + box.text + (box.object == Current.user ? tag.span(" · you", class: "txt-muted") : "") } %>
+              <% end %>
+            </fieldset>
+            <p class="txt-muted" data-list-filter-target="none" hidden>No one has that name.</p>
+            <p class="visually-hidden" role="status" data-list-filter-target="announcement"></p>
+          </div>
           <footer class="dialog__footer">
             <button type="button" class="btn btn--outline" data-action="dialog#close">Cancel</button>
             <%= form.submit "Save", class: "btn" %>

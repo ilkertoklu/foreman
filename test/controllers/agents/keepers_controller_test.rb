@@ -58,7 +58,17 @@ class Agents::KeepersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#keepers button", text: "Change"
   end
 
-  test "with changes off for the account, connections only read" do
+  test "the approvers dialog lists the chosen people first, each group by name, under a search that has focus when it opens" do
+    @agent.keep_by [ @mike ]
+
+    get agent_path(@agent)
+
+    chosen, others = @agent.possible_keepers.partition { it == @mike }
+    assert_equal (chosen + others).map(&:name), css_select("#keepers dialog fieldset label").map { it.text.delete_suffix(" · you") }
+    assert_select "#keepers dialog input#keepers_search[type=search][autofocus]:not([name])"
+  end
+
+    test "with changes off for the account, connections only read" do
     @agent.update!(connection_ids: [ connect_fake_tools(@amy).id ])
     accounts(:acme).update!(changes_disabled: true)
 
