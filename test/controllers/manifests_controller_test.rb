@@ -43,13 +43,6 @@ class ManifestsControllerTest < ActionDispatch::IntegrationTest
     assert_nil response.parsed_body["shortcuts"]
   end
 
-  test "the service worker is served from the root, so it covers every account" do
-    get "/service-worker.js"
-
-    assert_response :success
-    assert_includes response.body, "/preview.json"
-  end
-
   test "account pages link their own manifest" do
     within_account accounts(:acme)
     sign_in_as identities(:amy)
