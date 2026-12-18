@@ -21,7 +21,7 @@
           <p class="agent-start__examples-title">For example</p>
           <ul aria-label="Example agents">
             <% example_agent_requests.each do |example| %>
-              <li><button type="button" class="agent-start__example" data-action="suggestions#use" data-suggestions-text-param="<%= agent_request + example %>"><%= example %></button></li>
+              <li><button type="button" class="agent-start__example link" data-action="suggestions#use" data-suggestions-text-param="<%= agent_request + example %>"><%= example %></button></li>
             <% end %>
           </ul>
         </div>

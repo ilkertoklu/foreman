@@ -17,6 +17,6 @@
 
   <footer class="auth__footer auth__footer--split">
     <%= link_to "Open a new account", new_signup_path, class: "link" %>
-    <%= button_to "Sign out", session_path, method: :delete, class: "auth__link", form: { data: { turbo: false } } %>
+    <%= button_to "Sign out", session_path, method: :delete, class: "auth__link link", form: { data: { turbo: false } } %>
   </footer>
 <% end %>

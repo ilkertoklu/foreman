@@ -59,7 +59,7 @@
   <% if @first_account %>
     <footer class="auth__footer auth__footer--split">
       <span>You’re signed in as <%= Current.identity.email_address %>.</span>
-      <%= button_to "Sign out", session_path, method: :delete, class: "auth__link", form: { data: { turbo: false } } %>
+      <%= button_to "Sign out", session_path, method: :delete, class: "auth__link link", form: { data: { turbo: false } } %>
     </footer>
   <% else %>
     <footer class="auth__footer">

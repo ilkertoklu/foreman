@@ -17,7 +17,7 @@
           <dd>
             <span class="<%= class_names("chat-details__muted": !@chat.shown_to_guests?) %>"><%= @chat.shown_to_guests? ? "Can see it, but not its connections and tools" : "Can’t see it" %></span>
             <%= button_to @chat.shown_to_guests? ? "Hide" : "Show", chat_guest_share_path(@chat), method: @chat.shown_to_guests? ? :delete : :post,
-                  class: "chat-details__change", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
+                  class: "chat-details__change link", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
                   aria: { label: @chat.shown_to_guests? ? "Hide from guests" : "Show to guests" } %>
           </dd>
         <% end %>
@@ -25,14 +25,14 @@
         <dt>Model</dt>
         <dd>
           <span><%= @chat.model_label %></span>
-          <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="composer_models_trigger">Change</button>
+          <button type="button" class="chat-details__change link" data-action="chat-panel#reach" data-chat-panel-control-param="composer_models_trigger">Change</button>
         </dd>
 
         <% if @chat.relaxable? %>
           <dt>Changes</dt>
           <dd>
             <span><%= Chat::PERMISSION_MODES.fetch(@chat.permission_mode).label %></span>
-            <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="<%= dom_id(@chat, :permissions_trigger) %>">Change</button>
+            <button type="button" class="chat-details__change link" data-action="chat-panel#reach" data-chat-panel-control-param="<%= dom_id(@chat, :permissions_trigger) %>">Change</button>
           </dd>
         <% end %>
 
@@ -60,7 +60,7 @@
         <dd>
           <span class="<%= class_names("chat-details__muted": !@chat.pinned?) %>"><%= @chat.pinned? ? "At the top of recent chats" : "No" %></span>
           <%= button_to @chat.pinned? ? "Unpin" : "Pin", chat_pin_path(@chat), method: @chat.pinned? ? :delete : :post,
-                class: "chat-details__change", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
+                class: "chat-details__change link", form_class: "chat-details__form", form: { data: { turbo_frame: "_top" } },
                 aria: { label: @chat.pinned? ? "Unpin" : "Pin" } %>
         </dd>
 
@@ -68,7 +68,7 @@
           <dt>Web search</dt>
           <dd>
             <span class="<%= class_names("chat-details__muted": !@chat.web_search?) %>"><%= @chat.web_search? ? "On" : "Off" %></span>
-            <button type="button" class="chat-details__change" data-action="chat-panel#reach" data-chat-panel-control-param="composer_more_trigger">Change</button>
+            <button type="button" class="chat-details__change link" data-action="chat-panel#reach" data-chat-panel-control-param="composer_more_trigger">Change</button>
           </dd>
         <% end %>
       </dl>

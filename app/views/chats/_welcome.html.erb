@@ -7,7 +7,7 @@
     <div class="welcome__beat" id="welcome_agents">
       <h3 class="welcome__say">I set up agents: AI helpers that work for you in the background.</h3>
 
-      <button type="button" class="welcome__write" aria-pressed="false" data-suggestions-target="agentRequest" data-action="suggestions#toggleAgentRequest">
+      <button type="button" class="welcome__write link" aria-pressed="false" data-suggestions-target="agentRequest" data-action="suggestions#toggleAgentRequest">
         Write what you need, and I’ll set up the agent
       </button>
 
@@ -37,14 +37,14 @@
                 <%= link_to pick.recipe.name, new_agents_recipe_setup_path(pick.key), class: "welcome__name", id: "welcome_try_#{pick.key}" %>
                 <span class="welcome__needs">— <%= recipe_to_try_needs(pick) %></span>
               </p>
-              <%= button_to "Try it", agents_recipe_trial_path(pick.key), params: { tools: pick.picks }, class: "welcome__act",
+              <%= button_to "Try it", agents_recipe_trial_path(pick.key), params: { tools: pick.picks }, class: "welcome__act link",
                     aria: { describedby: "welcome_try_#{pick.key}" }, data: { turbo: pick.missing_tools.none? } %>
             </li>
           <% end %>
         </ul>
       <% end %>
 
-      <%= link_to "More agents", agents_recipes_path, class: "welcome__more" %>
+      <%= link_to "More agents", agents_recipes_path, class: "welcome__more link" %>
     </div>
 
     <div class="welcome__beat" id="welcome_ask">
@@ -59,12 +59,12 @@
           <% integrations.each do |integration| %>
             <li class="welcome__row">
               <span class="welcome__tool" id="welcome_connect_<%= integration.key %>"><%= integration_logo(integration) %><%= integration.name %></span>
-              <%= render "connections/connect", integration: integration, described_by: "welcome_connect_#{integration.key}", return_to: new_chat_path, classes: "welcome__act" %>
+              <%= render "connections/connect", integration: integration, described_by: "welcome_connect_#{integration.key}", return_to: new_chat_path, classes: "welcome__act link" %>
             </li>
           <% end %>
         </ul>
       <% end %>
-      <button type="button" class="welcome__more" aria-haspopup="dialog" data-action="dialog#open">More tools</button>
+      <button type="button" class="welcome__more link" aria-haspopup="dialog" data-action="dialog#open">More tools</button>
     </div>
 
     <div class="welcome__beat" id="welcome_decisions">

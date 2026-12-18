@@ -18,7 +18,7 @@
                 <span class="agent-pick__name"><%= connection.display_name %></span><% if connection.broken? %><span class="agent-pick__dot">&nbsp;· </span><span class="agent-uses__broken">Disconnected</span><% elsif connection.signed_in_as.present? %><span class="agent-pick__dot">&nbsp;· </span><%= connection.signed_in_as %><% end %>
               </span>
               <% if connection.broken? %>
-                <%= link_to "Reconnect", connections_path(anchor: "integration_#{connection.integration_key}"), class: "agent-pick__change",
+                <%= link_to "Reconnect", connections_path(anchor: "integration_#{connection.integration_key}"), class: "agent-pick__change link",
                       aria: { label: "Reconnect #{connection.display_name} in Connections" } %>
               <% end %>
             </label>

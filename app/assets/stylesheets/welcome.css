@@ -43,13 +43,9 @@
   }
 
   .welcome__write, .welcome__act, .welcome__more {
-    color: var(--link);
     font-size: var(--text-sm);
     font-weight: 500;
     text-align: start;
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
 
     @media (any-hover: hover) { &:hover { text-decoration-thickness: max(2px, 0.12em); } }
 

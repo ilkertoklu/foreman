@@ -117,11 +117,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--link);
     font-size: var(--text-xs);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
 
     @media (any-hover: hover) { &:hover { text-decoration-thickness: max(2px, 0.12em); } }
 

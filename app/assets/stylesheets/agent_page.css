@@ -124,11 +124,7 @@
   }
 
   .agent-facts__change {
-    color: var(--link);
     font-size: var(--text-xs);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
     white-space: nowrap;
 
     @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
@@ -187,11 +183,7 @@
 
   .agent-facts__renew {
     justify-self: start;
-    color: var(--link);
     font-size: var(--text-xs);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
 
     @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
   }

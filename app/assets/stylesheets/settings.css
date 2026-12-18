@@ -397,11 +397,6 @@
   }
 
   .settings-pages__link {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-
     &[aria-current="page"] {
       color: var(--foreground);
       font-weight: 600;

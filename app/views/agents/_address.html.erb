@@ -14,7 +14,7 @@
       <% end %>
       In these runs from outside, every change waits for your approval. Keep the address private.
     </p>
-    <%= button_to "Renew addresses", agent_token_path(agent), method: :patch, class: "agent-facts__renew",
+    <%= button_to "Renew addresses", agent_token_path(agent), method: :patch, class: "agent-facts__renew link",
           form: { class: "agent-facts__renew-form", data: { turbo_confirm: "The old addresses will stop working. Continue?" } } %>
   </dd>
 </div>

@@ -19,13 +19,13 @@
       </p>
       <nav class="decision__pager" aria-label="Move between decisions">
         <% if previous %>
-          <%= link_to "Previous", decision_view_path(previous, view), class: "decision__step", rel: "prev", title: (shortcut_title("Previous", "K") if single_keys), aria: { keyshortcuts: ("K" if single_keys) }, data: { decisions_target: "previous" } %>
+          <%= link_to "Previous", decision_view_path(previous, view), class: "decision__step link", rel: "prev", title: (shortcut_title("Previous", "K") if single_keys), aria: { keyshortcuts: ("K" if single_keys) }, data: { decisions_target: "previous" } %>
         <% else %>
           <span class="decision__step" aria-hidden="true">Previous</span>
         <% end %>
         <span class="decision__position"><span class="visually-hidden"><%= decision.snoozed? ? "Snoozed decision" : "Decision" %> </span><%= at + 1 %> / <%= pile.size %></span>
         <% if following %>
-          <%= link_to "Next", decision_view_path(following, view), class: "decision__step", rel: "next", title: (shortcut_title("Next", "J") if single_keys), aria: { keyshortcuts: ("J" if single_keys) }, data: { decisions_target: "next" } %>
+          <%= link_to "Next", decision_view_path(following, view), class: "decision__step link", rel: "next", title: (shortcut_title("Next", "J") if single_keys), aria: { keyshortcuts: ("J" if single_keys) }, data: { decisions_target: "next" } %>
         <% else %>
           <span class="decision__step" aria-hidden="true">Next</span>
         <% end %>

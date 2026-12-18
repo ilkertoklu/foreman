@@ -11,7 +11,7 @@
           <li><%= place.title %> · when someone mentions Foreman</li>
         <% end %>
       </ul>
-      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_when_title"), class: "agent-facts__change", aria: { label: "Change when it runs" } if mine %>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_when_title"), class: "agent-facts__change link", aria: { label: "Change when it runs" } if mine %>
     </dd>
   </div>
 
@@ -30,7 +30,7 @@
       <% else %>
         <p>It doesn’t use any tools.</p>
       <% end %>
-      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_uses_title"), class: "agent-facts__change", aria: { label: "Change what it uses" } if mine %>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_uses_title"), class: "agent-facts__change link", aria: { label: "Change what it uses" } if mine %>
     </dd>
   </div>
 
@@ -47,7 +47,7 @@
       <% if (note = agent_instruction_layers_note(agent, viewer: Current.user)) %>
         <p class="agent-facts__note"><%= note %></p>
       <% end %>
-      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_does_title"), class: "agent-facts__change", aria: { label: "Change what it does" } if mine %>
+      <%= link_to "Change", edit_agent_path(agent, anchor: "agent_does_title"), class: "agent-facts__change link", aria: { label: "Change what it does" } if mine %>
     </dd>
   </div>
 
@@ -57,7 +57,7 @@
       <dd>
         <p><%= agent.delivery_summary %>.</p>
         <p class="agent-facts__note"><%= agent.notify_summary %></p>
-        <%= link_to "Change", edit_agent_path(agent, anchor: "agent_result_title"), class: "agent-facts__change", aria: { label: "Change where the result goes" } %>
+        <%= link_to "Change", edit_agent_path(agent, anchor: "agent_result_title"), class: "agent-facts__change link", aria: { label: "Change where the result goes" } %>
       </dd>
     </div>
   <% end %>
@@ -68,7 +68,7 @@
       <p><%= agent.project ? safe_join([ "Everyone in ", link_to(agent.project.name, agent.project) ]) : "Only #{mine ? "you" : agent.creator.name}" %></p>
       <% if mine %>
         <div data-controller="dialog">
-          <button type="button" class="agent-facts__change" data-action="dialog#open" aria-label="Change who sees it">Change</button>
+          <button type="button" class="agent-facts__change link" data-action="dialog#open" aria-label="Change who sees it">Change</button>
           <%= dialog_tag aria: { labelledby: "agent_project_title" } do %>
             <%= render "agents/projects/form", agent: agent, id: "agent_project", title: "Who should see it?", submit: "Save",
                   description: "If you move it to a project, everyone in the project can chat with this agent and read its runs. The agent works with your connections, asks its approvers before making changes, and follows the project’s instructions and document templates." %>

@@ -49,11 +49,7 @@
   .sources__link {
     min-inline-size: 0;
     overflow: hidden;
-    color: var(--link);
     font-size: var(--text-sm);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
     text-overflow: ellipsis;
     white-space: nowrap;
 
@@ -80,10 +76,6 @@
   }
 
   .sources__fork {
-    color: var(--link);
     font-size: var(--text-sm);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
   }
 }

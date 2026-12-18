@@ -23,6 +23,6 @@
   <% end %>
 
   <footer class="auth__footer">
-    <div>No code? <%= button_to "Send a new code", session_path, params: { email_address: pending_email_address }, class: "auth__link", form_class: "auth__inline" %> or <%= link_to "use a different email", new_session_path, class: "link" %>.</div>
+    <div>No code? <%= button_to "Send a new code", session_path, params: { email_address: pending_email_address }, class: "auth__link link", form_class: "auth__inline" %> or <%= link_to "use a different email", new_session_path, class: "link" %>.</div>
   </footer>
 <% end %>

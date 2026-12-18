@@ -9,7 +9,7 @@
   <div class="instructions__under">
     <p class="instructions__start" data-instructions-target="start" <%= tag.attributes(hidden: length.positive?) %>>
       <%= starter_hint %>
-      <button type="button" class="instructions__starter" data-action="instructions#start">Add these headings</button>
+      <button type="button" class="instructions__starter link" data-action="instructions#start">Add these headings</button>
     </p>
     <span class="instructions__count" id="<%= id %>_count">
       <progress class="progress instructions__meter" max="<%= limit %>" value="<%= length %>" aria-hidden="true" data-instructions-target="meter"></progress>

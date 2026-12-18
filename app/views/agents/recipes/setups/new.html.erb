@@ -95,7 +95,7 @@
 
     <footer class="agent-recipe__foot">
       <p class="agent-recipe__aside">
-        <%= form.button "Edit the details", type: :submit, formaction: agents_recipe_draft_path(setup.key), formnovalidate: true, class: "agent-recipe__details", id: "recipe_details" %>
+        <%= form.button "Edit the details", type: :submit, formaction: agents_recipe_draft_path(setup.key), formnovalidate: true, class: "agent-recipe__details link", id: "recipe_details" %>
         <% if (rate = credits_per_answer(@agent.chat_model)) %>
           <span class="agent-recipe__cost"><%= rate %></span>
         <% end %>

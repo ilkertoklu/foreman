@@ -14,7 +14,7 @@
     </summary>
     <ol class="sources__list">
       <% sources.each do |source| %>
-        <li><%= link_to source_label(source), source.url, class: "sources__link", title: source.url, target: "_blank", rel: "noopener noreferrer" %></li>
+        <li><%= link_to source_label(source), source.url, class: "sources__link link", title: source.url, target: "_blank", rel: "noopener noreferrer" %></li>
       <% end %>
     </ol>
   </details>
@@ -23,7 +23,7 @@
   <footer class="sources sources--withheld">
     <p class="sources__note">Answered with <%= message.chat.creator.name %>’s sources. Only they can see the tool results and links.</p>
     <% if (fork = viewer && message.fork_by(viewer)) %>
-      <%= link_to "You asked with your own sources", chat_path(fork), class: "sources__fork" %>
+      <%= link_to "You asked with your own sources", chat_path(fork), class: "sources__fork link" %>
     <% elsif message.chat.conversation? %>
       <%= button_to "Ask again with my sources", chat_forks_path(message.chat, message_id: message.id), class: "btn btn--outline btn--sm", form_class: "sources__fork-form" %>
     <% end %>

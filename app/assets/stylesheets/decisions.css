@@ -82,11 +82,6 @@
   }
 
   .decision__step {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-
     &:not([href]) {
       color: var(--muted-foreground);
       text-decoration: none;

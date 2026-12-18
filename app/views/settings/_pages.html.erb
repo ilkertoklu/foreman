@@ -8,7 +8,7 @@
         <% if page.key == current.key %>
           <span class="settings-pages__link" aria-current="page"><%= page.name %></span>
         <% else %>
-          <%= link_to page.name, page.path, class: "settings-pages__link" %>
+          <%= link_to page.name, page.path, class: "settings-pages__link link" %>
         <% end %>
       <% end %>
     </p>

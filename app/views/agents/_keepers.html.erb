@@ -14,7 +14,7 @@
     <% end %>
     <p class="agent-facts__note">They decide in Decisions on the changes the agent asks about, and they read its runs. Once one of them decides, the decision leaves everyone else’s list.</p>
     <div data-controller="dialog">
-      <button type="button" class="agent-facts__change" data-action="dialog#open" aria-label="Change approvers">Change</button>
+      <button type="button" class="agent-facts__change link" data-action="dialog#open" aria-label="Change approvers">Change</button>
       <%= dialog_tag aria: { labelledby: "keepers_dialog_title" } do %>
         <%= form_with url: agent_keepers_path(agent), method: :patch, scope: :keepers, class: "dialog__content" do |form| %>
           <header class="dialog__header">

@@ -55,11 +55,7 @@
   .instructions__starter {
     padding: 0;
     border: 0;
-    color: var(--link);
     line-height: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
 
     &:focus-visible {
       outline: 2px solid var(--ring);

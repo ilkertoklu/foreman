@@ -27,11 +27,7 @@
   }
 
   .agent-start__example {
-    color: var(--link);
     text-align: start;
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
     text-wrap: pretty;
 
     @media (pointer: coarse) { padding-block: var(--space-2); }
@@ -357,11 +353,6 @@
   }
 
   .agent-recipe__details {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-
     @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
   }
 
