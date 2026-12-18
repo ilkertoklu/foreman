@@ -1,9 +1,9 @@
 <%# locals: (url:, scope:, placeholder:, picks_model: false, model: nil, effort: nil, permission_mode: nil, project: nil, starting: false, error: nil, content: nil, stop_url: nil, web_search: nil, chat: nil, focus_on_arrival: true, run_url: nil, prefix: "composer") -%>
 <% composer = Chat::Composer.new(Current.user, chat: chat, picks_model: picks_model, model: model, permission_mode: permission_mode, starting: starting, web_search: web_search) %>
-<%= form_with url: url, scope: scope, multipart: true, class: "composer",
-      data: { controller: "composer attachments dictation web-search composer-menu command-menu", composer_focus_on_arrival_value: focus_on_arrival, attachments_dragging_class: "composer--dragging", attachments_unsupported_value: Upload::UNSUPPORTED,
+<%= form_with url: url, scope: scope, multipart: true, id: "#{prefix}_form", class: "composer",
+      data: { **begun_work_data, controller: "composer attachments dictation web-search composer-menu command-menu keep-begun-work", composer_focus_on_arrival_value: focus_on_arrival, attachments_dragging_class: "composer--dragging", attachments_unsupported_value: Upload::UNSUPPORTED,
               command_menu_position_value: "{label}, {position} of {count}.",
-              action: "submit->composer#sent chat-panel:reach@window->composer#reach keydown->composer#submitOnEnter dragover->attachments#dragOver dragleave->attachments#dragLeave drop->attachments#drop" } do |form| %>
+              action: token_list(begun_work_data[:action], "submit->composer#sent chat-panel:reach@window->composer#reach keydown->composer#submitOnEnter dragover->attachments#dragOver dragleave->attachments#dragLeave drop->attachments#drop") } do |form| %>
   <div class="composer__box">
     <p class="composer__error" role="alert" data-attachments-target="error" <%= tag.attributes(hidden: !error) %>>
       <%= icon :circle_alert %> <span data-attachments-target="errorMessage"><%= error %></span>

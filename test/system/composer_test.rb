@@ -271,6 +271,22 @@ class ComposerTest < ApplicationSystemTestCase
     assert_selector "#{REPLY_BOX}:focus"
   end
 
+  test "a reply begun in a chat, with its files, stays through the person's own change that reloads the chat" do
+    amy = users(:amy_acme)
+    chat = amy.chats.start("Summarize the quotes", model: ChatModel.default_for(amy)).tap { respond(it) }
+
+    visit chat_path(chat)
+    find(REPLY_BOX).fill_in with: "Which one is the biggest?"
+    find(".composer input[type=file][multiple]", visible: :all).attach_file(file_fixture("invoice.pdf").to_s)
+
+    open_jump_panel_menu_of "Summarize the quotes"
+    click_on "Pin"
+    assert_text "Pinned the chat."
+
+    assert_field with: "Which one is the biggest?"
+    assert_selector ".composer__files .file-chip", text: "invoice.pdf"
+  end
+
   test "the caret waits after the words the box opens with, whether the box takes the cursor on arrival or the person tabs in" do
     visit agents_recipes_path
     assert_selector "#{REPLY_BOX}:focus"
