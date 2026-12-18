@@ -230,6 +230,16 @@ class JumpPanelTest < ApplicationSystemTestCase
     assert_selector "#jump_panel .jump-panel__action:focus"
   end
 
+  test "the page behind the panel stays out of reach when the person's own change from the panel refreshes it" do
+    visit chat_path(@chat)
+    open_jump_panel_menu_of "Refund policy"
+    click_on "Pin"
+    assert_text "Pinned the chat."
+
+    assert_selector "#jump_panel:popover-open[role=dialog][aria-modal=true]"
+    assert_selector ".desk__page[inert]", visible: :all
+  end
+
   test "a row's menu stays under its button when the list it sits in arrives behind it" do
     agents(:daily_summary).pin_by(@amy)
     show_only_agents

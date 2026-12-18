@@ -265,6 +265,9 @@ class ComposerTest < ApplicationSystemTestCase
     click_on "Pin"
     assert_text "Pinned the chat."
     assert_no_selector "#{REPLY_BOX}:focus"
+    page.send_keys :escape
+    assert_no_selector "#jump_panel:popover-open"
+    assert_no_selector "#{REPLY_BOX}:focus"
 
     find(REPLY_BOX).send_keys("Which one is the biggest?", :enter)
     assert_selector ".message--user", text: "Which one is the biggest?"

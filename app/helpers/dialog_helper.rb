@@ -9,6 +9,6 @@ module DialogHelper
     tag.div(**options, class: class_names("drawer", options[:class]), popover: "",
       data: { **data, controller: token_list("drawer", data[:controller]),
               action: token_list(data[:action], "beforetoggle->drawer#beforeToggle toggle->drawer#toggled keydown->drawer#closeOnTabbingOut",
-                "turbo:before-cache@document->drawer#close resize@window->drawer#closeWithoutButton") }, &block)
+                "turbo:before-cache@document->drawer#close resize@window->drawer#closeWithoutButton turbo:before-morph-attribute@document->drawer#keepSheltered") }, &block)
   end
 end

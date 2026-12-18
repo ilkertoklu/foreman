@@ -31,6 +31,13 @@ export default class extends Controller {
     }
   }
 
+  keepSheltered(event) {
+    const { target, detail: { attributeName } } = event
+    const pageBehind = attributeName === "inert" && this.#inerted.includes(target)
+    const modalMark = target === this.element && this.#role !== undefined && [ "role", "aria-modal" ].includes(attributeName)
+    if (pageBehind || modalMark) event.preventDefault()
+  }
+
   closeOnTabbingOut(event) {
     if (event.key !== "Tab" || !this.element.matches(":popover-open")) return
 
