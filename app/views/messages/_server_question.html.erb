@@ -31,7 +31,7 @@
         <p class="question__hint"><%= field.description %></p>
       <% end %>
     <% elsif answering %>
-      <%= form_with url: answer_path, id: answer_form, class: "server-question__fields" do |form| %>
+      <%= form_with url: answer_path, id: answer_form, class: "server-question__fields", data: begun_work_data do |form| %>
         <%= hidden_field_tag :question_id, question.id, id: nil %>
         <%= render partial: "messages/server_question/field", collection: question.fields, locals: { tool_call: tool_call } %>
       <% end %>

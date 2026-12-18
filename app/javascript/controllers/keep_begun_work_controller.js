@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { edited } from "helpers/form_helpers"
 
 export default class extends Controller {
   static targets = [ "work" ]
@@ -12,15 +13,11 @@ export default class extends Controller {
     for (const work of this.workTargets.filter(begun)) {
       const twin = newBody.querySelector(`#${CSS.escape(work.id)}`)
       if (twin && work.open) twin.open = true
-      else if (twin && edited(work)) twin.value = work.value
+      else if (twin && work.matches("textarea")) twin.value = work.value
     }
   }
 }
 
 function begun(work) {
-  return work.open || edited(work) || [ ...work.querySelectorAll("textarea") ].some(edited)
-}
-
-function edited(field) {
-  return field.value !== field.defaultValue
+  return work.open || edited(work)
 }

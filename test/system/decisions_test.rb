@@ -137,6 +137,35 @@ class DecisionsTest < ApplicationSystemTestCase
     end
   end
 
+  test "an answer begun to a connection's question stays through a refresh" do
+    fake_tools.asking("open_invoice", "Opens an invoice.", { "invoice" => {
+      mode: "form", message: "Which invoice should I open?",
+      requestedSchema: { type: "object", properties: {
+        number: { type: "integer", title: "Invoice number" }, urgent: { type: "boolean", title: "Urgent" },
+        currency: { type: "string", title: "Currency", enum: %w[ usd eur ] }, labels: { type: "array", title: "Labels", items: { type: "string", enum: %w[ refund invoice ] } }
+      } }
+    } }, title: "Open invoice") { "Opened." }
+    stub_replies tool_call(:fake_tools_open_invoice), "OK."
+    question = @dana.chats.start("Open the invoice", model: ChatModel.default_for(@dana)).tap { respond(it) }.undecided_tool_calls.sole
+
+    visit decisions_path(selected: question.id)
+    fill_in "Invoice number", with: "42"
+    check "Urgent"
+    select "eur", from: "Currency"
+    check "refund"
+    find(".server-question__fields").click
+
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Open one more ticket", body: "Note"), "OK."
+    respond agents(:weekly_report).run_later
+    deliver Turbo::StreamsChannel.turbo_stream_refresh_tag
+    assert_selector ".decision-row", count: 5
+
+    assert_field "Invoice number", with: "42"
+    assert_checked_field "Urgent"
+    assert_select "Currency", selected: "eur"
+    assert_checked_field "refund"
+  end
+
   test "a draft on an empty Decisions holds off a decision arriving until it is cleared" do
     chats(:support_tickets_run, :weekly_report_run).each(&:destroy!)
     visit decisions_path
