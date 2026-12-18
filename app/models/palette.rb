@@ -1,5 +1,5 @@
-# Colours that leave the stylesheets (the browser's bar, e-mail) are read from the stylesheet's own tokens and
-# its places' backgrounds, so the palette is changed in one place.
+# E-mails and the browser's theme-color can't read CSS, so their colours come from the stylesheet's tokens
+# rather than a second copy kept here.
 class Palette
   STYLESHEET = Rails.root.join("app/assets/stylesheets/_global.css")
   SCHEMES = %w[ light dark ].freeze
