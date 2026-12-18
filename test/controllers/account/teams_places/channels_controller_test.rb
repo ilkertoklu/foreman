@@ -44,4 +44,17 @@ class Account::TeamsPlaces::ChannelsControllerTest < ActionDispatch::Integration
 
     assert_select "a[href=?]", connections_path(service: "microsoft"), "Connect Microsoft 365"
   end
+
+  test "members can't give a channel to an agent or take one back" do
+    channel = @place.channels.create!(channel_id: "19:d@thread.tacv2", name: "Support › General", agent: @agent)
+    sign_in_as identities(:mike)
+
+    post account_teams_place_channels_path, params: { channel: { channel: "T1|19:e@thread.tacv2|Support › Billing", agent_id: @agent.id } }
+    assert_response :forbidden
+
+    delete account_teams_place_channel_path(channel)
+    assert_response :forbidden
+
+    assert_equal [ channel ], @place.channels.reload
+  end
 end
