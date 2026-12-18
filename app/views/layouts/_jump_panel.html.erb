@@ -2,9 +2,9 @@
 <%= drawer_tag id: "jump_panel", class: "jump-panel", role: "dialog", aria: { label: "Search or jump to" },
       data: { jump_panel_target: "panel", controller: "list-filter", list_filter_filtering_class: "jump-panel--searching", action: "keydown@window->jump-panel#typeIntoSearch:capture turbo:morph@document->list-filter#filter" } do %>
   <%= turbo_stream_from Current.user, :decisions, channel: DecisionStreamChannel,
-    data: { controller: "stream-catch-up", stream_catch_up_shown_value: Current.user.decisions_waiting_count } %>
+    data: { controller: "stream-catch-up", stream_catch_up_shown_value: decisions_waiting_count } %>
   <%= turbo_stream_from Current.user, :navigation_names, channel: NavigationNamesChannel,
-    data: { controller: "stream-catch-up", stream_catch_up_shown_value: Current.user.navigation_names_version } %>
+    data: { controller: "stream-catch-up", stream_catch_up_shown_value: jump_panel.navigation_names_version } %>
 
   <div class="jump-panel__sheet">
     <header class="jump-panel__head">

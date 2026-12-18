@@ -1,4 +1,8 @@
 module DecisionsHelper
+  def decisions_waiting_count
+    @decisions_waiting_count ||= Current.user.decisions_waiting_count
+  end
+
   def decisions_waiting_sentence(queue)
     waiting, snoozed = queue.now.size, queue.snoozed.size
     later = "#{pluralize(snoozed, "snoozed decision")} will come back when the snooze ends." if snoozed.positive?

@@ -28,4 +28,24 @@ class JumpPanelsControllerTest < ActionDispatch::IntegrationTest
       assert_nil edit.first["title"]
     end
   end
+
+  test "a page counts the decisions waiting once and names the side panel's projects and agents from the rows it loads" do
+    [ "all", "agents", "chats" ].each do |view|
+      cookies[:sidebar_view] = view
+      queries = queries_during { get agents_path }
+
+      assert_equal 1, queries.count { it.include?("decision_snoozes") }, "in the #{view} view"
+      assert_equal (view == "chats" ? 1 : 0), queries.count { it.match?(/SELECT "agents"."id", "agents"."name"/) }, "in the #{view} view"
+      assert_empty queries.grep(/SELECT "projects"."id", "projects"."name"/), "in the #{view} view"
+      assert_select "[data-controller=stream-catch-up][data-stream-catch-up-shown-value=?]", @amy.navigation_names_version
+    end
+  end
+
+  private
+    def queries_during(&)
+      queries = []
+      collect = ->(*, payload) { queries << payload[:sql] unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
+      ActiveSupport::Notifications.subscribed(collect, "sql.active_record", &)
+      queries
+    end
 end

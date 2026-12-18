@@ -8,7 +8,7 @@
       <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place" %>
     <% else %>
       <%= nav_link_to decisions_path, place: "decisions", class: "bar__place", title: (shortcut_title("Decisions", %w[ G D ]) if single_keys) do %>
-        Decisions <%= render "decisions/count", count: Current.user.decisions_waiting_count %>
+        Decisions <%= render "decisions/count", count: decisions_waiting_count %>
       <% end %>
       <%= nav_link_to "Chats", chats_path, place: "chats", class: "bar__place", title: (shortcut_title("Chats", %w[ G C ]) if single_keys) %>
       <%= nav_link_to "Agents", agents_path, place: "agents", class: "bar__place", title: (shortcut_title("Agents", %w[ G A ]) if single_keys) %>

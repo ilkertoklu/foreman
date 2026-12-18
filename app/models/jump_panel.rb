@@ -65,6 +65,10 @@ class JumpPanel
     @agents ||= user.accessible_agents.where.not(id: pinned_agents.map(&:id)).includes(:pause, :last_run, :project).sort_by { [ waiting_on_you?(it) ? 0 : 1, -last_ran_at(it).to_i, it.name ] }
   end
 
+  def navigation_names_version
+    user.navigation_names_version(projects: projects, agents: (view == "chats" ? user.accessible_agents : [ *pinned_agents, *agents ]))
+  end
+
   def waiting_on_you?(agent)
     (@waiting_agent_ids ||= user.waiting_agent_ids).include?(agent.id)
   end
