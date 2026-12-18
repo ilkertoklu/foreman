@@ -4,6 +4,7 @@ module Agent::Face
   PITCH = 24
 
   WORK = { search: :searching, read: :reading, write: :typing }.freeze
+  LIST_STATES = { waiting: :expecting, running: :pondering, failed: :failed, quiet: :calm, paused: :paused }.freeze
   WRITES = %w[ create write draft compose add update append insert edit save send post reply upload remember ].freeze
 
   extend self
@@ -41,12 +42,7 @@ module Agent::Face
   end
 
   def of_agent(agent, waiting_on_you:)
-    if agent.paused? then :paused
-    elsif waiting_on_you then :expecting
-    elsif agent.last_run&.responding? then :pondering
-    elsif agent.last_run&.failed? then :failed
-    else :calm
-    end
+    LIST_STATES.fetch(agent.list_state(waiting_on_you: waiting_on_you))
   end
 
   private
