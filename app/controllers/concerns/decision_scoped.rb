@@ -27,9 +27,9 @@ module DecisionScoped
       !@chat.accessible_to?(Current.user)
     end
 
-    def respond_to_decision(**toast)
+    def respond_to_decision(decided = nil, **toast)
       if request.format.turbo_stream? && deciding_on_the_chat_page?
-        render "chats/decided", locals: { toast: toast }
+        render "chats/decided", locals: { message: decided&.message, toast: toast }
       else
         redirect_back_or_to @chat, **toast
       end

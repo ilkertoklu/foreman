@@ -1,4 +1,8 @@
-<%# locals: (toast:) -%>
-<% toast.each do |type, message| %>
-  <%= turbo_stream.append "toaster", partial: "layouts/toast", locals: { type:, message: } %>
+<%# locals: (message:, toast:) -%>
+<% if message %>
+  <%= turbo_stream_action_tag :replace, target: message, method: :morph, data: { sent_at: SendOrder.now },
+        template: render(message_partial_for(message, Current.user), message: message, viewer: Current.user) %>
+<% end %>
+<% toast.each do |type, text| %>
+  <%= turbo_stream.append "toaster", partial: "layouts/toast", locals: { type:, message: text } %>
 <% end %>

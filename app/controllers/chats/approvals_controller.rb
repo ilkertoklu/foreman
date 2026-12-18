@@ -7,7 +7,7 @@ class Chats::ApprovalsController < ApplicationController
     if tool_call && whole_chat_approval_not_offered?(tool_call)
       head :forbidden
     elsif tool_call && @chat.decide(tool_call, approved: true, in_chat: in_chat?, by: Current.user, draft: params[:draft])
-      respond_to_decision
+      respond_to_decision tool_call
     else
       respond_to_decision notice: "Someone has already decided on this action."
     end

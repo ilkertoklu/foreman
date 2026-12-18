@@ -60,6 +60,15 @@ class Chats::AnswersControllerTest < ActionDispatch::IntegrationTest
     assert_match "The person chose option 1", @chat.messages.where(role: "tool").sole.content
   end
 
+  test "an answer given on the chat page comes back with the question's message as answered" do
+    post chat_tool_call_answer_path(@chat, @tool_call), params: { choice: "2" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml", "Referer" => chat_url(@chat) }
+
+    assert_select "turbo-stream[action=replace][method=morph][target=?][data-sent-at]", dom_id(@tool_call.message) do
+      assert_select "template .question", count: 0
+    end
+  end
+
   test "an empty answer asks for one" do
     post chat_tool_call_answer_path(@chat, @tool_call), params: { text: " " }
 

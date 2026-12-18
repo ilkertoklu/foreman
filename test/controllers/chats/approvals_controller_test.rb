@@ -187,7 +187,7 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "denied", tool_call.reload.approval
   end
 
-  test "a decision made on the chat page is answered in place, leaving the card to its live update, so the page doesn't reload under the next one" do
+  test "a decision made on the chat page is answered in place with the card as decided, without waiting for the live update" do
     tool_call = @chat.undecided_tool_calls.sole
 
     post chat_tool_call_approval_path(@chat, tool_call), headers: from_a_page(chat_url(@chat))
@@ -195,6 +195,11 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_equal "approved", tool_call.reload.approval
+    assert_select "turbo-stream[action=replace][method=morph][target=?][data-sent-at]", dom_id(tool_call.message) do
+      assert_select "template .approval--signed .approval__status", /Approved/
+      assert_select "template .approval form", count: 0
+    end
+    assert_select "turbo-stream[target=toaster]", count: 0
   end
 
   test "a decision already made, sent again from the chat page, says so in place" do
