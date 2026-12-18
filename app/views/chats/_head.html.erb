@@ -14,7 +14,7 @@
         <% end %>
       </h1>
     </div>
-    <%= render "layouts/side_panel_toggle", panel: "chat_panel", label: "Side chats and details", text: "Details", open: panel_open if panel %>
+    <%= render "layouts/side_panel_toggle", panel: "chat_panel", label: "Show side chats and details", text: "Details", open: panel_open if panel %>
   <% else %>
     <h1 class="sheet__title"><%= render "chats/title", chat: chat %></h1>
   <% end %>

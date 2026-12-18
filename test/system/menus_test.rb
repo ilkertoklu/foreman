@@ -43,7 +43,7 @@ class MenusTest < ApplicationSystemTestCase
     amy = users(:amy_acme)
     chat = amy.chats.start("Refund policy", model: ChatModel.default_for(amy))
     visit chat_path(chat)
-    click_on "Side chats and details"
+    click_on "Show side chats and details"
     assert_button "Hide the panel", focused: true
     assert_selector "#chat_panel_details turbo-frame[complete]", visible: :all
 

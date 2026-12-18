@@ -23,7 +23,7 @@
     </button>
     <%= render "layouts/bar/credit", usage: Current.user.credit_usage if Foreman.billing? && !Current.user.guest? %>
     <div data-controller="dropdown">
-      <button type="button" class="bar__person" popovertarget="user-menu" data-dropdown-target="trigger" aria-label="<%= Current.user.name %>, <%= Current.account.name %>" title="Account menu">
+      <button type="button" class="bar__person" popovertarget="user-menu" data-dropdown-target="trigger" aria-label="<%= Current.user.name %>, <%= Current.account.name %>" title="Open account menu">
         <span class="avatar" aria-hidden="true"><%= Current.user.initials %></span>
       </button>
       <%= menu_tag id: "user-menu", class: "bar__menu" do %>

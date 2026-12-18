@@ -55,6 +55,9 @@ export default class extends Controller {
   }
 
   #press(pressed) {
-    this.buttonTargets.forEach(button => button.setAttribute("aria-pressed", pressed))
+    this.buttonTargets.forEach(button => {
+      button.setAttribute("aria-pressed", pressed)
+      if (button.title) button.title = pressed ? button.dataset.onLabel : button.dataset.label
+    })
   }
 }

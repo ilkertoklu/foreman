@@ -222,6 +222,19 @@ class ComposerTest < ApplicationSystemTestCase
     page.current_window.resize_to(1440, 900)
   end
 
+  test "the mic's tooltip says what pressing it does, while it listens too" do
+    page.driver.browser.evaluate_on_new_document <<~JS
+      window.SpeechRecognition = class { start() {} stop() { this.onend() } abort() {} }
+    JS
+    visit new_chat_path
+
+    find(".composer__mic[title=Dictate][aria-pressed=false]").click
+    assert_selector ".composer__mic[title='Stop dictating'][aria-pressed=true]"
+
+    find(".composer__mic").click
+    assert_selector ".composer__mic[title=Dictate][aria-pressed=false]"
+  end
+
   test "asking for an agent writes the request into the box, and pressing again takes it back" do
     visit new_chat_path(welcome: true)
 

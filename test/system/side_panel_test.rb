@@ -12,7 +12,7 @@ class SidePanelTest < ApplicationSystemTestCase
     visit chat_path(chat)
 
     assert_no_selector "#chat_panel", visible: true
-    click_on "Side chats and details"
+    click_on "Show side chats and details"
     within("#chat_panel") do
       assert_selector "[role=tab][aria-selected=true]", text: "Details"
       assert_selector "dd", text: "None, so only you can see it"
@@ -41,7 +41,7 @@ class SidePanelTest < ApplicationSystemTestCase
     page.current_window.resize_to 390, 844
     visit chat_path(chat)
 
-    click_on "Side chats and details"
+    click_on "Show side chats and details"
     assert_selector "#chat_panel:popover-open", text: "Sample Model"
     assert_no_button "Hide the panel"
     assert_eventually("The panel doesn't rise to cover the chat") do
@@ -52,7 +52,7 @@ class SidePanelTest < ApplicationSystemTestCase
 
     within("#chat_panel") { click_on "Close" }
     assert_no_selector "#chat_panel:popover-open"
-    assert_button "Side chats and details", focused: true
+    assert_button "Show side chats and details", focused: true
 
     find("body").send_keys("]")
     assert_selector "#chat_panel:popover-open"
@@ -65,7 +65,7 @@ class SidePanelTest < ApplicationSystemTestCase
     chat = chats(:greeting)
     page.current_window.resize_to 1440, 900
     visit chat_path(chat)
-    click_on "Side chats and details"
+    click_on "Show side chats and details"
     click_on "Side chats"
 
     within("#chat_panel") do
