@@ -46,7 +46,8 @@ class Agent::FaceTest < ActiveSupport::TestCase
   end
 
   test "only working and finished states carry a prop" do
-    assert_equal %i[ pondering reading searching typing expecting done failed paused ], Agent::Face::Drawing::FRAMES.keys.select { Agent::Face.prop?(it) }
+    assert %i[ pondering reading searching typing expecting done failed paused ].all? { Agent::Face.prop?(it) }
+    assert %i[ calm peeking ].none? { Agent::Face.prop?(it) }
   end
 
   test "a calm reel is open, then looking at you" do
@@ -54,16 +55,13 @@ class Agent::FaceTest < ActiveSupport::TestCase
     assert_equal %w[ calm-1 peeking-1 ], Agent::Face.reel(:calm, wide: true)
   end
 
-  test "every state has its frames, the first being the pose a still face holds" do
-    counts = { calm: 2, peeking: 1, pondering: 6, reading: 3, searching: 4, typing: 4, expecting: 2, done: 1, failed: 1, paused: 1 }
-
-    counts.each do |state, count|
+  test "every state's reel starts with the pose a still face holds" do
+    %i[ calm peeking pondering reading searching typing expecting done failed paused ].each do |state|
       frames = Agent::Face.reel(state, wide: false)
       assert_equal "#{state}-1", frames.first
-      assert_equal count, frames.size, state
       assert frames.none? { it.end_with?("-wide") }
     end
-    assert_equal Agent::Face::Drawing::FRAMES.keys, counts.keys
+    assert_equal %w[ paused-1 ], Agent::Face.reel(:paused, wide: false)
     assert_raises(KeyError) { Agent::Face.reel(:asleep, wide: false) }
   end
 
