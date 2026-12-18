@@ -47,7 +47,7 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
     assert_not wait.question?
   end
 
-  test "an agent's run waits on the question: its face expects, its card waits, its keepers are emailed" do
+  test "an agent's run waits on the question: its face expects, its card waits, its approvers are emailed" do
     agent = agents(:daily_summary)
     agent.update!(connection_ids: [ @connection.id ])
     stub_replies tool_call(:fake_tools_open_invoice), "OK."

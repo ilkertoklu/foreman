@@ -41,9 +41,9 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
     assert_includes @agent.run_followers, @mike
   end
 
-  test "reading is all a teammate does: what a run waits on stays with the agent's keepers" do
+  test "reading is all a teammate does: what a run waits on stays with the agent's approvers" do
     share_the_daily_summary_in_the_budget_project
-    keeper, teammate = users(:dana_globex, :zoe_globex)
+    approver, teammate = users(:dana_globex, :zoe_globex)
     agents(:support_tickets).update!(project: projects(:globex_hq))
     run = chats(:support_tickets_run)
 
@@ -52,10 +52,10 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
     assert_not run.awaiting_decision_from?(teammate)
     assert_not_includes teammate.decidable_chats, run
     assert_empty teammate.pending_decisions
-    assert_includes keeper.pending_decisions, ruby_llm_tool_calls(:support_tickets_run)
+    assert_includes approver.pending_decisions, ruby_llm_tool_calls(:support_tickets_run)
   end
 
-  test "a run that waits on no one still tells its keeper the decision is theirs and a reader that it asks first" do
+  test "a run that waits on no one still tells its approver the decision is theirs and a reader that it asks first" do
     share_the_daily_summary_in_the_budget_project
     streams = [ @amy, @mike ].index_with do |follower|
       capture_turbo_stream_broadcasts([ @agent, :runs, follower ]) { @agent.run_later.broadcast_run }
@@ -95,7 +95,7 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
     assert agent.runs_visible_to?(@amy)
   end
 
-  test "a personal agent's runs and chats stay with its creator and keepers" do
+  test "a personal agent's runs and chats stay with its creator and approvers" do
     share_the_daily_summary_in_the_budget_project
     @agent.update!(project: nil)
     run = @agent.run_later

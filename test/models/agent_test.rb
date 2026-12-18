@@ -526,7 +526,7 @@ class AgentTest < ActiveSupport::TestCase
     assert_equal "schedule", agents(:daily_summary).preselected_trigger_choice
   end
 
-  test "in a teammate's agent chat every change waits for the agent's keepers, whatever the chat allows" do
+  test "in a teammate's agent chat every change waits for the agent's approvers, whatever the chat allows" do
     @agent.update!(connection_ids: [ connect_fake_tools(@amy).id ], project: projects(:budget))
     stub_replies tool_call(:fake_tools_create_ticket, title: "New", body: "Note"), "OK."
 

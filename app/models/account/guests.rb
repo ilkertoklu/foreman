@@ -21,7 +21,7 @@ module Account::Guests
       return if user.persisted? && !user.deactivated? && !user.guest?
 
       transaction do
-        Agent.kept_by(user).find_each { it.release(user) } unless user.new_record? || user.guest?
+        Agent.with_approver(user).find_each { it.remove_approver(user) } unless user.new_record? || user.guest?
         user.update!(role: :guest, deactivated_at: nil, name: user.name.presence || identity.last_used_name || name_from(identity.email_address))
         to.let_in(user)
       end

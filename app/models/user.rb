@@ -8,7 +8,7 @@ class User < ApplicationRecord
   has_one :phone, dependent: :destroy
   has_many :document_templates, as: :owner, dependent: :destroy
   has_many :agents, foreign_key: :creator_id, dependent: :destroy, inverse_of: :creator
-  has_many :keeperships, class_name: "Agent::Keeper", dependent: :delete_all
+  has_many :approverships, class_name: "Agent::Approver", dependent: :delete_all
   has_many :agent_pins, class_name: "Agent::Pin", dependent: :delete_all
   has_many :projects, foreign_key: :creator_id, inverse_of: :creator
   has_many :decision_snoozes, class_name: "Decision::Snooze", dependent: :delete_all

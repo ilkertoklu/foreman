@@ -180,21 +180,21 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
     assert_empty card.css("form, button, textarea")
   end
 
-  test "a run's question reaches the keeper who answers it drawn for them, with its answers, and everyone else quiet" do
+  test "a run's question reaches the approver who answers it drawn for them, with its answers, and everyone else quiet" do
     mike = users(:mike_acme)
     agent = agents(:daily_summary)
-    agent.keep_by [ mike ]
+    agent.update_approvers [ mike ]
     stub_replies tool_call(:ask_person, **QUESTION), "OK."
     run = agent.run_later
 
     shared = capture_turbo_stream_broadcasts([ run, :messages ]) do
-      @kept = capture_turbo_stream_broadcasts([ run, :messages, mike ]) { respond(run) }
+      @approver_view = capture_turbo_stream_broadcasts([ run, :messages, mike ]) { respond(run) }
     end
 
     messages = ->(streams) { streams.reverse.find { it["action"] == "replace" && it["target"] == "messages" } }
-    kept = Nokogiri::HTML5.fragment(messages.(@kept).to_html)
-    assert_equal "A question for you", kept.at_css(".question:not(.approval--others) .approval__status").text
-    assert_equal 3, kept.css(".question form[action$='/answer'] button.question__option").size
+    approver_view = Nokogiri::HTML5.fragment(messages.(@approver_view).to_html)
+    assert_equal "A question for you", approver_view.at_css(".question:not(.approval--others) .approval__status").text
+    assert_equal 3, approver_view.css(".question form[action$='/answer'] button.question__option").size
 
     everyone = Nokogiri::HTML5.fragment(messages.(shared).to_html)
     assert_equal "Waiting for Mike Davis to answer", everyone.at_css(".question.approval--others .approval__status").text
@@ -202,10 +202,10 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
     assert_includes messages.(shared)["data-withheld-from"].split, mike.id.to_s
   end
 
-  test "once one keeper answers, the card stops asking anyone at once, not when the run's next answer ends" do
+  test "once one approver answers, the card stops asking anyone at once, not when the run's next answer ends" do
     mike = users(:mike_acme)
     agent = agents(:daily_summary)
-    agent.keep_by [ @user, mike ]
+    agent.update_approvers [ @user, mike ]
     stub_replies tool_call(:ask_person, **QUESTION), "OK."
     run = agent.run_later
     respond(run)
@@ -215,7 +215,7 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
 
     card = shared.reverse.find { it["target"] == ActionView::RecordIdentifier.dom_id(question.message) }
     assert card, "the question's message is drawn again as it's answered"
-    assert_nil card["data-withheld-from"], "no one has anything left to answer, so the other keeper's page takes this copy"
+    assert_nil card["data-withheld-from"], "no one has anything left to answer, so the other approver's page takes this copy"
     assert_empty Nokogiri::HTML5.fragment(card.to_html).css(".question")
   end
 
@@ -252,25 +252,25 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
     assert_includes last_to(shared, announcement).to_html, "A question is waiting for Amy Young to answer."
   end
 
-  test "a run's waiting line asks the keeper who answers to act, on their own stream, and tells everyone else whose answer it waits on" do
+  test "a run's waiting line asks the approver who answers to act, on their own stream, and tells everyone else whose answer it waits on" do
     mike = users(:mike_acme)
     agent = agents(:daily_summary)
-    agent.keep_by [ mike ]
+    agent.update_approvers [ mike ]
     stub_replies tool_call(:ask_person, **QUESTION), "OK."
     run = agent.run_later
 
     shared = capture_turbo_stream_broadcasts([ run, :messages ]) do
-      @kept = capture_turbo_stream_broadcasts([ run, :messages, mike ]) do
+      @approver_view = capture_turbo_stream_broadcasts([ run, :messages, mike ]) do
         @created = capture_turbo_stream_broadcasts([ run, :messages, @user ]) { respond(run) }
       end
     end
 
     status, announcement = "status_chat_#{run.id}", "announcement_chat_#{run.id}"
-    kept = Nokogiri::HTML5.fragment(last_to(@kept, status).to_html).at_css(".chat-status__waiting")
-    assert_equal "Waiting for your answer.", kept.text
-    assert_not_includes kept.classes, "chat-status__waiting--others"
-    assert_equal [ "agent-face--expecting" ], last_to(@kept, status).css("svg.agent-face").map { it.classes.second }
-    assert_equal "A question is waiting for your answer.", last_to(@kept, announcement).at_css("template").inner_html.strip
+    approver_view = Nokogiri::HTML5.fragment(last_to(@approver_view, status).to_html).at_css(".chat-status__waiting")
+    assert_equal "Waiting for your answer.", approver_view.text
+    assert_not_includes approver_view.classes, "chat-status__waiting--others"
+    assert_equal [ "agent-face--expecting" ], last_to(@approver_view, status).css("svg.agent-face").map { it.classes.second }
+    assert_equal "A question is waiting for your answer.", last_to(@approver_view, announcement).at_css("template").inner_html.strip
 
     everyone = Nokogiri::HTML5.fragment(last_to(shared, status).to_html).at_css(".chat-status__waiting")
     assert_equal "Waiting for Mike Davis to answer before it can go on.", everyone.text
@@ -282,14 +282,14 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
 
     stub_replies "Sending it at the sale price."
     answered = capture_turbo_stream_broadcasts([ run, :messages ]) do
-      @answered_kept = capture_turbo_stream_broadcasts([ run, :messages, mike ]) do
+      @answered_approver_view = capture_turbo_stream_broadcasts([ run, :messages, mike ]) do
         Chat::Question.new(run.undecided_tool_calls.sole).answer(choice: "2", by: mike)
       end
     end
 
     assert_includes last_to(answered, status).to_html, "Writing a reply…"
     assert_nil last_to(answered, status)["data-withheld-from"]
-    assert_nil last_to(@answered_kept, status)
+    assert_nil last_to(@answered_approver_view, status)
   end
 
   private

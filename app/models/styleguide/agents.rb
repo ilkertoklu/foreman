@@ -5,7 +5,7 @@ module Styleguide::Agents
   def agent
     @agent ||= reader.agents.create!(name: "Invoice reminder", instructions: INSTRUCTIONS, project: budget, trigger: "schedule",
       frequency: "weekly", day_of_week: 1, time_of_day: "09:00", connections: [ connection("hubspot"), connection("google_drive") ]).tap do |agent|
-      agent.keeperships.create!(user: teammate)
+      agent.approverships.create!(user: teammate)
       runs_of agent
     end
   end

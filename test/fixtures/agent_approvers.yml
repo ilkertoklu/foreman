@@ -1,5 +1,5 @@
 _fixture:
-  model_class: Agent::Keeper
+  model_class: Agent::Approver
 
 daily_summary_amy:
   agent: daily_summary

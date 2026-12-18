@@ -70,8 +70,8 @@ class AgentRunsChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  test "a keeper follows its runs too, on a stream of their own" do
-    @agent.keep_by [ users(:amy_acme), users(:mike_acme) ]
+  test "an approver follows its runs too, on a stream of their own" do
+    @agent.update_approvers [ users(:amy_acme), users(:mike_acme) ]
     stub_connection current_identity: identities(:mike)
     subscribe signed_stream_name: Turbo::StreamsChannel.signed_stream_name([ @agent, :runs, users(:mike_acme) ])
 
@@ -79,7 +79,7 @@ class AgentRunsChannelTest < ActionCable::Channel::TestCase
   end
 
   test "nobody opens another follower's stream, nor one meant for no one" do
-    @agent.keep_by [ users(:amy_acme), users(:mike_acme) ]
+    @agent.update_approvers [ users(:amy_acme), users(:mike_acme) ]
     stub_connection current_identity: identities(:mike)
 
     [ @stream, Turbo::StreamsChannel.signed_stream_name([ @agent, :runs ]) ].each do |stream|

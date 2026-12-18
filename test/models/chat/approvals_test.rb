@@ -9,10 +9,10 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
   end
 
   test "every card of a chat asks who decides in it once" do
-    run, keeper = chats(:support_tickets_run), users(:dana_globex)
+    run, approver = chats(:support_tickets_run), users(:dana_globex)
 
-    assert_equal [ keeper ], run.deciders
-    assert_no_queries { [ run.deciders, keeper.decides_in?(run) ] }
+    assert_equal [ approver ], run.deciders
+    assert_no_queries { [ run.deciders, approver.decides_in?(run) ] }
   end
 
   test "a change waits for approval and doesn't run" do
@@ -69,30 +69,30 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     assert_includes page, %(aria-describedby="#{ActionView::RecordIdentifier.dom_id(tool_call, :title)}")
   end
 
-  test "a run's change reaches the keeper it waits on drawn for them, while the run's creator and everyone else read whose it is" do
-    keeper = users(:zoe_globex)
+  test "a run's change reaches the approver it waits on drawn for them, while the run's creator and everyone else read whose it is" do
+    approver = users(:zoe_globex)
     agent = agents(:weekly_report)
-    agent.keep_by [ keeper ]
+    agent.update_approvers [ approver ]
     stub_replies tool_call(:fake_tools_create_ticket, title: "Invoice PDF won’t open", body: "Atlas Grocers"), "OK."
     run = agent.run_later
 
     shared = capture_turbo_stream_broadcasts([ run, :messages ]) do
-      @kept = capture_turbo_stream_broadcasts([ run, :messages, keeper ]) do
+      @approver_view = capture_turbo_stream_broadcasts([ run, :messages, approver ]) do
         @created = capture_turbo_stream_broadcasts([ run, :messages, @user ]) { respond(run) }
       end
     end
 
     last_page = ->(streams) { streams.reverse.find { it["action"] == "replace" && it["target"] == "messages" } }
     tool_call = run.undecided_tool_calls.sole
-    kept = Nokogiri::HTML5.fragment(last_page.(@kept).to_html)
-    assert_equal "Waiting for your approval · Fake Tools", kept.at_css(".approval:not(.approval--others) .approval__status").text
-    assert kept.at_css("form[action$='/tool_calls/#{tool_call.id}/approval']")
+    approver_view = Nokogiri::HTML5.fragment(last_page.(@approver_view).to_html)
+    assert_equal "Waiting for your approval · Fake Tools", approver_view.at_css(".approval:not(.approval--others) .approval__status").text
+    assert approver_view.at_css("form[action$='/tool_calls/#{tool_call.id}/approval']")
 
     created = Nokogiri::HTML5.fragment(last_page.(@created).to_html)
     assert_equal "Waiting for Zoe King to approve · Fake Tools", created.at_css(".approval.approval--others .approval__status").text
     assert_empty created.css("form[action$='/approval'], form[action$='/denial']")
 
-    assert_equal [ @user.id, keeper.id ].map(&:to_s).sort, last_page.(shared)["data-withheld-from"].split.sort
+    assert_equal [ @user.id, approver.id ].map(&:to_s).sort, last_page.(shared)["data-withheld-from"].split.sort
     assert_nil Nokogiri::HTML5.fragment(last_page.(shared).to_html).at_css(".approval")
   end
 

@@ -1279,7 +1279,7 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#messages .approval__note", /A webhook request from outside started this run/
   end
 
-  test "a change in a teammate's agent chat tells them the agent's keepers decide it" do
+  test "a change in a teammate's agent chat tells them the agent's approvers decide it" do
     agent = agents(:daily_summary)
     agent.update!(connection_ids: [ connect_fake_tools(users(:amy_acme)).id ], project: projects(:budget))
     stub_replies tool_call(:fake_tools_create_ticket, title: "New", body: "Note"), "OK."

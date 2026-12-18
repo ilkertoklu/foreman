@@ -26,7 +26,7 @@ en:
         delivery: Where the result goes
         watch_preset: This trigger
         interval_minutes: Interval
-      agent/keeper:
+      agent/approver:
         user: This person
       connection:
         url: MCP server address

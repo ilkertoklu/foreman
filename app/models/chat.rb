@@ -47,7 +47,7 @@ class Chat < ApplicationRecord
     return shown_to_guest(user) if user.guest?
 
     where(creator: user).or(where(account: user.account, project: user.visible_projects))
-      .or(where(project: nil, agent: Agent.kept_by(user).or(Agent.shared_with(user))))
+      .or(where(project: nil, agent: Agent.with_approver(user).or(Agent.shared_with(user))))
   end
 
   def self.start(content, model:, project: nil, files: [], web_search: false, effort: nil, permission_mode: nil)

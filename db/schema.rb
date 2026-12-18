@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_090101) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_090102) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -66,13 +66,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_090101) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "agent_keepers", force: :cascade do |t|
+  create_table "agent_approvers", force: :cascade do |t|
     t.integer "agent_id", null: false
     t.integer "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["agent_id", "user_id"], name: "index_agent_keepers_on_agent_id_and_user_id", unique: true
-    t.index ["user_id"], name: "index_agent_keepers_on_user_id"
+    t.index ["agent_id", "user_id"], name: "index_agent_approvers_on_agent_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_agent_approvers_on_user_id"
   end
 
   create_table "agent_pauses", force: :cascade do |t|
@@ -699,8 +699,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_090101) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "agent_keepers", "agents", on_delete: :cascade
-  add_foreign_key "agent_keepers", "users", on_delete: :cascade
+  add_foreign_key "agent_approvers", "agents", on_delete: :cascade
+  add_foreign_key "agent_approvers", "users", on_delete: :cascade
   add_foreign_key "agent_pauses", "accounts"
   add_foreign_key "agent_pauses", "agents"
   add_foreign_key "agent_pauses", "users", column: "creator_id", on_delete: :nullify

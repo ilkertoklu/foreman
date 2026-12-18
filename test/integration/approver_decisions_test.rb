@@ -1,18 +1,18 @@
 require "test_helper"
 
-class KeeperDecisionsTest < ActionDispatch::IntegrationTest
+class ApproverDecisionsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
     within_account accounts(:globex)
-    @creator, @keeper = users(:dana_globex, :zoe_globex)
+    @creator, @approver = users(:dana_globex, :zoe_globex)
     @agent = agents(:weekly_report)
-    @agent.keep_by [ @creator, @keeper ]
+    @agent.update_approvers [ @creator, @approver ]
     @run, @tool_call = chats(:weekly_report_run), ruby_llm_tool_calls(:weekly_report_run)
     sign_in_as identities(:zoe)
   end
 
-  test "a keeper decides from the queue, with no way to loosen the creator's settings" do
+  test "an approver decides from the queue, with no way to loosen the creator's settings" do
     get decisions_path
 
     assert_select ".decision-row", 1
@@ -25,12 +25,12 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_equal "approved", @tool_call.reload.approval
   end
 
-  test "the keeper who approves is named on the call and in the run's steps, not its creator" do
+  test "the approver who approves is named on the call and in the run's steps, not its creator" do
     stub_replies "Opened."
     post chat_tool_call_approval_path(@run, @tool_call)
     perform_enqueued_jobs only: Chat::ResponseJob
 
-    assert_equal @keeper.id, Decision.new(@tool_call.reload).decided_by_id
+    assert_equal @approver.id, Decision.new(@tool_call.reload).decided_by_id
 
     sign_in_as identities(:dana)
     get chat_path(@run)
@@ -40,15 +40,15 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_select ".run-stage__step", /Zoe King approved/
   end
 
-  test "the keeper who denies is named with their reason" do
+  test "the approver who denies is named with their reason" do
     post chat_tool_call_denial_path(@run, @tool_call), params: { reason: "Let’s talk to the team first." }
 
-    assert_equal @keeper.id, Decision.new(@tool_call.reload).decided_by_id
+    assert_equal @approver.id, Decision.new(@tool_call.reload).decided_by_id
     get chat_path(@run)
     assert_select ".tool-group .tool-activity__status", /\AZoe King denied · Let’s talk to the team first\./
   end
 
-  test "a keeper asking to allow a tool for the run is refused, and nothing is decided" do
+  test "an approver asking to allow a tool for the run is refused, and nothing is decided" do
     post chat_tool_call_approval_path(@run, @tool_call), params: { in_chat: "1" }
     assert_response :forbidden
 
@@ -64,7 +64,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_equal [ "fake_tools_create_ticket" ], @run.reload.allowed_tool_names
   end
 
-  test "a keeper opens the run to read it" do
+  test "an approver opens the run to read it" do
     get chat_path(@run)
 
     assert_response :success
@@ -74,8 +74,8 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_select ".chat-status__waiting:not(.chat-status__waiting--others)", "Waiting for your approval."
   end
 
-  test "in a run's chat the question waits in amber, with its answers, on the keeper who answers it; the run's creator reads it quiet" do
-    @agent.keep_by [ @keeper ]
+  test "in a run's chat the question waits in amber, with its answers, on the approver who answers it; the run's creator reads it quiet" do
+    @agent.update_approvers [ @approver ]
     stub_replies tool_call(:ask_person, question: "Which price should I use?", options: [ { label: "List price" }, { label: "Promotion" } ], recommended: 1), "OK."
     run = @agent.run_later.tap { respond(it) }.reload
     question = run.undecided_tool_calls.find_by!(name: "ask_person")
@@ -95,10 +95,10 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
 
     post chat_tool_call_answer_path(run, question), params: { choice: "2" }
     assert_redirected_to chat_path(run)
-    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
+    assert_equal [ { "choice" => "2" }, @approver.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
   end
 
-  test "a keeper reading a run sees what it looked up, but not what the creator's tools returned" do
+  test "an approver reading a run sees what it looked up, but not what the creator's tools returned" do
     stub_replies tool_call(:fake_tools_search_documents, query: "Q3"), "Revenue rose 18%."
     run = @agent.run_later.tap { respond(it) }
 
@@ -110,7 +110,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_select ".tool-group .tool-call--withheld"
   end
 
-  test "a keeper answers the agent's question from the queue, seeing the sources it read but not the creator's own" do
+  test "an approver answers the agent's question from the queue, seeing the sources it read but not the creator's own" do
     stub_replies tool_call(:fake_tools_search_documents, query: "price"),
       tool_call(:ask_person, question: "Which price should I use?", options: [ { label: "List price", then: "At the list price." }, { label: "Promotion", then: "At the promotional price." } ], recommended: 1, reason: "The promotion runs this week."),
       "OK."
@@ -122,15 +122,15 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_no_match "drive.corp.example", response.body
 
     post chat_tool_call_answer_path(run, question), params: { choice: "2" }
-    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
+    assert_equal [ { "choice" => "2" }, @approver.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
 
     sign_in_as identities(:dana)
     get chat_path(run)
     assert_match "drive.corp.example", response.body
   end
 
-  test "someone who doesn't look after the agent can't decide on its run" do
-    @agent.keep_by [ @creator ]
+  test "someone who isn't one of the agent's approvers can't decide on its run" do
+    @agent.update_approvers [ @creator ]
 
     post chat_tool_call_approval_path(@run, @tool_call)
     assert_redirected_to decisions_url

@@ -79,7 +79,7 @@
   </div>
 
   <% if mine %>
-    <%= render "agents/keepers", agent: agent %>
+    <%= render "agents/approvers", agent: agent %>
   <% end %>
 
   <% if mine && agent.accepts_webhooks? %>

@@ -2,23 +2,23 @@ module Agent::Ownership
   extend ActiveSupport::Concern
 
   included do
-    has_many :keeperships, class_name: "Agent::Keeper", dependent: :delete_all
-    has_many :keepers, -> { alphabetically }, through: :keeperships, source: :user
+    has_many :approverships, class_name: "Agent::Approver", dependent: :delete_all
+    has_many :approvers, -> { alphabetically }, through: :approverships, source: :user
 
     scope :shared_with, ->(user) { where(project_id: user.visible_projects.select(:id)) }
     scope :accessible_to, ->(user) { where(creator: user).or(shared_with(user)) }
     scope :managed_by, ->(user) { user.owner? ? where(account: user.account) : where(creator: user) }
-    scope :kept_by, ->(user) {
-      where(id: Agent::Keeper.where(user: user).select(:agent_id), account_id: user.account_id).merge(in_projects_visible_to(user))
+    scope :with_approver, ->(user) {
+      where(id: Agent::Approver.where(user: user).select(:agent_id), account_id: user.account_id).merge(in_projects_visible_to(user))
     }
     scope :in_projects_visible_to, ->(user) { where(project_id: nil).or(where(project_id: user.visible_projects.select(:id))) }
-    scope :visible_to, ->(user) { accessible_to(user).or(managed_by(user)).or(kept_by(user)) }
+    scope :visible_to, ->(user) { accessible_to(user).or(managed_by(user)).or(with_approver(user)) }
     scope :with_decider, ->(user) {
-      left_to_the_creator = where(creator: user).where.not(id: Agent::Keeper.keepable.select(:agent_id))
-      user.deactivated? || user.guest? ? left_to_the_creator : kept_by(user).or(left_to_the_creator)
+      left_to_the_creator = where(creator: user).where.not(id: Agent::Approver.eligible.select(:agent_id))
+      user.deactivated? || user.guest? ? left_to_the_creator : with_approver(user).or(left_to_the_creator)
     }
 
-    after_create { keeperships.create(user: creator) }
+    after_create { approverships.create(user: creator) }
     after_update_commit :reconnect_former_readers, if: -> { saved_change_to_project_id? && project_id_before_last_save }
   end
 
@@ -31,48 +31,48 @@ module Agent::Ownership
   end
 
   def shows_connections_to?(user)
-    managed_by?(user) || kept_by?(user)
+    managed_by?(user) || approver?(user)
   end
 
   def runs_visible_to?(user)
-    creator == user || (project ? keepable_by?(user) : kept_by?(user))
+    creator == user || (project ? eligible_approver?(user) : approver?(user))
   end
 
   def run_followers
-    readers = project ? keepable_people : keepable_people.where(id: keeperships.select(:user_id))
+    readers = project ? eligible_approvers : eligible_approvers.where(id: approverships.select(:user_id))
     account.users.active.where(id: creator_id).or(account.users.active.where(id: readers.select(:id)))
   end
 
-  def keepable_by?(user)
-    keepable_people.exists?(user.id)
+  def eligible_approver?(user)
+    eligible_approvers.exists?(user.id)
   end
 
-  def possible_keepers
-    keepable_people.alphabetically
+  def possible_approvers
+    eligible_approvers.alphabetically
   end
 
   def deciders
-    keeping = keepers.merge(keepable_people)
-    keeping.exists? ? keeping : User.where(id: creator_id)
+    approving = approvers.merge(eligible_approvers)
+    approving.exists? ? approving : User.where(id: creator_id)
   end
 
-  def keep_by(users)
-    users = possible_keepers.where(id: users).to_a
+  def update_approvers(users)
+    users = possible_approvers.where(id: users).to_a
     return false if users.empty?
 
-    before = keepers.to_a
+    before = approvers.to_a
     transaction do
-      keeperships.where.not(user: users).delete_all
-      users.each { keeperships.find_or_create_by!(user: it) }
+      approverships.where.not(user: users).delete_all
+      users.each { approverships.find_or_create_by!(user: it) }
     end
-    keepers.reset
+    approvers.reset
     ((before - users) | (users - before)).each { Decision.broadcast_to(it) }
     true
   end
 
-  def release(keeper)
-    keeperships.where(user: keeper).delete_all
-    keeperships.create(user: creator) if keeperships.none? && creator != keeper
+  def remove_approver(approver)
+    approverships.where(user: approver).delete_all
+    approverships.create(user: creator) if approverships.none? && creator != approver
   end
 
   def hand_to(successor)
@@ -83,10 +83,10 @@ module Agent::Ownership
     transaction do
       update_columns creator_id: successor.id, watch_connection_id: watched_connection_for(successor)&.id
       self.connections = replacements
-      keeperships.where(user: previous).delete_all
-      keeperships.find_or_create_by(user: successor)
+      approverships.where(user: previous).delete_all
+      approverships.find_or_create_by(user: successor)
     end
-    keepers.reset
+    approvers.reset
 
     integrations_left_behind = keys - replacements.pluck(:integration_key)
     integrations_left_behind.map { Integration.find(it).name }
@@ -98,12 +98,12 @@ module Agent::Ownership
       project ? people.where(id: creator_id).or(people.where(id: project.viewers.select(:id))) : people.where(id: creator_id)
     end
 
-    def keepable_people
+    def eligible_approvers
       project ? account.members.merge(project.viewers) : account.members
     end
 
-    def kept_by?(user)
-      keepable_by?(user) && keeperships.exists?(user: user)
+    def approver?(user)
+      eligible_approver?(user) && approverships.exists?(user: user)
     end
 
     def watched_connection_for(successor)

@@ -22,11 +22,11 @@ class DecisionTest < ActiveSupport::TestCase
 
   test "a person decides in exactly the chats that name them as deciders" do
     amy, mike = users(:amy_acme), users(:mike_acme)
-    shared, kept = agents(:daily_summary), agents(:github_triage)
-    [ shared, kept ].each { it.update!(project: projects(:budget)) }
-    kept.keep_by [ mike ]
+    shared, with_approver = agents(:daily_summary), agents(:github_triage)
+    [ shared, with_approver ].each { it.update!(project: projects(:budget)) }
+    with_approver.update_approvers [ mike ]
     chats = [
-      amy.chats.start("Hello", model: ChatModel.default_for(amy)), shared.run_later, kept.run_later,
+      amy.chats.start("Hello", model: ChatModel.default_for(amy)), shared.run_later, with_approver.run_later,
       shared.start_conversation("What’s open today?", by: mike), shared.start_conversation("Hi", by: amy)
     ]
     people = [ amy, mike, users(:customer_acme), users(:zoe_globex) ]
@@ -39,7 +39,7 @@ class DecisionTest < ActiveSupport::TestCase
     chats = Chat.find(chats.map(&:id))
 
     assert_decides_as_named chats, people
-    assert_equal [ amy ], chats.third.deciders.to_a, "a keeper who lost the project leaves it to the creator"
+    assert_equal [ amy ], chats.third.deciders.to_a, "an approver who lost the project leaves it to the creator"
     assert_equal [ mike ], chats.fourth.deciders.to_a, "someone who lost the agent's project decides in their own chat"
   end
 

@@ -140,7 +140,7 @@ class ApprovalsHelperTest < ActionView::TestCase
     assert_includes card, "approval--others"
   end
 
-  test "a change in a teammate's agent chat says the agent's keepers decide" do
+  test "a change in a teammate's agent chat says the agent's approvers decide" do
     @amy, mike = users(:amy_acme), users(:mike_acme)
     agent = agents(:daily_summary)
     agent.update!(connection_ids: [ connect_fake_tools(@amy).id ], project: projects(:budget))

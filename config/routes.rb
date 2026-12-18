@@ -114,7 +114,7 @@ Rails.application.routes.draw do
       resource :pin, only: %i[ create destroy ]
       resource :handover, only: :create
       resource :token, only: :update
-      resource :keepers, only: :update
+      resource :approvers, only: :update
       resource :teams_answer, only: %i[ create destroy ]
     end
   end

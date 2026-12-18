@@ -102,7 +102,7 @@ class Chat::TimelineTest < ActiveSupport::TestCase
 
   test "each who follows the runs hears of them on their own stream, a waiting one in the words meant for them" do
     mike = users(:mike_acme)
-    @agent.keep_by [ mike ]
+    @agent.update_approvers [ mike ]
 
     streams = [ @user, mike ].index_with { capture_turbo_stream_broadcasts([ @agent, :runs, it ]) { watched_run_asking_to_open_a_ticket } }
 

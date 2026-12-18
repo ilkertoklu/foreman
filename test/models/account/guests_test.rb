@@ -109,26 +109,26 @@ class Account::GuestsTest < ActiveSupport::TestCase
     assert_empty guest.guest_projects
   end
 
-  test "a guest never looks after an agent" do
+  test "a guest is never an agent's approver" do
     guest = invite_guest
     agent = agents(:daily_summary)
 
-    assert_not agent.keepable_by?(guest)
-    assert_not_includes agent.possible_keepers, guest
-    assert_not Agent::Keeper.new(agent: agent, user: guest).valid?
-    assert_not agent.keep_by([ guest ])
+    assert_not agent.eligible_approver?(guest)
+    assert_not_includes agent.possible_approvers, guest
+    assert_not Agent::Approver.new(agent: agent, user: guest).valid?
+    assert_not agent.update_approvers([ guest ])
   end
 
   test "someone who looked after an agent and comes back as a guest stops, and its creator decides again" do
     agent = agents(:daily_summary)
     mike = users(:mike_acme)
-    agent.keep_by([ mike ])
+    agent.update_approvers([ mike ])
     mike.update_column :deactivated_at, Time.current
 
     invite_guest identities(:mike)
 
     assert mike.reload.guest?
-    assert_equal [ agent.creator ], agent.reload.keepers
+    assert_equal [ agent.creator ], agent.reload.approvers
   end
 
   private

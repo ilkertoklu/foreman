@@ -164,7 +164,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
   test "a waiting run reads Waiting for you and Your call to its approvers, and Waiting for approval and Asks first to a creator who stepped back" do
     mike = users(:mike_acme)
     agent = agents(:daily_summary)
-    agent.keep_by [ mike ]
+    agent.update_approvers [ mike ]
     agent.update!(connection_ids: [ connect_fake_tools(users(:amy_acme)).id ])
     stub_replies tool_call(:fake_tools_create_ticket, title: "Invoice", body: "Atlas Grocers"), "OK."
     run = agent.run_later.tap { respond(it) }
@@ -342,7 +342,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-labelledby=jump_panel_recent] .jump-panel__item", count: 1, text: "Suggest labels"
   end
 
-  test "the agent's form says changes wait for its keepers in Decisions" do
+  test "the agent's form says changes wait for its approvers in Decisions" do
     get edit_agent_path(agents(:daily_summary))
     assert_select "#agent_does_title", "Does"
     assert_select "label[for=agent_instructions]", "Instructions"
@@ -525,7 +525,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_not Agent.exists?(name: "Budget")
   end
 
-  test "teammates chat with an agent in their project and read its runs, but can't change it or see its keepers and address" do
+  test "teammates chat with an agent in their project and read its runs, but can't change it or see its approvers and address" do
     agent = agents(:github_triage)
     agent.update!(project: projects(:budget))
     run = agent.run_later
@@ -543,7 +543,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#runs_title", "Runs"
     assert_select "a[href='#{chat_path(run)}']"
     assert_select "turbo-cable-stream-source[channel=AgentRunsChannel]", 1
-    assert_select "#keepers", count: 0
+    assert_select "#approvers", count: 0
     assert_select "#agent_webhook_address", count: 0
 
     get chat_path(run)
@@ -788,7 +788,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_not users(:amy_acme).agents.exists?(name: "Daily summary")
   end
 
-  test "what a shared agent's run waits on is put to its keepers alone" do
+  test "what a shared agent's run waits on is put to its approvers alone" do
     within_account accounts(:globex)
     agents(:support_tickets).update!(project: projects(:globex_hq))
 

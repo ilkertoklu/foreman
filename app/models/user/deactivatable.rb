@@ -17,7 +17,7 @@ module User::Deactivatable
     transaction do
       chats.responding.find_each(&:cancel)
       agents.each { it.pause_by(by) }
-      Agent.where(id: keeperships.select(:agent_id)).find_each { it.release(self) }
+      Agent.where(id: approverships.select(:agent_id)).find_each { it.remove_approver(self) }
       connections.destroy_all
       push_subscriptions.delete_all
       phone&.destroy

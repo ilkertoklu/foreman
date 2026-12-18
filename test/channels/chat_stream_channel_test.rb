@@ -93,9 +93,9 @@ class ChatStreamChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  test "a run's keeper opens their own stream of its chat, where what waits on them comes drawn for them, and no one else's" do
+  test "a run's approver opens their own stream of its chat, where what waits on them comes drawn for them, and no one else's" do
     agent = agents(:daily_summary)
-    agent.keep_by [ users(:amy_acme), users(:mike_acme) ]
+    agent.update_approvers [ users(:amy_acme), users(:mike_acme) ]
     run = agent.run_later
     stub_connection current_identity: identities(:mike)
 
@@ -106,9 +106,9 @@ class ChatStreamChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  test "the catch-up draws the waiting line for whoever subscribes: amber to the keeper who answers, quiet to the run's creator" do
+  test "the catch-up draws the waiting line for whoever subscribes: amber to the approver who answers, quiet to the run's creator" do
     agent = agents(:daily_summary)
-    agent.keep_by [ users(:mike_acme) ]
+    agent.update_approvers [ users(:mike_acme) ]
     stub_replies tool_call(:ask_person, question: "Which price?", options: [ { label: "List" }, { label: "Sale" } ], recommended: 0), "OK."
     run = agent.run_later.tap { respond(it) }
     stream = Turbo::StreamsChannel.signed_stream_name([ run, :messages ])

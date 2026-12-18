@@ -26,9 +26,9 @@ class ChatsHelperTest < ActionView::TestCase
   test "a change asks whoever decides it to act; anyone else, the chat's creator too, reads whose approval it waits on" do
     mike = users(:mike_acme)
     agent = agents(:daily_summary)
-    agent.keep_by [ mike ]
+    agent.update_approvers [ mike ]
     agent.update!(connection_ids: [ connect_fake_tools(@user).id ])
-    stub_replies tool_call(:fake_tools_create_ticket, title: "Keeper", body: "Note"), tool_call(:fake_tools_create_ticket, title: "Own", body: "Note"), "OK."
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Approver", body: "Note"), tool_call(:fake_tools_create_ticket, title: "Own", body: "Note"), "OK."
     run = agent.run_later.tap { respond(it) }
     own = @user.chats.start("Open ticket", model: ChatModel.default_for(@user)).tap { respond(it) }
 
