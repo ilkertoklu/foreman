@@ -85,6 +85,6 @@ class PushNotification
   def deliver_later
     return unless self.class.configured? && user.wants_push?(event) && !user.deactivated?
 
-    user.push_subscriptions.each { PushSubscription::DeliveryJob.perform_later(it, payload) }
+    ActiveJob.perform_all_later(user.push_subscriptions.map { PushSubscription::DeliveryJob.new(it, payload) })
   end
 end
