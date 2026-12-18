@@ -36,6 +36,12 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal before, queries.call
   end
 
+  test "deleting a project reconnects its readers' streams too" do
+    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
+      projects(:budget).destroy!
+    end
+  end
+
   private
     def broadcasts_to(person, &)
       capture_turbo_stream_broadcasts([ person, :navigation_names ], &)

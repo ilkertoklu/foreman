@@ -305,38 +305,6 @@ class ChatTest < ActiveSupport::TestCase
     assert_not chat.messages.where(role: "assistant", content: [ nil, "" ]).where.missing(:ruby_llm_tool_calls).exists?
   end
 
-  test "projects count the chats moved in and out" do
-    project = projects(:budget)
-    chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
-
-    assert_difference -> { project.reload.chats_count }, 1 do
-      chat.move_to(project)
-    end
-    assert_difference -> { project.reload.chats_count }, -1 do
-      chat.move_to(nil)
-    end
-  end
-
-  test "a chat can only join a project in its own account" do
-    elsewhere = users(:zoe_globex).account.projects.create!(name: "Secret", creator: users(:zoe_globex))
-    chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
-
-    assert_not chat.move_to(elsewhere)
-    assert_nil chat.reload.project
-  end
-
-  test "a member's chat can only join a project they can see" do
-    member = users(:mike_acme)
-    hidden = @user.account.projects.create!(name: "Secret", creator: @user, all_access: false)
-    chat = member.chats.start("Hello", model: ChatModel.default_for(member))
-
-    assert_not chat.move_to(hidden)
-    assert_nil chat.reload.project
-
-    hidden.accesses.create!(user: member)
-    assert chat.move_to(hidden)
-  end
-
   test "a member's chat in a project they no longer see stays theirs to rename and post in, but can't move to another one they don't see" do
     member = users(:mike_acme)
     chat = member.chats.start("Hello", model: ChatModel.default_for(member), project: projects(:budget))
@@ -358,23 +326,6 @@ class ChatTest < ActiveSupport::TestCase
     respond(chat)
     assert chat.reload.idle?
     assert chat.stopped?
-  end
-
-  test "teammates' open streams reconnect, and are refused, once a chat leaves its project" do
-    chat = @user.chats.start("Budget", model: ChatModel.default_for(@user))
-    chat.move_to(projects(:budget))
-
-    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
-      assert_no_broadcasts "action_cable/#{identities(:amy).to_gid_param}" do
-        chat.move_to(nil)
-      end
-    end
-  end
-
-  test "deleting a project reconnects its readers' streams too" do
-    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
-      projects(:budget).destroy!
-    end
   end
 
   test "a job for a chat already answered asks nothing and reports nothing" do

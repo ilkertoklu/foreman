@@ -32,4 +32,47 @@ class Chat::MovingTest < ActiveSupport::TestCase
     assert run.move_to(nil)
     assert_nil run.reload.project
   end
+
+  test "projects count the chats moved in and out" do
+    project = projects(:budget)
+    chat = @amy.chats.start("Hello", model: ChatModel.default_for(@amy))
+
+    assert_difference -> { project.reload.chats_count }, 1 do
+      chat.move_to(project)
+    end
+    assert_difference -> { project.reload.chats_count }, -1 do
+      chat.move_to(nil)
+    end
+  end
+
+  test "a chat can only join a project in its own account" do
+    elsewhere = users(:zoe_globex).account.projects.create!(name: "Secret", creator: users(:zoe_globex))
+    chat = @amy.chats.start("Hello", model: ChatModel.default_for(@amy))
+
+    assert_not chat.move_to(elsewhere)
+    assert_nil chat.reload.project
+  end
+
+  test "a member's chat can only join a project they can see" do
+    member = users(:mike_acme)
+    hidden = @amy.account.projects.create!(name: "Secret", creator: @amy, all_access: false)
+    chat = member.chats.start("Hello", model: ChatModel.default_for(member))
+
+    assert_not chat.move_to(hidden)
+    assert_nil chat.reload.project
+
+    hidden.accesses.create!(user: member)
+    assert chat.move_to(hidden)
+  end
+
+  test "teammates' open streams reconnect, and are refused, once a chat leaves its project" do
+    chat = @amy.chats.start("Budget", model: ChatModel.default_for(@amy))
+    chat.move_to(projects(:budget))
+
+    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
+      assert_no_broadcasts "action_cable/#{identities(:amy).to_gid_param}" do
+        chat.move_to(nil)
+      end
+    end
+  end
 end
