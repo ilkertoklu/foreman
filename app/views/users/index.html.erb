@@ -6,7 +6,7 @@
   <%= render layout: "settings/section", locals: { title: "In the account", id: "members", count: pluralize(@users.size + @guests.size, "person", plural: "people") } do %>
     <div class="settings__group">
       <%= render partial: "users/member", collection: @users, as: :user %>
-      <%= render partial: "users/guest", collection: @guests, as: :guest %>
+      <%= render partial: "users/guest", collection: @guests, as: :guest, locals: { visible_projects: @projects } %>
     </div>
   <% end %>
 

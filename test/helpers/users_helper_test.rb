@@ -8,15 +8,15 @@ class UsersHelperTest < ActionView::TestCase
 
   test "a guest's row names only the projects the reader can see" do
     mike = users(:mike_acme)
-    assert_equal "Projects: #{projects(:budget).name}", guest_note(@guest, viewer: mike)
+    assert_equal "Projects: #{projects(:budget).name}", guest_note(@guest, visible_projects: mike.visible_projects)
 
     projects(:budget).update!(all_access: false, creator: users(:amy_acme))
-    assert_nil guest_note(@guest, viewer: mike)
+    assert_nil guest_note(@guest, visible_projects: mike.visible_projects)
   end
 
   test "a guest without projects says so" do
     @guest.guest_projects.clear
-    assert_match "Projects: none", guest_note(@guest, viewer: users(:amy_acme))
+    assert_match "Projects: none", guest_note(@guest, visible_projects: users(:amy_acme).visible_projects)
   end
 
   test "an account opens on its own project, or on its chats for a guest" do

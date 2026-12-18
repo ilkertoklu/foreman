@@ -401,7 +401,7 @@
       <%= render layout: "settings/section", locals: { title: "In this account", id: "members", count: pluralize(sample.account.users.active.count, "person", plural: "people") } do %>
         <div class="settings__group">
           <%= render partial: "users/member", collection: sample.account.members.alphabetically, as: :user %>
-          <%= render partial: "users/guest", collection: sample.account.users.guest, as: :guest %>
+          <%= render partial: "users/guest", collection: sample.account.users.guest, as: :guest, locals: { visible_projects: sample.reader.visible_projects.alphabetically } %>
         </div>
       <% end %>
 

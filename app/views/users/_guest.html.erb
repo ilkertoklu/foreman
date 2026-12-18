@@ -1,6 +1,6 @@
-<%# locals: (guest:) -%>
+<%# locals: (guest:, visible_projects:) -%>
 <%= render layout: "settings/row", locals: { row_id: dom_id(guest, :guest), id: dom_id(guest, :name), media: tag.span(guest.initials, class: "avatar", aria: { hidden: true }),
-      title: guest.name, description: guest.email_address, note: guest_note(guest, viewer: Current.user) } do %>
+      title: guest.name, description: guest.email_address, note: guest_note(guest, visible_projects:) } do %>
   <%= role_flag(guest) %>
   <% if guest.manageable_by?(Current.user) %>
     <%= render "users/member_menu", user: guest %>

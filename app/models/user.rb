@@ -60,10 +60,6 @@ class User < ApplicationRecord
     Project.visible_to(self)
   end
 
-  def guest_projects_seen_by(viewer)
-    guest_projects.where(id: viewer.visible_projects).alphabetically
-  end
-
   def role_name
     ROLES.fetch(role)
   end
