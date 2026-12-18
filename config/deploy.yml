@@ -8,6 +8,12 @@ servers:
     env:
       clear:
         CODE_SANDBOX: "off"
+        MXC_BWRAP_PROC: bind
+    options:
+      security-opt:
+        - seccomp=/etc/docker/seccomp/mxc-bwrap.json
+        - no-new-privileges
+      cap-drop: ALL
   job:
     hosts:
       - 192.168.0.1

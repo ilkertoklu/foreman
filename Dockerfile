@@ -13,7 +13,7 @@ RUN apt-get update -qq && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Code from the model runs in Bubblewrap (app/sandboxes) with this Python, built here as nothing installs at run time.
-# The wrapper, ahead of /usr/bin/bwrap on the PATH, keeps Docker's /proc masks (MXC_BWRAP_PROC=bind on the job role)
+# The wrapper, ahead of /usr/bin/bwrap on the PATH, keeps Docker's /proc masks (MXC_BWRAP_PROC=bind on both roles)
 # and loads a filter that stops sandboxed code from making user namespaces of its own. Retest it with every
 # mxc or Bubblewrap upgrade: https://crmne.github.io/mxc/running-in-docker/
 ENV SANDBOX_PYTHON=/opt/sandbox-python
