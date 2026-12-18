@@ -13,7 +13,7 @@ class Account::UsageReport
 
   def by_person
     @by_person ||= begin
-      credits = charges.group(:user_id).order(Arel.sql("SUM(amount) DESC")).sum(:amount)
+      credits = charges.group(:user_id).order(CreditCharge.arel_table[:amount].sum.desc).sum(:amount)
       chats = charges.group(:user_id).distinct.count(:chat_id)
       people = account.users.where(id: credits.keys).index_by(&:id)
 
