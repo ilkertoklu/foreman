@@ -185,7 +185,7 @@
     }
 
     @media (any-hover: hover) {
-      &:hover { background-color: light-dark(oklch(from var(--primary) calc(l - 0.06) c h), oklch(from var(--primary) calc(l + 0.06) c h)); }
+      &:hover { background-color: var(--primary-hover); }
     }
 
     @media (pointer: coarse) { min-block-size: var(--touch-target); }
@@ -202,7 +202,7 @@
 
     @media (any-hover: hover) {
       &:hover {
-        background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+        background-color: var(--hover-wash);
       }
     }
   }

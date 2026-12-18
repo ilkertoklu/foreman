@@ -163,7 +163,7 @@
       margin: 0;
       padding: var(--space-2) var(--space-3);
       border-radius: var(--radius-md);
-      background-color: light-dark(var(--background), var(--secondary));
+      background-color: var(--inset);
       box-shadow: inset 0 0 0 1px var(--ring-line);
       font-size: var(--text-xs);
       line-height: 1.5;

@@ -19,13 +19,13 @@
     transition: box-shadow var(--time-s) var(--curve-out), background-color var(--time-s) var(--curve-out);
 
     @media (any-hover: hover) {
-      &:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 34%, transparent), 0 1px 2px var(--sheet-shade); }
+      &:hover { box-shadow: inset 0 0 0 1px var(--input-hover), 0 1px 2px var(--sheet-shade); }
     }
   }
 
   .composer__box:focus-within,
   .composer--dragging .composer__box {
-    box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in oklab, var(--ring) 18%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ring), var(--focus-halo);
   }
 
   .composer--dragging .composer__box { background-color: var(--sheet-chosen); }

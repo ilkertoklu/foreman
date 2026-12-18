@@ -21,7 +21,7 @@
   <section class="styleguide__chapter">
     <h2>Tokens</h2>
     <p class="txt-muted">Colors, type, sizes, corners, shadows and motion come from <code>_global.css</code>, each color written once with <code>light-dark()</code>; no component writes its own dark mode. Both schemes side by side:</p>
-    <% swatches = %w[ background card sheet-up secondary panel accent sheet-chosen sheet-chosen-edge sheet-flag border input control-line foreground muted-foreground fg-dim link ring highlight agent-face destructive pending pending-sheet hue-green hue-blue hue-orange ] %>
+    <% swatches = %w[ background card sheet-up secondary panel inset accent sheet-chosen sheet-chosen-edge sheet-flag border input input-hover control-line foreground muted-foreground fg-dim link ring highlight agent-face destructive pending pending-sheet hue-green hue-blue hue-orange ] %>
     <div class="styleguide__swatches">
       <% { "light" => "Light", "dark" => "Dark" }.each do |scheme, name| %>
         <div class="styleguide__scheme styleguide__scheme--<%= scheme %>" role="group" aria-labelledby="sg_swatches_<%= scheme %>">
@@ -39,13 +39,13 @@
     <ul class="styleguide__rules txt-muted">
       <li><code>--background</code>: <span class="txt-medium">The desk.</span> Each place tints it: <code>.place--*</code> on <code>body</code> sets <code>--background</code> on the root to one of the <code>--paper-*</code> tokens (Decisions peach, Chats sky, Agents lilac, Projects rose, settings gray, home and the front page mint; one night paper in the dark), so the paper under a page says where you are and every color mixed from it follows. Every color of the app and the front page is a token in <code>_global.css</code>; other files only use them. Only sheets, the bar and floating things stand on it.</li>
       <li><code>--card</code>: <span class="txt-medium">A sheet of paper.</span> White, held by <code>--sheet-shadow</code> (a 1 px ring and a soft shadow), 12 px corners. One per page; never one sheet inside another.</li>
-      <li><code>--secondary</code>, <code>--panel</code>: <span class="txt-medium">An inset inside a sheet.</span> Something set apart on a sheet (an alert, a note, a well) is a paper-colored area with 8 px corners and no shadow. <code>--secondary</code> (and <code>--accent</code>, the ghost button’s hover) is the page’s own paper darkened with a little ink, so an inset on Agents is lilac and on Chats blue; <code>--panel</code> stays a neutral gray.</li>
+      <li><code>--secondary</code>, <code>--panel</code>, <code>--inset</code>: <span class="txt-medium">An inset inside a sheet.</span> Something set apart on a sheet (an alert, a note, a well) is a paper-colored area with 8 px corners and no shadow. <code>--secondary</code> (and <code>--accent</code>, the ghost button’s hover) is the page’s own paper darkened with a little ink, so an inset on Agents is lilac and on Chats blue; <code>--panel</code> stays a neutral gray. <code>--inset</code> is the well for code and a quoted message: the paper itself in the light theme, <code>--secondary</code> in the dark.</li>
       <li><code>--sheet-up</code>, <code>--popover</code>: <span class="txt-medium">What floats.</span> Menus, dialogs and the jump panel, on <code>--lift-menu</code>.</li>
       <li><code>--accent</code>, <code>--sheet-chosen</code>, <code>--sheet-chosen-edge</code>, <code>--sheet-flag</code>: <span class="txt-medium">Hover, choice and the flag.</span> <code>--accent</code> washes a row under the pointer; the blue wash <code>--sheet-chosen</code> marks a chosen row or tile, edged in <code>--sheet-chosen-edge</code>, a deeper shade of the same blue; <code>--sheet-flag</code> is the stamp’s ground, which still reads on the chosen wash.</li>
-      <li><code>--border</code>, <code>--input</code>, <code>--control-line</code>: <span class="txt-medium">Hairline; firmer hairline; a control’s ring.</span> Rows are split by <code>--border</code>; fields are edged by <code>--input</code>; switches, checkboxes and radios by <code>--control-line</code> (half the ink in the dark, so they don’t read as disabled).</li>
+      <li><code>--border</code>, <code>--input</code>, <code>--input-hover</code>, <code>--control-line</code>: <span class="txt-medium">Hairline; firmer hairline; a control’s ring.</span> Rows are split by <code>--border</code>; fields are edged by <code>--input</code>, firmer under the pointer (<code>--input-hover</code>); switches, checkboxes and radios by <code>--control-line</code> (half the ink in the dark, so they don’t read as disabled).</li>
       <li><code>--foreground</code>, <code>--muted-foreground</code>, <code>--fg-dim</code>: <span class="txt-medium">Ink, secondary ink, the quietest ink.</span> All three keep 4.5:1 on the desk, a sheet and an inset.</li>
-      <li><code>--link</code>: <span class="txt-medium">A link.</span> Blue and underlined, in running text and on <code>a.link</code> and <code>button.link</code>. Blue fill (<code>--primary</code>) is kept for the one primary button of a view.</li>
-      <li><code>--ring</code>, <code>--focus-ring</code>: <span class="txt-medium">Keyboard focus.</span> A 2 px outline 2 px out in the link’s blue; <code>--focus-ring</code> is the two-ring shadow for what draws its edge with <code>box-shadow</code>.</li>
+      <li><code>--link</code>: <span class="txt-medium">A link.</span> Blue and underlined, in running text and on <code>a.link</code> and <code>button.link</code>. Blue fill (<code>--primary</code>, <code>--primary-hover</code> under the pointer) is kept for the one primary button of a view.</li>
+      <li><code>--ring</code>, <code>--focus-ring</code>, <code>--focus-halo</code>: <span class="txt-medium">Keyboard focus.</span> A 2 px outline 2 px out in the link’s blue; <code>--focus-ring</code> is the two-ring shadow for what draws its edge with <code>box-shadow</code>. A field that keeps its own edge turns it <code>--ring</code> blue inside a soft <code>--focus-halo</code>.</li>
       <li><code>--highlight</code>: <span class="txt-medium">The yellow marker.</span> Only on what waits for the person reading: the count in the bar, "Waiting for you", a decision’s status line. Never decoration.</li>
       <li><code>--pending</code>, <code>-border</code>, <code>-sheet</code>: <span class="txt-medium">Amber.</span> The edge and the tint of a decision card that waits for the reader, the credit ring nearing its limit, a run bead waiting on you.</li>
       <li><code>--hue-green</code>, <code>--hue-blue</code>, <code>--hue-orange</code>: <span class="txt-medium">State.</span> Green done, blue working, orange used up; <code>--agent-face</code> draws the agent faces in <code>--hue-blue</code> in the light theme and in ink in the dark. A dot or a bead, always beside a word. <code>--destructive</code> is red: errors, an expired question, red buttons.</li>
@@ -124,7 +124,7 @@
       <span class="stamp">Rehearsal</span>
       <span class="badge">Recommended</span>
     </div>
-    <p class="txt-muted">A badge is a plain state in a row: the current plan, a role, who may see a layer. The same flag in ink on a 7% ink wash; <code>--outline</code> drops the wash for a ring in the muted ink. A row says a state as a credit word with <code>.settings__flag</code>: a person’s role (<code>role_flag</code>), a connection’s Connected after a green dot or Broken in red.</p>
+    <p class="txt-muted">A badge is a plain state in a row: the current plan, a role, who may see a layer. The same flag in ink on a 6% ink wash (<code>--hover-wash</code>); <code>--outline</code> drops the wash for a ring in the muted ink. A row says a state as a credit word with <code>.settings__flag</code>: a person’s role (<code>role_flag</code>), a connection’s Connected after a green dot or Broken in red.</p>
     <div class="cluster">
       <span class="badge">Current</span>
       <span class="badge badge--outline">Only you</span>
@@ -222,7 +222,7 @@
 
   <section class="styleguide__chapter">
     <h2>Progress</h2>
-    <p class="txt-muted">A 6 px bar with round ends: <code>--primary</code> over a 9% ink track. A meter that warns (the usage limits) recolors the fill and nothing else; the credits pool on Billing, the context used beside a chat and the instructions' length use the same bar.</p>
+    <p class="txt-muted">A 6 px bar with round ends: <code>--primary</code> over a 6% ink track (<code>--hover-wash</code>). A meter that warns (the usage limits) recolors the fill and nothing else; the credits pool on Billing, the context used beside a chat and the instructions' length use the same bar.</p>
     <progress class="progress" max="100" value="40" aria-label="Usage"></progress>
   </section>
 

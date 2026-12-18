@@ -93,13 +93,13 @@
     --btn-fg: var(--foreground);
     --btn-fg-hover: var(--accent-foreground);
     --btn-border: var(--input);
-    --btn-border-hover: color-mix(in oklab, var(--foreground) 34%, transparent);
+    --btn-border-hover: var(--input-hover);
     --btn-shadow: 0 1px 1px var(--sheet-shade);
   }
 
   .btn--ghost {
     --btn-bg: transparent;
-    --btn-bg-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+    --btn-bg-hover: var(--hover-wash);
     --btn-fg: var(--foreground);
     --btn-fg-hover: var(--accent-foreground);
     --btn-border: transparent;

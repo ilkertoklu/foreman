@@ -1,6 +1,6 @@
 @layer components {
   .progress {
-    --progress-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --progress-track: var(--hover-wash);
     --progress-fill: var(--primary);
 
     appearance: none;

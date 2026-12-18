@@ -1,6 +1,6 @@
 @layer components {
   .badge {
-    --badge-bg: color-mix(in oklab, var(--foreground) 7%, transparent);
+    --badge-bg: var(--hover-wash);
     --badge-fg: var(--foreground);
     --badge-ring: transparent;
 

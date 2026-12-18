@@ -222,7 +222,7 @@
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: var(--radius-lg);
-    background-color: color-mix(in oklab, var(--foreground) 6%, var(--card));
+    background-color: var(--accent);
     color: var(--muted-foreground);
     font-family: var(--font-mono);
     font-size: var(--text-xs);

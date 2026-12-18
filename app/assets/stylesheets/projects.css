@@ -182,7 +182,7 @@
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-lg);
-    background-color: color-mix(in oklab, var(--foreground) 4%, var(--card));
+    background-color: var(--accent);
     transition: background-color var(--time-s) var(--curve-out), box-shadow var(--time-s) var(--curve-out);
 
     & > .checkbox { margin-block-start: 0.2rem; }
