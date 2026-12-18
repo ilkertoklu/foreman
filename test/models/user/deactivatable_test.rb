@@ -43,4 +43,13 @@ class User::DeactivatableTest < ActiveSupport::TestCase
       @mike.deactivate(by: @amy)
     end
   end
+
+  test "removing a member stops their answers in progress" do
+    mike = users(:mike_acme)
+    chat = mike.chats.start("Hello", model: ChatModel.default_for(mike))
+
+    mike.deactivate
+
+    assert chat.reload.cancelled?
+  end
 end

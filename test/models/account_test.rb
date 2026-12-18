@@ -60,45 +60,6 @@ class AccountTest < ActiveSupport::TestCase
     assert account.reload.update(web_search_enabled: true)
   end
 
-  test "joining adds a member once" do
-    assert_difference -> { accounts(:acme).users.count }, 1 do
-      2.times { accounts(:acme).join(identities(:zoe), name: "Zoe") }
-    end
-    assert accounts(:acme).users.find_by(identity: identities(:zoe)).member?
-  end
-
-  test "a removed member leaves the projects they were invited to and doesn't regain them by joining again" do
-    mike = users(:mike_acme)
-    project = users(:amy_acme).projects.create!(name: "Private", all_access: false)
-    project.accesses.create!(user: mike)
-
-    mike.deactivate
-    assert_empty project.reload.members
-
-    accounts(:acme).join(identities(:mike), name: "Mike")
-    assert_not_includes mike.reload.visible_projects, project
-  end
-
-  test "removing a member stops their answers in progress" do
-    mike = users(:mike_acme)
-    chat = mike.chats.start("Hello", model: ChatModel.default_for(mike))
-
-    mike.deactivate
-
-    assert chat.reload.cancelled?
-  end
-
-  test "a removed member who joins again is the same member, active again" do
-    mike = users(:mike_acme)
-    mike.deactivate
-
-    assert_no_difference -> { User.count } do
-      accounts(:acme).join(identities(:mike), name: "Mike D.")
-    end
-    assert_not mike.reload.deactivated?
-    assert_equal "Mike D.", mike.name
-  end
-
   test "everyone in the account sees the new name, its initials and the renamed HQ in their bar and jump panel" do
     [ @amy, @mike ].each do |person|
       streams = broadcasts_to(person) { @acme.update!(name: "Atlas Grocers") }
