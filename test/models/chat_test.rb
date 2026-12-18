@@ -337,6 +337,20 @@ class ChatTest < ActiveSupport::TestCase
     assert chat.move_to(hidden)
   end
 
+  test "a member's chat in a project they no longer see stays theirs to rename and post in, but can't move to another one they don't see" do
+    member = users(:mike_acme)
+    chat = member.chats.start("Hello", model: ChatModel.default_for(member), project: projects(:budget))
+    respond(chat)
+    projects(:budget).update!(creator: @user, all_access: false)
+    hidden = @user.account.projects.create!(name: "Secret", creator: @user, all_access: false)
+
+    assert chat.update(title: "Renamed")
+    assert chat.post("Still here")
+
+    assert_not chat.move_to(hidden)
+    assert_equal projects(:budget), chat.reload.project
+  end
+
   test "cancelling ends the answer without failing" do
     chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
     chat.cancel

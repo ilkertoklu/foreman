@@ -59,7 +59,7 @@ class Agent < ApplicationRecord
   validates :name, presence: true, on: %i[ create update ]
   validates :instructions, presence: true
   validates :connection_ids, length: { maximum: 50 }
-  validates :project, inclusion: { in: ->(agent) { agent.creator.visible_projects } }, allow_nil: true
+  validates :project, inclusion: { in: ->(agent) { agent.creator.visible_projects } }, allow_nil: true, if: :will_save_change_to_project_id?
   validate :recipients_are_addresses, on: %i[ create update ]
   validate :connections_are_the_creators
 

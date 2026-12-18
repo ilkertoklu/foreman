@@ -473,6 +473,17 @@ class AgentTest < ActiveSupport::TestCase
     assert_not @agent.accessible_to?(@mike)
   end
 
+  test "an agent in a project its creator no longer sees can still be edited, but not moved to another project they don't see" do
+    agent = @mike.agents.create!(name: "Budget watcher", instructions: "Watch the budget.", project: projects(:budget))
+    projects(:budget).update!(creator: @amy, all_access: false)
+    hidden = @amy.account.projects.create!(name: "Secret", creator: @amy, all_access: false)
+
+    assert agent.update(instructions: "Watch the budget closely.")
+
+    assert_not agent.update(project: hidden)
+    assert_includes agent.errors[:project], "is not included in the list"
+  end
+
   test "a teammate chats with a shared agent through the agent's own connections, never their own" do
     agents_connection = connect_fake_tools(@amy)
     @agent.update!(connection_ids: [ agents_connection.id ], project: projects(:budget))

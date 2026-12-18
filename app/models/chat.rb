@@ -27,7 +27,7 @@ class Chat < ApplicationRecord
   enum :trigger, TRIGGER_EVENTS.keys.index_by(&:itself), prefix: :triggered_by
 
   validates :project, presence: true, if: :project_id?
-  validates :project, inclusion: { in: ->(chat) { chat.creator.visible_projects } }, allow_nil: true
+  validates :project, inclusion: { in: ->(chat) { chat.creator.visible_projects } }, allow_nil: true, if: :will_save_change_to_project_id?
   validate :has_something_to_send, :has_files_that_fit, :has_a_model, on: :post
 
   after_destroy_commit :restore_agents_last_run, if: -> { run? && agent_id }
