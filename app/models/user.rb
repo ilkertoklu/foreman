@@ -25,7 +25,7 @@ class User < ApplicationRecord
   normalizes :instructions, with: -> { it.gsub("\r\n", "\n") }
   validates :instructions, length: { maximum: MAX_INSTRUCTIONS }
 
-  delegate :email_address, to: :identity
+  delegate :email_address, :reconnect_streams, to: :identity
 
   scope :alphabetically, -> { order(:name) }
   scope :seeing, ->(projects) { where(projects.visible_to_the_joined_user.arel.exists) }
@@ -97,9 +97,5 @@ class User < ApplicationRecord
   def unconnected_integrations
     connected = available_connections.pluck(:integration_key)
     Integration.connectable.reject { connected.include?(it.key) }
-  end
-
-  def reconnect_streams
-    ActionCable.server.remote_connections.where(current_identity: identity).disconnect
   end
 end

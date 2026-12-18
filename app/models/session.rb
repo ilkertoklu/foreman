@@ -7,6 +7,8 @@ class Session < ApplicationRecord
 
   belongs_to :identity
 
+  after_destroy_commit -> { identity.reconnect_streams }
+
   scope :active, -> { where(updated_at: IDLE_LIMIT.ago..) }
   scope :recent, -> { order(updated_at: :desc) }
   scope :starting_with, ->(session) { in_order_of(:id, [ session.id ], filter: false).recent }

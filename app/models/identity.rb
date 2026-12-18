@@ -20,6 +20,10 @@ class Identity < ApplicationRecord
     addresses.select { it.match?(URI::MailTo::EMAIL_REGEXP) }.map { create_or_find_by!(email_address: it) }
   end
 
+  def reconnect_streams
+    ActionCable.server.remote_connections.where(current_identity: self).disconnect
+  end
+
   def send_magic_link(purpose: :sign_in)
     transaction do
       magic_links.delete_all
