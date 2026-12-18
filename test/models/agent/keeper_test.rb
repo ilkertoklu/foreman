@@ -106,7 +106,7 @@ class Agent::KeeperTest < ActiveSupport::TestCase
     stranger = users(:bob_acme)
     @agent.update!(project: projects(:budget))
     projects(:budget).update!(all_access: false)
-    projects(:budget).invite(stranger)
+    projects(:budget).accesses.create!(user: stranger)
     @agent.keep_by [ @amy, stranger ]
     run = @agent.run_later
 

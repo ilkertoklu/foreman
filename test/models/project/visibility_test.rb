@@ -18,7 +18,7 @@ class Project::VisibilityTest < ActiveSupport::TestCase
     assert_not_includes Project.visible_to(@mike), @project
     assert_includes Project.visible_to(@amy), @project
 
-    @project.invite(@mike)
+    @project.accesses.create!(user: @mike)
     assert_includes Project.visible_to(@mike), @project
     assert_equal [ @mike ], @project.members
   end
@@ -26,7 +26,7 @@ class Project::VisibilityTest < ActiveSupport::TestCase
   test "owners see every project, members the open ones, their own and the ones they're invited to, guests the ones they're let into" do
     guest = users(:customer_acme)
     @project.update!(all_access: false)
-    @project.invite(@mike)
+    @project.accesses.create!(user: @mike)
     assert_seen_by_exactly @project, [ @amy, @mike, guest ]
 
     assert_seen_by_exactly @mike.projects.create!(name: "Open to everyone"), [ @amy, @mike, users(:bob_acme) ]
@@ -72,15 +72,6 @@ class Project::VisibilityTest < ActiveSupport::TestCase
     assert @project.seated?(@amy)
   end
 
-  test "guests and other accounts can't be invited" do
-    @project.update!(all_access: false)
-
-    @project.invite(users(:customer_acme))
-    @project.invite(users(:zoe_globex))
-
-    assert_empty @project.members
-  end
-
   test "chats in an invite-only project are read by the people invited only" do
     chat = @amy.chats.start("Budget", model: ChatModel.default_for(@amy))
     chat.move_to(@project)
@@ -91,7 +82,7 @@ class Project::VisibilityTest < ActiveSupport::TestCase
     end
     assert_not_includes Chat.accessible_to(@mike), chat
 
-    @project.invite(@mike)
+    @project.accesses.create!(user: @mike)
     assert_includes Chat.accessible_to(@mike), chat
 
     assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do

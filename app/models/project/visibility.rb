@@ -33,10 +33,6 @@ module Project::Visibility
     account.users.seeing(Project.where(id: id))
   end
 
-  def invite(user)
-    accesses.find_or_create_by!(user: user) if user.account_id == account_id && !user.guest?
-  end
-
   def let_in(guest)
     guests << guest if admits_guests? && guest.guest? && guest.account_id == account_id && !guests.include?(guest)
   end

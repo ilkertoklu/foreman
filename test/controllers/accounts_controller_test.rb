@@ -237,7 +237,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     connect_fake_tools(users(:amy_acme))
     users(:amy_acme).chats.start("Hello", model: ChatModel.default_for(users(:amy_acme))).tap { respond(it) }.update!(project: projects(:budget))
     respond(agents(:daily_summary).tap { it.update!(project: projects(:budget)) }.run_later)
-    projects(:budget).tap { it.update!(all_access: false) }.invite(users(:mike_acme))
+    projects(:budget).tap { it.update!(all_access: false) }.accesses.create!(user: users(:mike_acme))
     account.purchases.for_top_up.tap { it.update!(user: users(:amy_acme)) }.complete(reference: "ref")
     account.charge_usage
     sign_in_as identities(:amy)

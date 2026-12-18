@@ -70,7 +70,7 @@ class AccountTest < ActiveSupport::TestCase
   test "a removed member leaves the projects they were invited to and doesn't regain them by joining again" do
     mike = users(:mike_acme)
     project = users(:amy_acme).projects.create!(name: "Private", all_access: false)
-    project.invite(mike)
+    project.accesses.create!(user: mike)
 
     mike.deactivate
     assert_empty project.reload.members

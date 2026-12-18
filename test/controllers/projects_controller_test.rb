@@ -207,7 +207,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a save that doesn't send the people leaves them on the project" do
-    projects(:budget).invite(users(:mike_acme))
+    projects(:budget).accesses.create!(user: users(:mike_acme))
     sign_in_as identities(:amy)
 
     patch project_path(projects(:budget)), params: { project: { name: "Budget 2026" } }, as: :turbo_stream
@@ -336,7 +336,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
   test "only the project's creator and owners choose its people, and only from the account" do
     project = users(:amy_acme).projects.create!(name: "Private", all_access: false)
-    project.invite(users(:mike_acme))
+    project.accesses.create!(user: users(:mike_acme))
     sign_in_as identities(:mike)
 
     get project_path(project)

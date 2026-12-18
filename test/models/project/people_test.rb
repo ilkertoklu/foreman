@@ -14,7 +14,7 @@ class Project::PeopleTest < ActiveSupport::TestCase
     @project.update!(creator: users(:mike_acme), all_access: false)
     assert_equal [ users(:amy_acme), users(:mike_acme), users(:customer_acme) ], @project.people
 
-    @project.invite(@bob)
+    @project.accesses.create!(user: @bob)
     assert_equal [ users(:amy_acme), @bob, users(:mike_acme), users(:customer_acme) ], @project.reload.people
   end
 

@@ -333,7 +333,7 @@ class ChatTest < ActiveSupport::TestCase
     assert_not chat.move_to(hidden)
     assert_nil chat.reload.project
 
-    hidden.invite(member)
+    hidden.accesses.create!(user: member)
     assert chat.move_to(hidden)
   end
 

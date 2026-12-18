@@ -78,7 +78,7 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
       assert_not_includes @agent.run_followers, outsider
     end
 
-    projects(:budget).invite(@mike)
+    projects(:budget).accesses.create!(user: @mike)
 
     assert run.accessible_to?(@mike)
     assert chat.accessible_to?(@mike)
@@ -136,7 +136,7 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
     assert_not_includes Chat.search("returned", by: @mike).map(&:chat), chat
     assert chat.accessible_to?(@amy)
 
-    invite_only.invite(@mike)
+    invite_only.accesses.create!(user: @mike)
 
     assert chat.accessible_to?(@mike)
 

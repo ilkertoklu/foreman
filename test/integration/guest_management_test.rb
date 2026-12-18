@@ -65,7 +65,7 @@ class GuestManagementTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(guest, :guest)}", text: /#{guest.name}/
     assert_select "##{dom_id(guest, :guest)}", text: /2026 budget/, count: 0
 
-    projects(:budget).invite(users(:mike_acme))
+    projects(:budget).accesses.create!(user: users(:mike_acme))
     get users_path
     assert_select "##{dom_id(guest, :guest)} .settings__row-text", guest.email_address
     assert_select "##{dom_id(guest, :guest)} .settings__row-note", "Projects: 2026 budget"

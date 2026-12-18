@@ -22,7 +22,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get users_path
     assert_select "#projects .settings__row-title a[href=?]", project_path(projects(:budget)), count: 0
 
-    projects(:budget).invite(users(:mike_acme))
+    projects(:budget).accesses.create!(user: users(:mike_acme))
     get users_path
     assert_select "##{ActionView::RecordIdentifier.dom_id(projects(:budget), :settings)}" do
       assert_select ".settings__row-title a[href=?]", project_path(projects(:budget)), projects(:budget).name

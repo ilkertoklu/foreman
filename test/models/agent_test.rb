@@ -477,7 +477,7 @@ class AgentTest < ActiveSupport::TestCase
     projects(:budget).update!(creator: @amy, all_access: false)
     assert_not @agent.accessible_to?(@mike)
 
-    projects(:budget).invite(@mike)
+    projects(:budget).accesses.create!(user: @mike)
     assert @agent.accessible_to?(@mike)
 
     @agent.update!(project: nil)
