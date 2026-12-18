@@ -307,7 +307,28 @@ class DecisionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sheet__lede", /Nothing is waiting for you/
   end
 
+  test "more decisions in the list cost no more queries" do
+    queries = -> { queries_during { get decisions_path(selected: ruby_llm_tool_calls(:ticket_request).id) } }
+    queries.call
+    before = queries.call
+
+    stub_replies tool_call(:ask_person, question: "Which price should we use?", options: [ { label: "List", then: "" }, { label: "Promotional", then: "" } ], recommended: 0), "OK."
+    @user.chats.start("Prepare a quote", model: ChatModel.default_for(@user)).tap { respond(it) }
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Late delivery", body: "Metro Yards"), "OK."
+    @user.chats.start("Open a ticket", model: ChatModel.default_for(@user), permission_mode: "ask").tap { respond(it) }
+
+    assert_equal 5, @user.pending_decisions.count
+    assert_equal before, queries.call
+  end
+
   private
+    def queries_during(&)
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+      count
+    end
+
     def sign_in_with_nothing_waiting
       within_account accounts(:acme)
       sign_in_as identities(:amy)

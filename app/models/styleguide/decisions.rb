@@ -122,7 +122,7 @@ module Styleguide::Decisions
     def decided(title, arguments, name: "create_issue", result: nil, rehearsal: false, **attributes)
       (@decided ||= {})[title] ||= start(title, rehearsal: rehearsal).then do |chat|
         ask chat, title
-        call chat, connection("github"), name, arguments, result: result, decided_by: reader, **attributes
+        Decision.new(call(chat, connection("github"), name, arguments, result: result, decided_by: reader, **attributes), chat: chat)
       end
     end
 

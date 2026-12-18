@@ -1,8 +1,8 @@
-<%# locals: (chat:, tool_call:, viewer: nil, signed: false, shortcuts: false) -%>
+<%# locals: (decision:, viewer: nil, signed: false, shortcuts: false) -%>
+<% chat, tool_call = decision.chat, decision.tool_call %>
 <% proposal, deciders = Agent::Proposal.new(tool_call), (signed ? [] : chat.deciders) %>
 <% agent = proposal.agent %>
 <% deciding = deciders.include?(viewer) %>
-<% decision = Decision.new(tool_call, chat: chat) %>
 <% said = if signed then approval_verdict(decision) elsif deciding then "Waiting for your approval" else "Waiting for #{one_of(deciders)} to approve" end %>
 <section class="<%= class_names "approval agent-proposal", "approval--signed": signed, "approval--others": !signed && !deciding %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
   <%= render "messages/approval_top", tool_call: tool_call, sender: render("agents/face", size: 16), title: proposal.title,

@@ -12,14 +12,14 @@
     <% decision = turns.decision_on(tool_call) %>
     <% if decision.awaiting? %>
       <% if turns.reveals?(tool_call) || viewer&.decides_in?(message.chat) %>
-        <%= render tool_call_partial(tool_call), chat: message.chat, tool_call: tool_call, viewer: viewer %>
+        <%= render tool_call_partial(tool_call), decision: decision, viewer: viewer %>
       <% else %>
         <%= render "messages/tool_call", decision: decision, chat: message.chat, title: message.chat.tool_label(tool_call.name), revealed: false, asker: message.chat.creator %>
       <% end %>
     <% elsif decision.signed? && turns.reveals?(tool_call) %>
-      <%= render tool_call_partial(tool_call), chat: message.chat, tool_call: tool_call, viewer: viewer, signed: true %>
+      <%= render tool_call_partial(tool_call), decision: decision, viewer: viewer, signed: true %>
     <% elsif decision.rehearsed? && turns.reveals?(tool_call) %>
-      <%= render "messages/approval", chat: message.chat, tool_call: tool_call, viewer: viewer, rehearsed: true %>
+      <%= render "messages/approval", decision: decision, viewer: viewer, rehearsed: true %>
     <% end %>
   <% end %>
 <% end %>

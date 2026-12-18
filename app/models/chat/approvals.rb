@@ -81,7 +81,7 @@ module Chat::Approvals
   end
 
   def tool_source(tool_name)
-    creator.available_connections.detect { it.owns_tool?(tool_name) }
+    creator.connections.detect { it.usable? && it.owns_tool?(tool_name) }
   end
 
   def tool_label(tool_name)

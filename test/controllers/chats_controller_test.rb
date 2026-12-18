@@ -66,6 +66,23 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home_waiting", count: 0
   end
 
+  test "more decisions waiting on new cost no more queries" do
+    amy = users(:amy_acme)
+    connect_fake_tools(amy)
+    wait = ->(reply) { amy.chats.start("Open ticket", model: ChatModel.default_for(amy), permission_mode: "ask").tap { stub_replies reply, "OK."; respond(it) } }
+    wait.(tool_call(:fake_tools_create_ticket, title: "New", body: "Note"))
+    queries = -> { queries_during { get new_chat_path } }
+    queries.call
+    before = queries.call
+
+    wait.(tool_call(:fake_tools_create_ticket, title: "Late delivery", body: "Metro Yards"))
+    wait.(tool_call(:ask_person, question: "Which price should we use?", options: [ { label: "List", then: "" }, { label: "Promotional", then: "" } ], recommended: 0))
+
+    after = queries.call
+    assert_select "#home_waiting", /3 decisions\s+waiting for you/
+    assert_equal before, after
+  end
+
   test "new lists your latest chats with the pinned ones first, and your projects with their agents and the decisions waiting in them" do
     amy = users(:amy_acme)
     model = ChatModel.default_for(amy)
@@ -818,6 +835,22 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal queries.first, queries.last
   end
 
+  test "a chat's decision cards read who decided them in one query, however many there are" do
+    amy = users(:amy_acme)
+    connect_fake_tools(amy)
+    queries = [ 1, 3 ].map do |cards|
+      chat = amy.chats.start("Open tickets", model: ChatModel.default_for(amy), permission_mode: "ask")
+      stub_replies reply_with(tool_calls: cards.times.map { tool_call(:fake_tools_create_ticket, title: "Ticket #{it}", body: "Note") }), "OK."
+      respond(chat)
+      get chat_path(chat)
+      assert_select "#messages .approval", cards
+
+      queries_during(on: "decision_verdicts") { get chat_path(chat) }
+    end
+
+    assert_equal queries.first, queries.last
+  end
+
   test "an answer without tool calls has no summary" do
     chat = users(:amy_acme).chats.start("Hello", model: ChatModel.default_for(users(:amy_acme)))
     respond(chat)
@@ -1279,6 +1312,13 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def queries_during(on: nil, &)
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || (on && !payload[:sql].include?(on)) }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+      count
+    end
+
     def start_a_chat_about_returns_with_an_answer
       @chat = users(:amy_acme).chats.start("What is the refund policy?", model: ChatModel.default_for(users(:amy_acme)))
       @chat.messages.create!(role: "assistant", content: "Products can be returned within 14 days.")

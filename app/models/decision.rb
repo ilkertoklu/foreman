@@ -22,12 +22,12 @@ class Decision
 
   delegate :decided_by, :decided_by_id, :denial_reason, :answer, :argument_edits, to: :verdict, allow_nil: true
 
-  def self.for(tool_calls, chat: nil)
+  def self.for(tool_calls, chat: nil, snoozes: {})
     ids = tool_calls.map(&:id)
     verdicts = Verdict.includes(:decided_by).where(tool_call_id: ids).index_by(&:tool_call_id)
     unasked_changes = Chat::UnaskedChange.where(tool_call_id: ids).index_by(&:tool_call_id)
 
-    tool_calls.map { new(it, chat: chat, verdict: verdicts[it.id], unasked_change: unasked_changes[it.id]) }
+    tool_calls.map { new(it, chat: chat, snoozed_until: snoozes[it.id], verdict: verdicts[it.id], unasked_change: unasked_changes[it.id]) }
   end
 
   def self.undecided_tool_calls

@@ -30,7 +30,7 @@ class Integration::GmailTest < ActiveSupport::TestCase
     tool_call = @chat.undecided_tool_calls.sole
     assert_equal "Gmail · Send draft", @chat.tool_label(tool_call.name)
 
-    page = ApplicationController.render(partial: "messages/approval", locals: { chat: @chat, tool_call: tool_call })
+    page = ApplicationController.render(partial: "messages/approval", locals: { decision: Decision.new(tool_call, chat: @chat) })
     assert_no_match(/allow/i, page)
 
     stub_replies "Sent."

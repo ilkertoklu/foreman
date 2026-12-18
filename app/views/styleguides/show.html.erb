@@ -649,43 +649,43 @@
     <p class="txt-muted">A change, a draft, a question or an agent proposal that waits for a decision is one card (<code>messages/decision_card</code>, which picks <code>messages/approval</code>, <code>messages/tool_calls/ask_person</code>, <code>messages/tool_calls/propose_agent</code>, <code>messages/tool_calls/connect_service</code> or <code>messages/server_question</code>), an inset in the chat or on Decisions, never a shadowed box: on the paper color with 8 px corners. Its top (<code>messages/approval_top</code>) is one line of a 16 px sender (the connection’s logo, the agent’s face, a question mark) and the status, then the request as a 17 px heading at 600; then a note when the card needs one (<code>approval_note</code>: outside input, someone else’s project instructions, a fork), what it will do as term and value rows split by hairlines (<code>approval_rows</code>), "Technical details" folded, "Deny with a reason" folded (<code>messages/denial_reason</code>), and at the foot one line of assurance and the answer: Approve (the card’s one blue button) then Deny (ghost), and "Allow for this chat" where the chat may allow it. Only the one who decides (<code>Chat#deciders</code>) gets the amber: the card takes <code>--pending-sheet</code> with a <code>--pending-border</code> ring and the words of its status that say it waits for them ("Waiting for your approval", "A question for you"; <code>.approval__state</code>) the marker, with the source after it in muted text (" · GitHub"). Everyone else reads "Waiting for &lt;X&gt; to approve" in muted text on the plain paper card without buttons (<code>.approval--others</code>). Each reader gets the card drawn for them, a broadcast one on their own stream of the chat. A begun reason, an edited draft or an open "Why am I being asked?" survives a refresh (<code>keep-begun-work</code>). The card drifts in over 220 ms only with motion allowed; in forced colors its edge is an outline.</p>
 
     <div class="styleguide__column">
-      <%= render "messages/decision_card", chat: sample.change.chat, tool_call: sample.change.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.change, viewer: sample.reader %>
 
       <p class="txt-muted">Waiting on someone else: no marker, no decision buttons. David’s change, read by Sarah:</p>
-      <%= render "messages/decision_card", chat: sample.change_for_others.chat, tool_call: sample.change_for_others.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.change_for_others, viewer: sample.reader %>
 
       <p class="txt-muted">A draft is a mail: address lines, then its text in <code>.approval__editor</code>, which whoever decides may change before approving it (<kbd class="kbd">E</kbd> on Decisions); the approval sends the text as changed. Everyone else, and the card once decided, read it as <code>.approval__mail-text</code> with its line breaks kept.</p>
-      <%= render "messages/decision_card", chat: sample.draft.chat, tool_call: sample.draft.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.draft, viewer: sample.reader %>
 
       <p class="txt-muted">An agent proposal (<code>Agent::Proposal</code>): the agent’s face as sender, its settings as facts, the instruction folded, Approve · Edit · Deny. Its status line says "Waiting for your approval" to whoever approves it; everyone else reads "Waiting for &lt;X&gt; to approve" on a quiet card without the buttons.</p>
-      <%= render "messages/decision_card", chat: sample.proposal.chat, tool_call: sample.proposal.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.proposal, viewer: sample.reader %>
 
       <p class="txt-muted">A question (<code>Chat::Question</code>): its deadline, the sources it read, numbered options (a number key picks one on Decisions) with the recommended one carrying a “Recommended” badge and, inside the same option, its reason; "Write something else" for an answer of one’s own, and Deny, which closes it unanswered. Pointed at, an option takes the blue wash. Past its deadline the status keeps its marker (“A question for you”) and only the deadline line turns red, the one place that says so; it can still be answered.</p>
-      <%= render "messages/decision_card", chat: sample.question.chat, tool_call: sample.question.tool_call, viewer: sample.reader %>
-      <%= render "messages/decision_card", chat: sample.overdue_question.chat, tool_call: sample.overdue_question.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.question, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.overdue_question, viewer: sample.reader %>
 
       <p class="txt-muted">The same question read by someone it doesn’t wait on: quiet, saying whose answer it waits on, the options as plain boxes, no way to answer, and a past deadline without the red.</p>
-      <%= render "messages/decision_card", chat: sample.question_for_others.chat, tool_call: sample.question_for_others.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.question_for_others, viewer: sample.reader %>
 
       <p class="txt-muted">A question an MCP server asks while it works on a call (<code>messages/server_question</code>, <code>Chat::ServerQuestion</code>) goes to whoever decides for that connection, with the connection as sender and "A question for you · &lt;source&gt;". Its fields come from the server: text, a number, yes or no, one choice (a select, or numbered buttons when it is the only field), several choices (checkboxes). Send answers, Deny (ghost, after it) declines with an optional reason, the same box as a change’s. The reason goes to the model, never to the server.</p>
-      <%= render "messages/decision_card", chat: sample.server_question.chat, tool_call: sample.server_question.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.server_question, viewer: sample.reader %>
 
       <p class="txt-muted">A server may ask the person to open a page instead: the whole address, since the server chose it, and "I opened the page" once they have.</p>
-      <%= render "messages/decision_card", chat: sample.page_to_open.chat, tool_call: sample.page_to_open.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.page_to_open, viewer: sample.reader %>
 
       <p class="txt-muted">When a question needs a service the person hasn’t connected, the answer stops on a connect card (<code>messages/tool_calls/connect_service</code>): the service’s logo as sender, "Waiting for you to connect", and the same Connect as the connections page (<code>connections/connect</code>), which comes back to the chat, then "Not now". A broken connection offers "Reconnect" instead. Once the service is connected the answer carries on by itself.</p>
-      <%= render "messages/decision_card", chat: sample.connect_request.chat, tool_call: sample.connect_request.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.connect_request, viewer: sample.reader %>
 
       <p class="txt-muted">The same server question read by someone it doesn’t wait on: quiet, "Waiting for &lt;X&gt; to answer · &lt;source&gt;", what it asks for as a list, nothing to fill in.</p>
-      <%= render "messages/decision_card", chat: sample.server_question_for_others.chat, tool_call: sample.server_question_for_others.tool_call, viewer: sample.reader %>
+      <%= render "messages/decision_card", decision: sample.server_question_for_others, viewer: sample.reader %>
 
       <p class="txt-muted">Once decided, a change, a draft or a proposal stays where it was as the record (<code>signed: true</code>, <code>.approval--signed</code>): no paper, only a 2 px rule in <code>--input</code> down its left, the request at 500, the verdict in the status line ("Approved", "Denied") and who decided underneath (<code>tool_call_status</code>); no marker, no buttons. A question decided becomes a line: the folded activity reads “Question · Sarah Miller answered” beside a question mark, and opens on the question, its options and what was chosen in words (<code>ToolCallsHelper#tool_call_fields</code>), never its raw input.</p>
-      <% [ sample.approved, sample.denied ].each do |tool_call| %>
-        <%= render "messages/decision_card", chat: tool_call.message.chat, tool_call: tool_call, viewer: sample.reader, signed: true %>
+      <% [ sample.approved, sample.denied ].each do |decision| %>
+        <%= render "messages/decision_card", decision: decision, viewer: sample.reader, signed: true %>
       <% end %>
 
       <p class="txt-muted">A rehearsal (an agent’s Rehearsal, or a try before the agent exists) changes nothing: each change it would make stands as the same quiet record with "Rehearsal" in the status line and no buttons, saying it wasn’t made because this was a rehearsal (<code>rehearsed: true</code>).</p>
-      <%= render "messages/approval", chat: sample.rehearsed.message.chat, tool_call: sample.rehearsed, viewer: sample.reader, rehearsed: true %>
+      <%= render "messages/approval", decision: sample.rehearsed, viewer: sample.reader, rehearsed: true %>
     </div>
   </section>
 

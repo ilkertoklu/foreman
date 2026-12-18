@@ -1,4 +1,5 @@
-<%# locals: (chat:, tool_call:, viewer: nil, shortcuts: false) -%>
+<%# locals: (decision:, viewer: nil, shortcuts: false) -%>
+<% chat, tool_call = decision.chat, decision.tool_call %>
 <% server_question, deciders = Chat::ServerQuestion.new(tool_call, chat: chat), chat.deciders %>
 <% integration = Integration.find(tool_call.arguments["service"]) %>
 <% connected, broken = chat.connected_to?(integration), chat.broken_connection_to(integration) %>

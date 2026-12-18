@@ -133,7 +133,7 @@ class ApprovalsHelperTest < ActionView::TestCase
 
     card = Current.set(user: @amy) do
       ApplicationController.renderer.new(script_name: chat.account.slug)
-        .render(partial: "messages/approval", locals: { chat: chat, tool_call: chat.undecided_tool_calls.sole })
+        .render(partial: "messages/approval", locals: { decision: Decision.new(chat.undecided_tool_calls.sole, chat: chat) })
     end
 
     assert_no_match "/approval", card

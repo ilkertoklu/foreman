@@ -32,7 +32,7 @@
       </nav>
     </div>
 
-    <%= render "messages/decision_card", chat: chat, tool_call: tool_call, viewer: Current.user, shortcuts: single_keys %>
+    <%= render "messages/decision_card", decision: decision, viewer: Current.user, shortcuts: single_keys %>
 
     <div class="decision__later">
       <%= button_to decision_snooze_path(decision.id), class: "btn btn--ghost btn--sm", form_class: "decision__snooze", aria: { keyshortcuts: ("Z" if single_keys) }, data: { decisions_target: "snooze" } do %>

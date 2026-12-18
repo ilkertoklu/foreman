@@ -12,9 +12,8 @@ class Decision::Queue
   def decisions
     @decisions ||= begin
       snoozes = @user.decision_snoozes.active.pluck(:tool_call_id, :snoozed_until).to_h
-      @user.pending_decisions.includes(message: { chat: %i[ creator account agent teams_conversation whatsapp_conversation ] })
-        .map { Decision.new(it, snoozed_until: snoozes[it.id]) }
-        .partition { !it.snoozed? }.flatten
+      waiting = @user.pending_decisions.includes(message: { chat: [ { creator: :connections }, :account, :agent, :teams_conversation, :whatsapp_conversation ] })
+      Decision.for(waiting.to_a, snoozes: snoozes).partition { !it.snoozed? }.flatten
     end
   end
 
