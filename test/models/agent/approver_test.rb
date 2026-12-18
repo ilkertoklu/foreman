@@ -128,6 +128,15 @@ class Agent::ApproverTest < ActiveSupport::TestCase
     assert_equal [ @amy ], @agent.approvers.reload
   end
 
+  test "an approver leaving while another leaves too hands the agent back to its creator once" do
+    @agent.update_approvers [ @mike ]
+    handed_back_as_the_other_left = -> { Agent.find(@agent.id).approverships.create!(user: @amy) }
+
+    racing(handed_back_as_the_other_left) { Agent.find(@agent.id).remove_approver(@mike) }
+
+    assert_equal [ @amy ], @agent.approvers.reload
+  end
+
   test "handing an agent over puts the successor in the former creator's place" do
     @agent.update_approvers [ @amy, @mike ]
     successor = users(:bob_acme)

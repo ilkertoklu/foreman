@@ -63,7 +63,7 @@ module Agent::Ownership
     before = approvers.to_a
     transaction do
       approverships.where.not(user: users).delete_all
-      users.each { approverships.find_or_create_by!(user: it) }
+      approverships.insert_all users.map { { user_id: it.id } }, unique_by: %i[ agent_id user_id ]
     end
     approvers.reset
     removed = before - users
@@ -74,7 +74,7 @@ module Agent::Ownership
 
   def remove_approver(approver)
     approverships.where(user: approver).delete_all
-    approverships.create(user: creator) if approverships.none? && creator != approver
+    approverships.create_or_find_by(user: creator) if approverships.none? && creator != approver
   end
 
   def hand_to(successor)
