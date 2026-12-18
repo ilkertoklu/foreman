@@ -1,5 +1,4 @@
 class PushNotification
-  EVENTS = %w[ decisions chat_finished run_failed ].freeze
   BATCH_WINDOW = 2.minutes
 
   class << self

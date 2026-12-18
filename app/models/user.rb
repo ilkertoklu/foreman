@@ -135,7 +135,11 @@ class User < ApplicationRecord
   end
 
   def wants_push?(event)
-    event.to_s.in?(PushNotification::EVENTS) && self[:"push_#{event}"]
+    case event.to_sym
+    when :decisions then push_decisions?
+    when :chat_finished then push_chat_finished?
+    when :run_failed then push_run_failed?
+    end
   end
 
   def monthly_credit_budget
