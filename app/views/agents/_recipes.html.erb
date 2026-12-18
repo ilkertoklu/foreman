@@ -49,7 +49,7 @@
               <p class="recipe-category__name"><%= category.name %> <span class="recipe-category__persona"><%= category.persona %></span></p>
               <ul class="recipe-category__picks" aria-label="<%= category.name %> recipes">
                 <% gallery.picks_in(category).each do |setup| %>
-                  <li><%= link_to setup.recipe.name, new_agents_recipe_setup_path(setup.key, project_id: project&.id), class: "recipe-category__pick" %></li>
+                  <li><%= link_to setup.recipe.name, new_agents_recipe_setup_path(setup.key, project_id: project&.id), class: "recipe-category__pick ink-link" %></li>
                 <% end %>
               </ul>
               <%= link_to agents_recipes_path(category: category.key, project_id: project&.id), class: "recipe-category__all", data: browse do %>All <%= pluralize(gallery.setups_in(category).size, "recipe") %><span class="visually-hidden">, <%= category.name %></span><% end %>

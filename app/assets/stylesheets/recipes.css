@@ -128,17 +128,7 @@
   .recipe-card__text { text-wrap: pretty; }
 
   .recipe-card__link {
-    color: var(--foreground);
     font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color var(--time-s) var(--curve-out);
-
-    @media (any-hover: hover) {
-      &:hover { text-decoration-color: currentColor; }
-    }
 
     @media (pointer: coarse) { padding-block: var(--space-1); }
   }
@@ -213,17 +203,6 @@
   }
 
   .recipe-category__pick {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color var(--time-s) var(--curve-out);
-
-    @media (any-hover: hover) {
-      &:hover { text-decoration-color: currentColor; }
-    }
-
     @media (pointer: coarse) {
       display: inline-block;
       padding-block: var(--space-2);

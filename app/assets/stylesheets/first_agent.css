@@ -69,14 +69,7 @@
     gap: var(--space-0-5);
   }
 
-  .first-agent__row-name {
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color var(--time-s) var(--curve-out);
-  }
+  .first-agent__row-name { font-weight: 600; }
 
   .first-agent__row-gloss {
     color: var(--muted-foreground);

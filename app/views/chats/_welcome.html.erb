@@ -34,7 +34,7 @@
           <% others.each do |pick| %>
             <li class="welcome__row">
               <p class="welcome__row-text">
-                <%= link_to pick.recipe.name, new_agents_recipe_setup_path(pick.key), class: "welcome__name", id: "welcome_try_#{pick.key}" %>
+                <%= link_to pick.recipe.name, new_agents_recipe_setup_path(pick.key), class: "welcome__name ink-link", id: "welcome_try_#{pick.key}" %>
                 <span class="welcome__needs">— <%= recipe_to_try_needs(pick) %></span>
               </p>
               <%= button_to "Try it", agents_recipe_trial_path(pick.key), params: { tools: pick.picks }, class: "welcome__act link",

@@ -10,7 +10,7 @@
   <% FirstAgent::ROLES.each do |key, role| %>
     <li>
       <%= link_to first_agent_path(role: key), class: "first-agent__row", id: "first_agent_role_#{key}" do %>
-        <span class="first-agent__row-name"><%= role[:name] %></span>
+        <span class="first-agent__row-name ink-link"><%= role[:name] %></span>
         <span class="first-agent__row-gloss"><%= FirstAgent.recipes_for(key).first(3).map(&:name).join(", ") %></span>
       <% end %>
     </li>

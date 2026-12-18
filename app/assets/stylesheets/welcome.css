@@ -152,15 +152,7 @@
   }
 
   .welcome__name {
-    color: var(--foreground);
     font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
-    text-decoration-thickness: max(1px, 0.07em);
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color var(--time-s) var(--curve-out);
-
-    @media (any-hover: hover) { &:hover { text-decoration-color: currentColor; } }
 
     @media (pointer: coarse) { padding-block: max(0px, (var(--touch-target) - 1lh) / 2); }
   }

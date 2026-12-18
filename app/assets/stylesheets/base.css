@@ -34,6 +34,19 @@
     text-underline-offset: 0.15em;
   }
 
+  .ink-link {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color var(--time-s) var(--curve-out);
+
+    @media (any-hover: hover) {
+      &:hover { text-decoration-color: currentColor; }
+    }
+  }
+
   code, kbd, samp, pre { font-family: var(--font-mono); }
 
   :not(pre) > code {

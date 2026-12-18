@@ -13,7 +13,7 @@
         <%= link_to first_agent_path(role: first_agent.role, recipe: recipe.key), class: "first-agent__row first-agent__row--pick", id: "first_agent_pick_#{recipe.key}" do %>
           <%= render "first_agents/picture", tools: first_agent.tools_of(recipe), size: 32 %>
           <span class="first-agent__row-text">
-            <span class="first-agent__row-name"><%= unbroken_hyphens(recipe.name) %></span>
+            <span class="first-agent__row-name ink-link"><%= unbroken_hyphens(recipe.name) %></span>
             <span class="first-agent__row-summary"><%= unbroken_hyphens(recipe.summary) %></span>
           </span>
         <% end %>
