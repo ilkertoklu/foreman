@@ -21,7 +21,7 @@
       position: absolute;
       inset-block: 0 var(--jump-panel-stack);
       border-radius: var(--radius-xl);
-      background-color: var(--popover);
+      background-color: var(--sheet-up);
       box-shadow: var(--sheet-shadow);
     }
 
@@ -70,7 +70,7 @@
     overflow: hidden;
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
-    background-color: var(--popover);
+    background-color: var(--sheet-up);
     box-shadow: var(--lift-menu);
   }
 
@@ -267,7 +267,7 @@
   }
 
   .jump-panel__project-head {
-    --row-ground: var(--popover);
+    --row-ground: var(--sheet-up);
 
     position: relative;
     display: flex;
@@ -311,7 +311,7 @@
   }
 
   .jump-panel__row {
-    --row-ground: var(--popover);
+    --row-ground: var(--sheet-up);
 
     position: relative;
     display: flex;

@@ -8,7 +8,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
     background-color: var(--card);
-    color: var(--card-foreground);
+    color: var(--foreground);
     box-shadow: var(--lift-menu);
     outline: none;
 

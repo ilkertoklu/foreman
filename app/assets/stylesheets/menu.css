@@ -12,8 +12,8 @@
     overscroll-behavior: contain;
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
-    background-color: var(--popover);
-    color: var(--popover-foreground);
+    background-color: var(--sheet-up);
+    color: var(--foreground);
     box-shadow: var(--lift-menu);
     outline: none;
   }
@@ -51,7 +51,7 @@
     min-block-size: 2.125rem;
     padding: 0.3125rem 0.625rem;
     border-radius: var(--radius-md);
-    color: var(--popover-foreground);
+    color: var(--foreground);
     font-size: var(--text-sm);
     line-height: 1.5;
     text-align: start;

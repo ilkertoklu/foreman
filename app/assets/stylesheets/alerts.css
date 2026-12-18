@@ -10,7 +10,7 @@
     border-radius: var(--radius-xl);
     background-color: var(--card);
     box-shadow: var(--sheet-shadow);
-    color: var(--card-foreground);
+    color: var(--foreground);
     font-size: var(--text-sm);
     line-height: 1.5;
 

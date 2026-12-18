@@ -77,17 +77,12 @@
   --background: var(--paper-mint);
   --foreground: light-dark(#29353c, #e1e5e8);
   --card: light-dark(#fff, #1b2930);
-  --card-foreground: var(--foreground);
-  --popover: var(--sheet-up);
-  --popover-foreground: var(--foreground);
   --primary: #2377d2;
   --primary-hover: light-dark(oklch(from var(--primary) calc(l - 0.06) c h), oklch(from var(--primary) calc(l + 0.06) c h));
   --primary-foreground: #fff;
   --secondary: light-dark(color-mix(in srgb, var(--background), var(--foreground) 4.6%), #131f25);
-  --secondary-foreground: var(--foreground);
   --muted-foreground: light-dark(#566067, #a7b0b5);
   --accent: light-dark(color-mix(in srgb, var(--background), var(--foreground) 3.4%), #22313a);
-  --accent-foreground: var(--foreground);
   --destructive: var(--hue-orange-text);
   --destructive-solid: light-dark(var(--destructive), var(--hue-orange));
   --destructive-fill: light-dark(
@@ -116,7 +111,6 @@
 
   --pending: light-dark(#e3b23c, #ffdc74);
   --pending-text: light-dark(#7c5a00, #ffdc74);
-  --pending-foreground: light-dark(var(--foreground), var(--background));
   --pending-border: light-dark(oklch(from var(--pending) calc(l + 0.08) calc(c * 0.6) h), oklch(from var(--pending) calc(l - 0.3) calc(c * 0.7) h));
   --pending-sheet: color-mix(in oklab, var(--pending) 3%, light-dark(var(--card), var(--secondary)));
 
@@ -132,7 +126,6 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-credit: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --mono-spacing: 0.02em;
   --credit: 400 var(--text-xs)/1.35 var(--font-credit);
   --credit-small: 400 var(--text-2xs)/1.35 var(--font-credit);
 
@@ -143,7 +136,6 @@
   --text-lg: 1.1875rem;
   --text-xl: 1.6875rem;
   --text-2xl: 2.375rem;
-  --text-3xl: 2.625rem;
 
   --tracking-large: -0.0275em;
   --tracking-text: -0.02em;
@@ -166,7 +158,6 @@
   --ring-line-firm: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.14));
   --link: light-dark(#1d68b8, #6aaaf0);
   --hover-wash: color-mix(in oklab, var(--foreground) 6%, transparent);
-  --current-row: inset 3px 0 0 var(--primary), var(--sheet-shadow);
   --sheet-shade: rgb(0 0 0 / 0.04);
   --sheet-ramp: 0 1px 1px var(--sheet-shade), 0 2px 2px -1px var(--sheet-shade), 0 4px 4px -2px var(--sheet-shade), 0 8px 8px -4px var(--sheet-shade), 0 16px 16px -8px var(--sheet-shade);
   --sheet-shadow: 0 0 0 1px var(--ring-line), var(--sheet-ramp);
@@ -176,17 +167,14 @@
   --lift-menu: 0 0 0 1px var(--border), var(--lift-ramp);
   --backdrop: rgb(0 0 0 / 0.55);
 
-  --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
   --focus-halo: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent);
   --invalid-ring: 0 0 0 3px light-dark(
     color-mix(in oklab, var(--destructive) 20%, transparent),
     color-mix(in oklab, var(--destructive) 40%, transparent)
   );
 
-  --time-xs: 80ms;
   --time-s: 150ms;
   --time-m: 220ms;
-  --time-l: 400ms;
   --curve-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --curve-in-out: cubic-bezier(0.6, 0, 0.3, 1);
 

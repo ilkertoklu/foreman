@@ -91,7 +91,6 @@
     --btn-bg: var(--card);
     --btn-bg-hover: var(--accent);
     --btn-fg: var(--foreground);
-    --btn-fg-hover: var(--accent-foreground);
     --btn-border: var(--input);
     --btn-border-hover: var(--input-hover);
     --btn-shadow: 0 1px 1px var(--sheet-shade);
@@ -101,7 +100,6 @@
     --btn-bg: transparent;
     --btn-bg-hover: var(--hover-wash);
     --btn-fg: var(--foreground);
-    --btn-fg-hover: var(--accent-foreground);
     --btn-border: transparent;
     --btn-border-hover: transparent;
   }
