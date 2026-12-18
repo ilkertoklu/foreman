@@ -89,7 +89,7 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     pinned = amy.chats.start("Pinned chat", model: model)
     travel 1.minute
     latest = amy.chats.start("Newest chat", model: model, project: projects(:budget))
-    pinned.update_columns(pinned_at: Time.current)
+    pinned.pin_by(amy)
     agents(:daily_summary).update!(project: projects(:budget), connection_ids: [ connect_fake_tools(amy).id ])
     stub_replies tool_call(:fake_tools_create_ticket, title: "New", body: "Note"), "OK."
     agents(:daily_summary).run_later(trigger: :webhook, input: "Open ticket").tap { respond(it) }
@@ -195,7 +195,8 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.current.noon
     amy = users(:amy_acme)
     pinned = amy.chats.start("Credit report", model: ChatModel.default_for(amy))
-    pinned.update_columns(pinned_at: Time.current, updated_at: 2.days.ago)
+    pinned.pin_by(amy)
+    pinned.update_columns(updated_at: 2.days.ago)
     amy.chats.start("Sales summary", model: ChatModel.default_for(amy))
 
     get chats_path

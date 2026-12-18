@@ -63,7 +63,7 @@ module Styleguide::Chats
   end
 
   def recent_chats
-    reader.chats.conversations.unarchived.pinned_first.includes(:project).limit(7)
+    reader.chats.conversations.unarchived.pinned_first.includes(:project, :pin).limit(7)
   end
 
   private

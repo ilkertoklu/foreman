@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_210134) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -142,6 +142,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["connection_id"], name: "index_agents_connections_on_connection_id"
   end
 
+  create_table "chat_archivals", force: :cascade do |t|
+    t.integer "chat_id", null: false
+    t.integer "creator_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_chat_archivals_on_chat_id", unique: true
+    t.index ["creator_id"], name: "index_chat_archivals_on_creator_id"
+  end
+
   create_table "chat_guest_shares", force: :cascade do |t|
     t.integer "chat_id", null: false
     t.integer "creator_id"
@@ -149,6 +158,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "updated_at", null: false
     t.index ["chat_id"], name: "index_chat_guest_shares_on_chat_id", unique: true
     t.index ["creator_id"], name: "index_chat_guest_shares_on_creator_id"
+  end
+
+  create_table "chat_pins", force: :cascade do |t|
+    t.integer "chat_id", null: false
+    t.integer "creator_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_chat_pins_on_chat_id", unique: true
+    t.index ["creator_id"], name: "index_chat_pins_on_creator_id"
   end
 
   create_table "chat_unasked_changes", force: :cascade do |t|
@@ -170,8 +188,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.integer "agent_id"
     t.string "trigger"
     t.integer "project_id"
-    t.datetime "pinned_at"
-    t.datetime "archived_at"
     t.boolean "rehearsal", default: false, null: false
     t.boolean "web_search", default: false, null: false
     t.string "claim_token"
@@ -186,7 +202,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["agent_id", "created_at"], name: "index_chats_on_agent_id_and_created_at"
     t.index ["agent_id"], name: "index_chats_waiting_by_agent", where: "status = 'waiting_for_approval'"
     t.index ["claimed_until"], name: "index_chats_on_claimed_until", where: "claim_token IS NOT NULL"
-    t.index ["creator_id", "pinned_at"], name: "index_chats_on_creator_id_and_pinned_at", where: "pinned_at IS NOT NULL"
     t.index ["creator_id", "updated_at"], name: "index_chats_on_conversations_by_creator", where: "trigger IS NULL"
     t.index ["creator_id", "updated_at"], name: "index_chats_on_creator_id_and_updated_at"
     t.index ["creator_id"], name: "index_chats_waiting_by_creator", where: "status = 'waiting_for_approval'"
@@ -706,8 +721,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   add_foreign_key "agents", "users", column: "creator_id"
   add_foreign_key "agents_connections", "agents", on_delete: :cascade
   add_foreign_key "agents_connections", "connections", on_delete: :cascade
+  add_foreign_key "chat_archivals", "chats", on_delete: :cascade
+  add_foreign_key "chat_archivals", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "chat_guest_shares", "chats", on_delete: :cascade
   add_foreign_key "chat_guest_shares", "users", column: "creator_id", on_delete: :nullify
+  add_foreign_key "chat_pins", "chats", on_delete: :cascade
+  add_foreign_key "chat_pins", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "chat_unasked_changes", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
   add_foreign_key "chats", "accounts"
   add_foreign_key "chats", "agents"

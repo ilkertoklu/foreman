@@ -2,7 +2,7 @@ class Chats::ArchivalsController < ApplicationController
   include ChatScoped
 
   def create
-    @chat.archive
+    @chat.archive_by(Current.user)
     redirect_back_or_to @chat, notice: "Archived the chat. You can find it under Archive on the Chats page."
   end
 

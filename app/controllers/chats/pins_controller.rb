@@ -2,7 +2,7 @@ class Chats::PinsController < ApplicationController
   include ChatScoped
 
   def create
-    @chat.pin
+    @chat.pin_by(Current.user)
     redirect_back_or_to @chat, notice: "Pinned the chat."
   end
 

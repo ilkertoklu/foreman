@@ -25,7 +25,7 @@ class JumpPanelTest < ActiveSupport::TestCase
   end
 
   test "a pinned chat sits under the pinned ones only" do
-    @in_project.update!(pinned_at: Time.current)
+    @in_project.pin_by(@amy)
     jump_panel = JumpPanel.new(@amy, view: "all")
 
     assert_equal [ @in_project ], jump_panel.pinned_chats.to_a

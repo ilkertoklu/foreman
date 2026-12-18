@@ -1,5 +1,5 @@
 class Chat < ApplicationRecord
-  include Responding, Files, Revising, Titling, Shelving, GuestVisibility, Moving, Forking, Recalling, Capabilities, Broadcasting, Approvals, Permissions, Connecting, Spending, SideChats
+  include Responding, Files, Revising, Titling, Pinnable, Archivable, GuestVisibility, Moving, Forking, Recalling, Capabilities, Broadcasting, Approvals, Permissions, Connecting, Spending, SideChats
 
   acts_as_chat owner: :account
 

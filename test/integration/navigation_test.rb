@@ -178,7 +178,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
   test "the page's h1 is the first heading, before anything the bar or the jump panel holds" do
     chat = users(:amy_acme).chats.start("Refund policy", model: ChatModel.default_for(users(:amy_acme)))
-    chat.update!(pinned_at: Time.current)
+    chat.pin_by(users(:amy_acme))
     users(:amy_acme).chats.start("Sales summary", model: ChatModel.default_for(users(:amy_acme)))
 
     [ identities(:amy), identities(:mike) ].each do |identity|

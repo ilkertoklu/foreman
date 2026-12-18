@@ -21,7 +21,7 @@ class ChatsController < ApplicationController
         @results = Chat.search(@query, by: Current.user)
       else
         chats = chats_in_list
-        @chats_count, @chats = chats.count, paginate((@list == "mine" ? chats.pinned_first : chats.recent).includes(:creator, :project))
+        @chats_count, @chats = chats.count, paginate((@list == "mine" ? chats.pinned_first : chats.recent).includes(:creator, :project, :pin, :archival))
         @waiting_chat_ids = Current.user.waiting_chat_ids
       end
     end
@@ -77,7 +77,7 @@ class ChatsController < ApplicationController
     def set_desk
       @gallery = Agent::RecipeGallery.new(Current.user)
       @decisions = Decision::Queue.new(Current.user)
-      @recent_chats = Current.user.chats.conversations.unarchived.pinned_first.includes(:project).limit(7)
+      @recent_chats = Current.user.chats.conversations.unarchived.pinned_first.includes(:project, :pin).limit(7)
       @projects = Current.user.visible_projects.hq_first.alphabetically
       @agent_counts = Current.user.agent_counts_by_project
       @decision_counts = Current.user.pending_decision_counts_by_project

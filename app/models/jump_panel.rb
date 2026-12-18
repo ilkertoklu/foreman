@@ -13,7 +13,7 @@ class JumpPanel
   end
 
   def pinned_chats
-    @pinned_chats ||= user.chats.pinned_conversations.includes(:project).limit(PINNED_LIMIT).load
+    @pinned_chats ||= user.chats.pinned_conversations.includes(:project, :pin).limit(PINNED_LIMIT).load
   end
 
   def pinned_agents
@@ -57,7 +57,7 @@ class JumpPanel
     @recent_chats ||= begin
       chats = user.chats.unpinned_conversations
       chats = chats.where(project: nil) if view == "all"
-      chats.includes(:project).limit(RECENT_LIMIT).load
+      chats.includes(:project, :pin).limit(RECENT_LIMIT).load
     end
   end
 
@@ -88,7 +88,7 @@ class JumpPanel
     end
 
     def latest_chats_by_project
-      ranked = project_chats.where(project: projects).select("chats.*, ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY updated_at DESC) AS place_in_project")
-      Chat.from(ranked, :chats).where(place_in_project: ..ROWS_PER_PROJECT).recent.group_by(&:project_id)
+      ranked = project_chats.where(project: projects).select("chats.*, ROW_NUMBER() OVER (PARTITION BY chats.project_id ORDER BY chats.updated_at DESC) AS place_in_project")
+      Chat.from(ranked, :chats).where(place_in_project: ..ROWS_PER_PROJECT).recent.eager_load(:pin).group_by(&:project_id)
     end
 end
