@@ -71,7 +71,7 @@ module Chat::Approvals
 
   def with_approval_noted(result)
     approved = approved_verdict if result.is_a?(RubyLLM::MCP::Result) || result.is_a?(String)
-    return result unless approved&.decided_by
+    return result unless approved&.creator
 
     note = note_of_approval(approved)
     return "#{result}\n\n#{note}" if result.is_a?(String)
@@ -134,9 +134,9 @@ module Chat::Approvals
 
     def note_of_approval(verdict)
       if verdict.argument_edits
-        "#{verdict.decided_by.name} edited the text and approved this action. The tool ran after approval with this text:\n#{verdict.argument_edits.values.join("\n\n")}"
+        "#{verdict.creator.name} edited the text and approved this action. The tool ran after approval with this text:\n#{verdict.argument_edits.values.join("\n\n")}"
       else
-        "#{verdict.decided_by.name} approved this action, and the tool ran after approval."
+        "#{verdict.creator.name} approved this action, and the tool ran after approval."
       end
     end
 
@@ -168,8 +168,8 @@ module Chat::Approvals
     def record_decider(tool_call, by:, reason:, question:, answer:)
       verdict = Decision::Verdict.find_or_initialize_by(tool_call: tool_call)
 
-      undecided_tool_calls.exists?(id: tool_call.id) && (question || verdict.decided_by_id.nil?) &&
-        verdict.update!(decided_by: by, denial_reason: reason, answer: answer)
+      undecided_tool_calls.exists?(id: tool_call.id) && (question || verdict.creator_id.nil?) &&
+        verdict.update!(creator: by, denial_reason: reason, answer: answer)
     end
 
     def ruby_llm_recorded_the_decision?(tool_call, question)

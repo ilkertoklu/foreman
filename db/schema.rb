@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_090101) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -266,13 +266,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_090100) do
 
   create_table "decision_verdicts", force: :cascade do |t|
     t.integer "tool_call_id", null: false
-    t.integer "decided_by_id"
+    t.integer "creator_id"
     t.text "denial_reason"
     t.json "answer"
     t.json "argument_edits"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["decided_by_id"], name: "index_decision_verdicts_on_decided_by_id"
+    t.index ["creator_id"], name: "index_decision_verdicts_on_creator_id"
     t.index ["tool_call_id"], name: "index_decision_verdicts_on_tool_call_id", unique: true
   end
 
@@ -735,7 +735,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_090100) do
   add_foreign_key "decision_snoozes", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
   add_foreign_key "decision_snoozes", "users", on_delete: :cascade
   add_foreign_key "decision_verdicts", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
-  add_foreign_key "decision_verdicts", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "decision_verdicts", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "document_templates", "accounts"
   add_foreign_key "document_templates", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "magic_links", "identities"

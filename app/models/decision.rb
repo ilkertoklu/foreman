@@ -20,11 +20,11 @@ class Decision
 
   attr_reader :tool_call, :snoozed_until
 
-  delegate :decided_by, :decided_by_id, :denial_reason, :answer, :argument_edits, to: :verdict, allow_nil: true
+  delegate :denial_reason, :answer, :argument_edits, to: :verdict, allow_nil: true
 
   def self.for(tool_calls, chat: nil, snoozes: {})
     ids = tool_calls.map(&:id)
-    verdicts = Verdict.includes(:decided_by).where(tool_call_id: ids).index_by(&:tool_call_id)
+    verdicts = Verdict.includes(:creator).where(tool_call_id: ids).index_by(&:tool_call_id)
     unasked_changes = Chat::UnaskedChange.where(tool_call_id: ids).index_by(&:tool_call_id)
 
     tool_calls.map { new(it, chat: chat, snoozed_until: snoozes[it.id], verdict: verdicts[it.id], unasked_change: unasked_changes[it.id]) }
@@ -102,6 +102,9 @@ class Decision
   def verdict
     @records.fetch(:verdict) { @records[:verdict] = Verdict.find_by(tool_call: tool_call) }
   end
+
+  def decided_by = verdict&.creator
+  def decided_by_id = verdict&.creator_id
 
   def pending? = tool_call.approval == "pending"
   def approved? = tool_call.approval == "approved"

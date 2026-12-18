@@ -37,7 +37,7 @@ class Chat < ApplicationRecord
   scope :recent, -> { order(updated_at: :desc) }
   scope :runs, -> { where.not(trigger: nil) }
   scope :conversations, -> { main_chats.where(trigger: nil) }
-  scope :decided_by, ->(user) { where(id: joins(:tool_calls).where(ruby_llm_tool_calls: { id: Decision::Verdict.where(decided_by: user).select(:tool_call_id) }).select(:id)) }
+  scope :decided_by, ->(user) { where(id: joins(:tool_calls).where(ruby_llm_tool_calls: { id: Decision::Verdict.where(creator: user).select(:tool_call_id) }).select(:id)) }
 
   def self.destroy_orphaned_runs
     runs.where(agent_id: nil).find_each(&:destroy)

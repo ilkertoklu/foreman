@@ -96,7 +96,7 @@ module Styleguide::Chats
       message.ruby_llm_tool_calls.create!(tool_call_id: "call_#{SecureRandom.hex(4)}", name: tool_name, arguments: arguments, **attributes).tap do |tool_call|
         tool_call.update!(result: chat.messages.create!(role: "tool", content: result)) if result
         Decision::Request.create!(tool_call: tool_call, sensitive: sensitive) unless sensitive.nil?
-        Decision::Verdict.create!(tool_call: tool_call, decided_by: decided_by, denial_reason: denial_reason) if decided_by
+        Decision::Verdict.create!(tool_call: tool_call, creator: decided_by, denial_reason: denial_reason) if decided_by
         Chat::UnaskedChange.create!(tool_call: tool_call) if unasked
       end
     end
