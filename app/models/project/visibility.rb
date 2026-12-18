@@ -41,7 +41,7 @@ module Project::Visibility
   end
 
   def let_in(guest)
-    guests << guest if admits_guests? && guest.guest? && guest.account_id == account_id && !guests.include?(guest)
+    accesses.create_or_find_by!(user: guest) if admits_guests? && guest.guest? && guest.account_id == account_id
   end
 
   private

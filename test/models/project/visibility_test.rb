@@ -65,6 +65,17 @@ class Project::VisibilityTest < ActiveSupport::TestCase
     assert_empty @project.guests
   end
 
+  test "a guest let in by two people at once is let in once" do
+    guest = users(:customer_acme)
+    project = @amy.projects.create!(name: "Launch")
+    project.guests.load
+
+    Project.find(project.id).let_in(guest)
+    project.let_in(guest)
+
+    assert_equal [ guest ], project.reload.guests
+  end
+
   test "only people from the project's own account can be chosen" do
     @project.seat([ users(:zoe_globex), @amy ])
 
