@@ -34,7 +34,7 @@ class JumpPanel
   end
 
   def latest_chats_in(project)
-    (@latest_chats ||= {})[project.id] ||= project_chats.where(project: project).recent.limit(ROWS_PER_PROJECT).load
+    (@latest_chats_by_project ||= latest_chats_by_project).fetch(project.id, [])
   end
 
   def more_chats_in(project)
@@ -85,5 +85,10 @@ class JumpPanel
 
     def project_chats
       Chat.conversations.unarchived.where.not(id: pinned_chats.map(&:id))
+    end
+
+    def latest_chats_by_project
+      ranked = project_chats.where(project: projects).select("chats.*, ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY updated_at DESC) AS place_in_project")
+      Chat.from(ranked, :chats).where(place_in_project: ..ROWS_PER_PROJECT).recent.group_by(&:project_id)
     end
 end

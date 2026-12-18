@@ -40,6 +40,17 @@ class JumpPanelTest < ActiveSupport::TestCase
     assert_equal 2, jump_panel.more_chats_in(projects(:budget))
   end
 
+  test "the newest chats of every project are one query" do
+    other = accounts(:acme).projects.create!(name: "Marketing", creator: @amy)
+    campaign = @amy.chats.start("Campaign", model: @model, project: other)
+    jump_panel = JumpPanel.new(@amy)
+    jump_panel.projects
+    jump_panel.pinned_chats
+
+    assert_queries_count(1) { jump_panel.projects.each { jump_panel.latest_chats_in(it) } }
+    assert_equal [ [ @in_project ], [ campaign ] ], [ projects(:budget), other ].map { jump_panel.latest_chats_in(it).to_a }
+  end
+
   test "counting the chats past each project's newest is one query, and its rows ask nothing more to show their actions" do
     other = accounts(:acme).projects.create!(name: "Marketing", creator: @amy)
     @amy.chats.start("Campaign", model: @model, project: other)
