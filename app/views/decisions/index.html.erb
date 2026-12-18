@@ -10,7 +10,7 @@
   </main>
 <% else %>
   <% turbo_exempts_page_from_preview %>
-  <main id="main" class="decisions-calm" data-controller="refresh-after-draft" data-action="turbo:before-visit@document->refresh-after-draft#holdRefresh input->refresh-after-draft#catchUp">
+  <main id="main" class="decisions-calm" data-controller="refresh-after-draft" data-action="turbo:before-stream-render@document->refresh-after-draft#holdRefresh input->refresh-after-draft#catchUp">
     <div class="sheet sheet--narrow decisions-calm__sheet" data-controller="suggestions">
       <header class="sheet__header decisions-calm__header">
         <div class="sheet__titles">

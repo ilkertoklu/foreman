@@ -287,6 +287,22 @@ class ComposerTest < ApplicationSystemTestCase
     assert_selector ".composer__files .file-chip", text: "invoice.pdf"
   end
 
+  test "a message begun on Home stays while the person's own change from the jump panel lands on the page" do
+    amy = users(:amy_acme)
+    amy.chats.start("Summarize the quotes", model: ChatModel.default_for(amy)).tap { respond(it) }
+
+    visit new_chat_path
+    find(REPLY_BOX).fill_in with: "Plan the offsite"
+
+    open_jump_panel_menu_of "Summarize the quotes"
+    click_on "Pin"
+    assert_text "Pinned the chat."
+    open_jump_panel
+    within("nav[aria-labelledby=jump_panel_pinned]") { assert_link "Summarize the quotes" }
+
+    assert_field with: "Plan the offsite"
+  end
+
   test "the caret waits after the words the box opens with, whether the box takes the cursor on arrival or the person tabs in" do
     visit agents_recipes_path
     assert_selector "#{REPLY_BOX}:focus"

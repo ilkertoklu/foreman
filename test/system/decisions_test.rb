@@ -174,7 +174,7 @@ class DecisionsTest < ApplicationSystemTestCase
 
     find(".composer__input").fill_in with: "A note for tomorrow’s meeting"
     page.execute_script(<<~JS)
-      document.addEventListener("turbo:before-visit", event => {
+      document.addEventListener("turbo:before-stream-render", event => {
         if (event.defaultPrevented) document.documentElement.dataset.refreshHeld = ""
       })
     JS
@@ -188,6 +188,20 @@ class DecisionsTest < ApplicationSystemTestCase
 
     find(".composer__input").fill_in with: ""
     assert_selector ".decisions-queue__view[aria-current=page]", text: /Now\s+1/
+  end
+
+  test "a draft on an empty Decisions lets the person's own change land on the page" do
+    chats(:support_tickets_run, :weekly_report_run).each(&:destroy!)
+    visit decisions_path
+    find(".decision").send_keys(:enter)
+    assert_text "Nothing is waiting for you"
+
+    find(".composer__input").fill_in with: "A note for tomorrow’s meeting"
+    open_jump_panel_menu_of @chat.title
+    click_on "Pin"
+
+    assert_text "Pinned the chat."
+    assert_field with: "A note for tomorrow’s meeting"
   end
 
   test "on a phone, a sideways swipe on the card moves to the next or previous decision without deciding, and other drags do nothing" do

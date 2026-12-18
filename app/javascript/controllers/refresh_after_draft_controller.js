@@ -4,7 +4,7 @@ import { edited } from "helpers/form_helpers"
 
 export default class extends Controller {
   holdRefresh(event) {
-    if (!this.#drafting || event.detail.url !== location.href) return
+    if (!this.#drafting || event.target.action !== "refresh") return
 
     event.preventDefault()
     this.refreshMissed = true
