@@ -88,6 +88,31 @@ class StreamCatchUpTest < ApplicationSystemTestCase
     assert_selector "#home_waiting", text: "4 decisions waiting for you"
   end
 
+  test "a file attached or a choice made on the home page holds off a decision arriving, though nothing is typed" do
+    accounts(:globex).update!(web_search_enabled: true)
+    sign_in_with_decisions_waiting
+    visit new_chat_path
+    assert_selector "#{queue_stream}[connected]", visible: :all
+
+    find(".composer input[type=file][multiple]", visible: :all).attach_file(file_fixture("invoice.pdf").to_s)
+    click_on "Attach files and more options"
+    within("#composer_more") { find("label.composer__web", text: "Search the web").click }
+    send_keys :escape
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-visit", event => {
+        if (event.defaultPrevented) document.documentElement.dataset.refreshHeld = ""
+      })
+    JS
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Open another ticket", body: "Note"), "OK."
+    respond agents(:weekly_report).run_later
+    deliver Turbo::StreamsChannel.turbo_stream_refresh_tag
+
+    assert_selector "html[data-refresh-held]", visible: :all
+    assert_selector ".composer__files .file-chip", text: "invoice.pdf"
+    assert_button "Turn off web search"
+    assert_selector "#home_waiting", text: "3 decisions waiting for you"
+  end
+
   test "an agent's run list catches up on a run that started while its stream was away" do
     agent = agents(:daily_summary)
 
