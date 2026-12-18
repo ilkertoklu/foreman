@@ -88,10 +88,22 @@ jobs:
         with:
           bundler-cache: true
 
+      # Temporary, to name the test that hangs: each worker's process title is "Rails test worker N - Class#method".
       - name: Run tests
         env:
           RAILS_ENV: test
-        run: bin/rails db:test:prepare test
+        run: |
+          bin/rails db:test:prepare
+          timeout --signal=KILL 1500 bin/rails test -v > >(tee tmp/test.log) 2>&1 &
+          tests=$!
+          for i in $(seq 1 180); do kill -0 "$tests" 2> /dev/null || break; sleep 5; done
+          if kill -0 "$tests" 2> /dev/null; then
+            echo "Still running after 15 min:"
+            ps -eo pid,ppid,pgid,stat,wchan:32,etime,args
+            for pid in $(pgrep -f "Rails test worker|disable-gems|bwrap"); do echo "== $pid"; sudo cat /proc/$pid/stack; ls -l /proc/$pid/fd; done
+            exit 1
+          fi
+          wait "$tests"
 
   system_test:
     runs-on: ubuntu-latest
