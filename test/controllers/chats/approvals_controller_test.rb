@@ -129,7 +129,7 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
 
     post chat_tool_call_approval_path(@chat, tool_call), params: { draft: "A short note.", in_chat: "1" }
 
-    assert_equal({ "to" => "mark@example.com", "subject" => "Decisions", "body" => "A short note." }, tool_call.reload.edited_arguments)
+    assert_equal({ "to" => "mark@example.com", "subject" => "Decisions", "body" => "A short note." }, Decision.new(tool_call.reload).edited_arguments)
     assert_includes @chat.reload.allowed_tool_names, "fake_tools_send_message"
   end
 
@@ -141,7 +141,7 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
     post chat_tool_call_approval_path(@chat, tool_call), params: { draft: "Some other text" }
 
     assert_redirected_to decisions_url
-    assert_equal "Hi Mark,\ntoday’s decisions are attached.", tool_call.reload.edited_arguments["body"]
+    assert_equal "Hi Mark,\ntoday’s decisions are attached.", Decision.new(tool_call.reload).edited_arguments["body"]
     assert @chat.reload.waiting_for_approval?
   end
 
@@ -160,7 +160,7 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
       post chat_tool_call_denial_path(@chat, tool_call), params: { reason: "Let’s talk to the team first." }
     end
     assert_redirected_to chat_path(@chat)
-    assert_equal "Let’s talk to the team first.", tool_call.reload.denial_reason
+    assert_equal "Let’s talk to the team first.", Decision.new(tool_call.reload).denial_reason
 
     get chat_path(@chat)
     assert_select ".approval:not(.approval--signed)", count: 0

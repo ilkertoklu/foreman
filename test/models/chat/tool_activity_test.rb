@@ -90,7 +90,7 @@ class Chat::ToolActivityTest < ActiveSupport::TestCase
 
     call = chat.tool_calls.sole
     assert_nil call.approval
-    assert call.changed_without_asking?
+    assert Decision.new(call).changed_without_asking?
     assert_not activity_of(call).any?
   end
 

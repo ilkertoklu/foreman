@@ -1,14 +1,15 @@
 module ToolCallsHelper
-  def tool_group_status(group, chat, asker:)
-    others = group.calls_beside_the_line
+  def tool_group_status(group, activity, chat)
+    others = group.calls_beside_the_line.map { activity.decision_on(it) }
     return tool_call_status(others.first, chat, running: group.running?) if group.line.nil? && others.one?
 
+    calls = others.map(&:tool_call)
     parts = []
-    parts << tool_activity_status(group.line, asker: asker) if group.line
-    parts << "#{others.count { it.result && !it.result.tool_error_message }} done" if others.any? { it.result && !it.result.tool_error_message }
+    parts << tool_activity_status(group.line, asker: activity.asker) if group.line
+    parts << "#{calls.count { it.result && !it.result.tool_error_message }} done" if calls.any? { it.result && !it.result.tool_error_message }
     parts << "#{others.count(&:denied?)} denied" if others.any?(&:denied?)
-    parts << pluralize(others.count { it.result&.tool_error_message }, "error") if others.any? { it.result&.tool_error_message }
-    parts << (group.running? ? "running…" : "didn’t finish") if others.any? { it.result.nil? && !it.denied? }
+    parts << pluralize(calls.count { it.result&.tool_error_message }, "error") if calls.any? { it.result&.tool_error_message }
+    parts << (group.running? ? "running…" : "didn’t finish") if others.any? { it.tool_call.result.nil? && !it.denied? }
     parts.uniq.join(" · ").presence || "didn’t finish"
   end
 
@@ -37,54 +38,56 @@ module ToolCallsHelper
     file.image? && BlobStreaming::INLINE_TYPES.include?(file.content_type)
   end
 
-  def tool_call_fields(tool_call)
-    if tool_call.name == RubyLLM::CodeExecution.tool_name then []
-    elsif tool_call.asked_person? then asked_question_fields(Chat::Question.new(tool_call))
-    else Decision.fields_of(tool_call.edited_arguments)
+  def tool_call_fields(decision)
+    if decision.tool_call.name == RubyLLM::CodeExecution.tool_name then []
+    elsif decision.asked_person? then asked_question_fields(decision.question)
+    else Decision.fields_of(decision.edited_arguments)
     end
   end
 
-  def tool_call_answer(tool_call)
-    if tool_call.asked_person? then Chat::Question.new(tool_call).given_answer
-    elsif tool_call.asked_to_connect? && tool_call.server_question_answered? then "Connected"
+  def tool_call_answer(decision)
+    if decision.asked_person? then decision.question.given_answer
+    elsif decision.asked_to_connect? && decision.server_question_answered? then "Connected"
     end
   end
 
-  def tool_call_input(tool_call)
-    if tool_call.name == RubyLLM::CodeExecution.tool_name && tool_call.arguments["code"].is_a?(String)
-      tool_call.arguments["code"]
+  def tool_call_input(decision)
+    arguments = decision.tool_call.arguments
+
+    if decision.tool_call.name == RubyLLM::CodeExecution.tool_name && arguments["code"].is_a?(String)
+      arguments["code"]
     else
-      JSON.pretty_generate(tool_call.edited_arguments)
+      JSON.pretty_generate(decision.edited_arguments)
     end
   end
 
-  def tool_call_status(tool_call, chat, running: chat.responding?)
-    if tool_call.asked_person?
-      question_status(tool_call, chat, running: running)
-    elsif tool_call.server_question_declined?
-      [ decided_by(tool_call, tool_call.asked_to_connect? ? "chose not to connect for now" : "closed it without answering") || "closed without an answer", tool_call.server_question_reason&.truncate(80, omission: "…") ].compact.join(" · ")
-    elsif tool_call.denied?
-      [ decided_by(tool_call, "denied") || "denied", tool_call.denial_reason&.truncate(80, omission: "…") ].compact.join(" · ")
-    elsif chat.awaiting_decision_on?(tool_call)
+  def tool_call_status(decision, chat, running: chat.responding?)
+    if decision.asked_person?
+      question_status(decision, running: running)
+    elsif decision.server_question_declined?
+      [ decided_by(decision, decision.asked_to_connect? ? "chose not to connect for now" : "closed it without answering") || "closed without an answer", decision.server_question_reason&.truncate(80, omission: "…") ].compact.join(" · ")
+    elsif decision.denied?
+      [ decided_by(decision, "denied") || "denied", decision.denial_reason&.truncate(80, omission: "…") ].compact.join(" · ")
+    elsif decision.awaiting?
       "waiting for approval"
     else
-      [ decided_by(tool_call, tool_call_verdict(tool_call)), tool_call_outcome(tool_call, running: running) ].compact.join(" · ")
+      [ decided_by(decision, tool_call_verdict(decision)), tool_call_outcome(decision.tool_call, running: running) ].compact.join(" · ")
     end
   end
 
-  def withheld_tool_call_status(tool_call, chat, asker:, status:, note:, running: chat.responding?)
-    [ (tool_call_status(tool_call, chat, running: running) if status), ("only #{asker.name} sees the result" if note && !tool_call.denied?) ].compact.join(" · ").presence
+  def withheld_tool_call_status(decision, chat, asker:, status:, note:, running: chat.responding?)
+    [ (tool_call_status(decision, chat, running: running) if status), ("only #{asker.name} sees the result" if note && !decision.denied?) ].compact.join(" · ").presence
   end
 
-  def tool_call_verdict(tool_call)
-    if tool_call.asked_to_connect? then "connected"
-    elsif tool_call.server_question_answered? then "answered"
+  def tool_call_verdict(decision)
+    if decision.asked_to_connect? then "connected"
+    elsif decision.server_question_answered? then "answered"
     else "approved"
     end
   end
 
-  def decided_by(tool_call, verb)
-    "#{tool_call.decided_by.name} #{verb}" if tool_call.decided_by
+  def decided_by(decision, verb)
+    "#{decision.decided_by.name} #{verb}" if decision.decided_by
   end
 
   def tool_turns_of(chat, viewer = nil)
@@ -104,7 +107,7 @@ module ToolCallsHelper
     if groups.many? then [ "#{groups.size} tools used", *facts ].join(" · ")
     elsif facts == [ "ran code" ] then "Ran code"
     elsif facts.any? then [ groups.sole.name, *facts ].join(" · ")
-    elsif activity.only_asked? then [ groups.sole.name, tool_group_status(groups.sole, chat, asker: activity.asker) ].join(" · ")
+    elsif activity.only_asked? then [ groups.sole.name, tool_group_status(groups.sole, activity, chat) ].join(" · ")
     elsif activity.only_connected? then connected_services_summary(activity)
     else "Used #{groups.sole.name}"
     end
@@ -179,7 +182,7 @@ module ToolCallsHelper
     def connected_services_summary(activity)
       group = activity.groups.sole
       services = group.calls.all? { activity.reveals?(it) } ? group.calls.map { Integration.find(it.arguments["service"]).name }.uniq.to_sentence : group.name
-      [ services, decided_by(group.calls.first, "connected") ].join(" · ")
+      [ services, decided_by(activity.decision_on(group.calls.first), "connected") ].join(" · ")
     end
 
     def asked_question_fields(question)
@@ -189,10 +192,12 @@ module ToolCallsHelper
         ([ "Answer by", "answer_by", answer_by_label(question.answer_by) ] if question.answer_by) ].compact
     end
 
-    def question_status(tool_call, chat, running:)
-      if tool_call.question_dismissed? then decided_by(tool_call, "closed it without answering") || "closed without an answer"
-      elsif tool_call.result then tool_call.result.tool_error_message ? "couldn’t ask" : (decided_by(tool_call, "answered") || "answered")
-      elsif chat.awaiting_decision_on?(tool_call) then "waiting for your answer"
+    def question_status(decision, running:)
+      result = decision.tool_call.result
+
+      if decision.question_dismissed? then decided_by(decision, "closed it without answering") || "closed without an answer"
+      elsif result then result.tool_error_message ? "couldn’t ask" : (decided_by(decision, "answered") || "answered")
+      elsif decision.awaiting? then "waiting for your answer"
       elsif running then "asking…"
       else "went unanswered"
       end

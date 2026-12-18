@@ -1,7 +1,7 @@
 class Chat::Wait
   def initialize(chat, viewer:)
     @chat, @viewer = chat, viewer
-    @calls = chat.undecided_tool_calls.order(:id).to_a
+    @decisions = chat.undecided_tool_calls.order(:id).map { Decision.new(it, chat: chat) }
   end
 
   def yours?
@@ -9,14 +9,14 @@ class Chat::Wait
   end
 
   def deciders
-    @deciders ||= @calls.any? ? @chat.deciders : [ @chat.creator ]
+    @deciders ||= @decisions.any? ? @chat.deciders : [ @chat.creator ]
   end
 
   def connection?
-    @calls.any? && @calls.all?(&:asked_to_connect?)
+    @decisions.any? && @decisions.all?(&:asked_to_connect?)
   end
 
   def question?
-    @calls.any? && @calls.all?(&:asked_person?)
+    @decisions.any? && @decisions.all?(&:asked_person?)
   end
 end

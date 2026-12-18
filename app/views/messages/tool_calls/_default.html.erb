@@ -1,1 +1,1 @@
-<%= render tool_call.server_question_waiting? ? "messages/server_question" : "messages/approval", **local_assigns %>
+<%= render Decision.new(tool_call, chat: chat).server_question_waiting? ? "messages/server_question" : "messages/approval", **local_assigns %>

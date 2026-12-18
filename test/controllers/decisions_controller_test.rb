@@ -187,7 +187,7 @@ class DecisionsControllerTest < ActionDispatch::IntegrationTest
     post chat_tool_call_denial_path(chat, tool_call), params: { reason: "Let’s talk it over with the team first." }, headers: { "HTTP_REFERER" => decisions_url(selected: tool_call.id) }
 
     assert_redirected_to decisions_url(selected: tool_call.id)
-    assert_equal [ "denied", "Let’s talk it over with the team first." ], [ tool_call.reload.approval, tool_call.denial_reason ]
+    assert_equal [ "denied", "Let’s talk it over with the team first." ], [ tool_call.reload.approval, Decision.new(tool_call).denial_reason ]
     follow_redirect!
     assert_redirected_to decisions_path(selected: ruby_llm_tool_calls(:support_tickets_run).id)
   end

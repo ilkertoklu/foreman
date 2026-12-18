@@ -56,7 +56,7 @@ class Chat < ApplicationRecord
   end
 
   def transcript
-    messages.questions_and_answers.includes(:feedbacks, ruby_llm_tool_calls: [ :result, :unasked_change, verdict: :decided_by ]).with_attached_attachments
+    messages.questions_and_answers.includes(:feedbacks, ruby_llm_tool_calls: :result).with_attached_attachments
   end
 
   def post(content, files: [], model: nil, web_search: nil, effort: nil)

@@ -18,12 +18,31 @@ class Decision
     "location" => "Location", "query" => "Query", "internal" => "Internal"
   }.freeze
 
-  attr_reader :tool_call, :chat, :snoozed_until
+  attr_reader :tool_call, :snoozed_until
+
+  delegate :decided_by, :decided_by_id, :denial_reason, :answer, :argument_edits, to: :verdict, allow_nil: true
+
+  def self.for(tool_calls, chat: nil)
+    ids = tool_calls.map(&:id)
+    verdicts = Verdict.includes(:decided_by).where(tool_call_id: ids).index_by(&:tool_call_id)
+    unasked_changes = Chat::UnaskedChange.where(tool_call_id: ids).index_by(&:tool_call_id)
+
+    tool_calls.map { new(it, chat: chat, verdict: verdicts[it.id], unasked_change: unasked_changes[it.id]) }
+  end
+
+  def self.undecided_tool_calls
+    RubyLLM::ActiveRecord::ToolCall.where(result_id: nil).where(<<~SQL)
+      ruby_llm_tool_calls.approval = 'pending' OR EXISTS (
+        SELECT 1 FROM json_each(ruby_llm_tool_calls.mcp_state, '$.requests') AS request
+        WHERE json_extract(request.value, '$.response') IS NULL)
+    SQL
+  end
 
   def self.kind_for(tool_call, chat: tool_call.message.chat)
     action = chat.tool_source(tool_call.name)&.server_tool_name(tool_call.name) || tool_call.name
+    decision = new(tool_call, chat: chat)
 
-    if tool_call.asked_person? || tool_call.server_question_waiting?
+    if decision.asked_person? || decision.server_question_waiting?
       :question
     elsif action.split(/[^a-z]+/).intersect?(DRAFT_WORDS)
       :draft
@@ -68,12 +87,74 @@ class Decision
       template: ApplicationController.render(partial: "decisions/count", locals: { count: user.decisions_waiting_count }), data: { sent_at: sent_at }
   end
 
-  def initialize(tool_call, snoozed_until: nil)
-    @tool_call, @chat, @snoozed_until = tool_call, tool_call.message.chat, snoozed_until
+  def initialize(tool_call, chat: nil, snoozed_until: nil, **records)
+    @tool_call, @chat, @snoozed_until, @records = tool_call, chat, snoozed_until, records
   end
 
   def id
     tool_call.id
+  end
+
+  def chat
+    @chat ||= tool_call.message.chat
+  end
+
+  def verdict
+    @records.fetch(:verdict) { @records[:verdict] = Verdict.find_by(tool_call: tool_call) }
+  end
+
+  def pending? = tool_call.approval == "pending"
+  def approved? = tool_call.approval == "approved"
+  def denied? = tool_call.approval == "denied"
+  def decided? = approved? || denied?
+
+  def awaiting?
+    chat.waiting_for_approval? && tool_call.result_id.nil? && (pending? || question_unanswered?)
+  end
+
+  def question_unanswered?
+    requests.any? { it["response"].nil? }
+  end
+
+  def asked_person? = tool_call.name == Chat::AskPersonTool.tool_name
+  def asked_to_connect? = tool_call.name == Chat::ConnectServiceTool.tool_name
+  def proposed_agent? = tool_call.name == Chat::ProposeAgentTool.tool_name
+
+  def question_dismissed?
+    asked_person? && (tool_call.result ? tool_call.result.content.to_s.start_with?(Chat::Question::DISMISSED) : decided_by_id.present? && answer.nil?)
+  end
+
+  def server_question_waiting?
+    asked_by_a_server? && question_unanswered?
+  end
+
+  def server_question_declined?
+    asked_by_a_server? && !denied? && decided_by_id.present? && denial_reason.present?
+  end
+
+  def server_question_answered?
+    asked_by_a_server? && tool_call.approval.nil? && decided_by_id.present? && denial_reason.nil?
+  end
+
+  def server_question_reason
+    denial_reason unless denial_reason == Chat::ServerQuestion::DECLINED
+  end
+
+  def signed?
+    !asked_person? && !server_question_waiting? &&
+      (decided? || (decided_by_id.present? && !server_question_answered? && !server_question_declined?))
+  end
+
+  def rehearsed?
+    unasked_change.present? && chat.rehearsal?
+  end
+
+  def changed_without_asking?
+    unasked_change.present? && !chat.rehearsal?
+  end
+
+  def edited_arguments
+    tool_call.arguments.merge(argument_edits.to_h)
   end
 
   def kind
@@ -96,15 +177,15 @@ class Decision
   end
 
   def question
-    @question ||= Chat::Question.new(tool_call) if tool_call.asked_person?
+    @question ||= Chat::Question.new(tool_call, given: answer) if asked_person?
   end
 
   def server_question
-    @server_question ||= Chat::ServerQuestion.new(tool_call, chat: chat) if tool_call.server_question_waiting?
+    @server_question ||= Chat::ServerQuestion.new(tool_call, chat: chat) if server_question_waiting?
   end
 
   def proposal
-    @proposal ||= Agent::Proposal.new(tool_call) if tool_call.proposed_agent?
+    @proposal ||= Agent::Proposal.new(tool_call) if proposed_agent?
   end
 
   def approval?
@@ -112,7 +193,7 @@ class Decision
   end
 
   def fields
-    self.class.fields_of(tool_call.edited_arguments)
+    self.class.fields_of(edited_arguments)
   end
 
   def editable_draft?
@@ -168,4 +249,17 @@ class Decision
   def ==(other)
     other.is_a?(Decision) && other.id == id
   end
+
+  private
+    def unasked_change
+      @records.fetch(:unasked_change) { @records[:unasked_change] = Chat::UnaskedChange.find_by(tool_call: tool_call) }
+    end
+
+    def requests
+      Array(tool_call.mcp_state&.dig("requests"))
+    end
+
+    def asked_by_a_server?
+      !asked_person? && !proposed_agent?
+    end
 end

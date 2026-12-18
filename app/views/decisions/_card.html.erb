@@ -61,7 +61,7 @@
       <p class="decision__keys">You can also pick an option by pressing its number. Shortcuts are off while you type an answer.</p>
     <% elsif single_keys && decision.server_question.choices %>
       <p class="decision__keys">You can also pick an option by pressing its number. Shortcuts are off while you type a reason.</p>
-    <% elsif single_keys && !tool_call.asked_to_connect? %>
+    <% elsif single_keys && !decision.asked_to_connect? %>
       <p class="decision__keys">Shortcuts are off while you type an answer.</p>
     <% end %>
   </article>

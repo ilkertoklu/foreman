@@ -99,14 +99,14 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
   test "approving runs the tool and the answer continues" do
     tool_call = @chat.undecided_tool_calls.sole
     stub_replies "Ticket #1048 opened."
-    assert_not tool_call.signed_decision?
+    assert_not Decision.new(tool_call).signed?
 
     assert_enqueued_with job: Chat::ResponseJob do
       @chat.decide tool_call, approved: true
     end
     perform_enqueued_jobs
 
-    assert tool_call.reload.signed_decision?
+    assert Decision.new(tool_call.reload).signed?
 
     assert_equal [ "create_ticket" ], fake_tools.calls.map { it[:name] }
     assert @chat.reload.idle?
@@ -153,10 +153,10 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
 
     sent = { "to" => "mark@example.com", "subject" => "Decisions", "body" => "Hi Mark,\nthe decisions are attached. Amy" }
     assert_equal [ sent ], fake_tools.calls.map { it[:arguments] }
-    assert_equal sent, tool_call.reload.edited_arguments, "the card reads what was sent"
+    assert_equal sent, Decision.new(tool_call.reload).edited_arguments, "the card reads what was sent"
     assert_includes tool_call.result.content, "The tool ran after approval with this text:\nHi Mark,\nthe decisions are attached. Amy", "the model reads what was sent"
     assert_equal "Hi Mark, the decisions are attached.", tool_call.arguments["body"], "RubyLLM's record of the call stays as the model wrote it"
-    assert tool_call.signed_decision?
+    assert Decision.new(tool_call).signed?
   end
 
   test "a draft approved untouched, emptied, or as something other than text is sent as the agent wrote it" do
@@ -165,8 +165,8 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
       tool_call = @chat.undecided_tool_calls.sole
 
       assert @chat.decide(tool_call, approved: true, by: @user, draft: draft)
-      assert_equal "Hi Mark, the decisions are attached.", tool_call.reload.edited_arguments["body"], draft.inspect
-      assert_equal "mark@example.com", tool_call.edited_arguments["to"]
+      assert_equal "Hi Mark, the decisions are attached.", Decision.new(tool_call.reload).edited_arguments["body"], draft.inspect
+      assert_equal "mark@example.com", Decision.new(tool_call).edited_arguments["to"]
     end
   end
 
@@ -175,7 +175,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
 
     @chat.decide tool_call, approved: true, by: @user, draft: "Some other text"
 
-    assert_equal({ "title" => "Invoice PDF won’t open", "body" => "Atlas Grocers" }, tool_call.reload.edited_arguments)
+    assert_equal({ "title" => "Invoice PDF won’t open", "body" => "Atlas Grocers" }, Decision.new(tool_call.reload).edited_arguments)
   end
 
   test "an edited draft landing after a denial changes nothing" do
@@ -184,7 +184,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     @chat.decide tool_call, approved: false, by: @user
 
     assert_not Chat.find(@chat.id).decide(tool_call, approved: true, by: @user, draft: "Some other text")
-    assert_equal "Hi Mark, the decisions are attached.", tool_call.reload.edited_arguments["body"]
+    assert_equal "Hi Mark, the decisions are attached.", Decision.new(tool_call.reload).edited_arguments["body"]
   end
 
   test "denying skips the tool and tells the model" do
@@ -205,7 +205,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     perform_enqueued_jobs
 
     assert_empty fake_tools.calls
-    assert_equal "Keep the customer’s name out of the ticket.", tool_call.reload.denial_reason
+    assert_equal "Keep the customer’s name out of the ticket.", Decision.new(tool_call.reload).denial_reason
     result = tool_messages(@chat).sole
     assert_equal tool_call.tool_call_id, result.tool_call_id
     assert_equal({ error: "The person denied this: Keep the customer’s name out of the ticket." }.to_json, result.content)
@@ -228,8 +228,8 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
 
     assert_not @chat.decide(tool_call, approved: false, reason: "Never mind")
     assert_equal "pending", tool_call.reload.approval
-    assert_nil tool_call.decided_by_id
-    assert_nil tool_call.denial_reason
+    assert_nil Decision.new(tool_call).decided_by_id
+    assert_nil Decision.new(tool_call).denial_reason
   end
 
   test "a blank reason denies as before" do
@@ -239,7 +239,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     @chat.decide tool_call, approved: false, reason: " "
     perform_enqueued_jobs
 
-    assert_nil tool_call.reload.denial_reason
+    assert_nil Decision.new(tool_call.reload).denial_reason
     assert_match "denied", tool_messages(@chat).sole.content.to_s
   end
 
@@ -248,7 +248,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
 
     @chat.decide tool_call, approved: false, reason: "a" * 600
 
-    assert_equal 500, tool_call.reload.denial_reason.length
+    assert_equal 500, Decision.new(tool_call.reload).denial_reason.length
   end
 
   test "of two reasoned denials at once, only the first answers the call" do
@@ -260,7 +260,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     Chat.find(@chat.id).decide same_call_in_another_tab, approved: false, reason: "Me second"
     perform_enqueued_jobs
 
-    assert_equal "Me first", tool_call.reload.denial_reason
+    assert_equal "Me first", Decision.new(tool_call.reload).denial_reason
     assert_equal [ { error: "The person denied this: Me first" }.to_json ], tool_messages(@chat).map(&:content)
   end
 
@@ -288,7 +288,7 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     perform_enqueued_jobs
 
     assert_equal "approved", tool_call.reload.approval
-    assert_nil tool_call.denial_reason
+    assert_nil Decision.new(tool_call).denial_reason
     assert_equal [ "create_ticket" ], fake_tools.calls.map { it[:name] }
   end
 

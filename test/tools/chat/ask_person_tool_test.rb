@@ -107,8 +107,8 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
 
     assert_equal "#{Chat::Question::DISMISSED}\n\nThe user declined: I’ll talk to my manager first.", tool_results.last
     tool_call = @chat.messages.order(:id).flat_map(&:ruby_llm_tool_calls).last
-    assert tool_call.question_dismissed?
-    assert_equal @user, tool_call.decided_by
+    assert Decision.new(tool_call).question_dismissed?
+    assert_equal @user, Decision.new(tool_call).decided_by
   end
 
   test "of two answers at once only the first lands, and a question can't just be approved" do

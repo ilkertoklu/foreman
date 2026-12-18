@@ -2,7 +2,8 @@
 <% proposal, deciders = Agent::Proposal.new(tool_call), (signed ? [] : chat.deciders) %>
 <% agent = proposal.agent %>
 <% deciding = deciders.include?(viewer) %>
-<% said = if signed then approval_verdict(tool_call) elsif deciding then "Waiting for your approval" else "Waiting for #{one_of(deciders)} to approve" end %>
+<% decision = Decision.new(tool_call, chat: chat) %>
+<% said = if signed then approval_verdict(decision) elsif deciding then "Waiting for your approval" else "Waiting for #{one_of(deciders)} to approve" end %>
 <section class="<%= class_names "approval agent-proposal", "approval--signed": signed, "approval--others": !signed && !deciding %>" id="<%= dom_id(tool_call) %>" aria-labelledby="<%= dom_id(tool_call, :title) %>">
   <%= render "messages/approval_top", tool_call: tool_call, sender: render("agents/face", size: 16), title: proposal.title,
         status: said, source: Chat::BuiltInTool.named(tool_call.name).group %>
@@ -28,7 +29,7 @@
   </details>
 
   <% if signed %>
-    <p class="approval__outcome"><%= tool_call_status(tool_call, chat) %></p>
+    <p class="approval__outcome"><%= tool_call_status(decision, chat) %></p>
   <% elsif deciding %>
     <%= render "messages/denial_reason", tool_call: tool_call %>
     <footer class="approval__actions">

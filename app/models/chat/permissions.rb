@@ -123,7 +123,7 @@ module Chat::Permissions
     end
 
     def known_not_sensitive?(tool_call)
-      tool_call.sensitive == false
+      Decision::Request.exists?(tool_call: tool_call, sensitive: false)
     end
 
     def loosenable?(tool_call, by:)

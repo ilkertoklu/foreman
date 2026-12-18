@@ -30,7 +30,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     post chat_tool_call_approval_path(@run, @tool_call)
     perform_enqueued_jobs only: Chat::ResponseJob
 
-    assert_equal @keeper.id, @tool_call.reload.decided_by_id
+    assert_equal @keeper.id, Decision.new(@tool_call.reload).decided_by_id
 
     sign_in_as identities(:dana)
     get chat_path(@run)
@@ -43,7 +43,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
   test "the keeper who denies is named with their reason" do
     post chat_tool_call_denial_path(@run, @tool_call), params: { reason: "Let’s talk to the team first." }
 
-    assert_equal @keeper.id, @tool_call.reload.decided_by_id
+    assert_equal @keeper.id, Decision.new(@tool_call.reload).decided_by_id
     get chat_path(@run)
     assert_select ".tool-group .tool-activity__status", /\AZoe King denied · Let’s talk to the team first\./
   end
@@ -95,7 +95,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
 
     post chat_tool_call_answer_path(run, question), params: { choice: "2" }
     assert_redirected_to chat_path(run)
-    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), question.decided_by_id ]
+    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
   end
 
   test "a keeper reading a run sees what it looked up, but not what the creator's tools returned" do
@@ -122,7 +122,7 @@ class KeeperDecisionsTest < ActionDispatch::IntegrationTest
     assert_no_match "drive.corp.example", response.body
 
     post chat_tool_call_answer_path(run, question), params: { choice: "2" }
-    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), question.decided_by_id ]
+    assert_equal [ { "choice" => "2" }, @keeper.id ], [ question.reload.mcp_state.dig("requests", 0, "response", "content"), Decision.new(question).decided_by_id ]
 
     sign_in_as identities(:dana)
     get chat_path(run)

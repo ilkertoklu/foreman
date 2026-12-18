@@ -29,7 +29,7 @@ class DecisionsTest < ApplicationSystemTestCase
     find("body").send_keys("d")
 
     assert_selector ".decision-row", count: 1
-    assert_equal [ "denied", "Let’s talk it over with the team first." ], [ following.reload.approval, following.denial_reason ]
+    assert_equal [ "denied", "Let’s talk it over with the team first." ], [ following.reload.approval, Decision.new(following).denial_reason ]
   end
 
   test "Shift+A approves the change and allows it for the rest of the chat" do
@@ -77,7 +77,7 @@ class DecisionsTest < ApplicationSystemTestCase
 
     click_on "Approve"
     assert_selector ".decision-row", count: 4
-    assert_equal [ "approved", "Hi Mark, the decisions are attached." ], [ draft.reload.approval, draft.edited_arguments["body"] ]
+    assert_equal [ "approved", "Hi Mark, the decisions are attached." ], [ draft.reload.approval, Decision.new(draft).edited_arguments["body"] ]
   end
 
   test "a reason written on Decisions stays through a refresh, also with its box folded away" do

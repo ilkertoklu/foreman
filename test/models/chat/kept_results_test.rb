@@ -1,6 +1,6 @@
 require "test_helper"
 
-class ToolCall::FilesTest < ActiveSupport::TestCase
+class Chat::KeptResultsTest < ActiveSupport::TestCase
   include CodeExecutionTestHelper, ActiveJob::TestHelper
 
   SECRET = "Confidential total: $4,812,000"

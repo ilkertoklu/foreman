@@ -20,7 +20,7 @@ module Chat::Approvals
   end
 
   def awaiting_decision_on?(tool_call)
-    waiting_for_approval? && tool_call.awaiting_decision?
+    decision_on(tool_call).awaiting?
   end
 
   def awaiting_decision_from?(user)
@@ -28,7 +28,7 @@ module Chat::Approvals
   end
 
   def awaiting_answer_on?(tool_call, question_id: nil)
-    awaiting_decision_on?(tool_call) && tool_call.question_unanswered? &&
+    awaiting_decision_on?(tool_call) && decision_on(tool_call).question_unanswered? &&
       (question_id.blank? || pending_questions.any? { it.id == question_id })
   end
 
@@ -37,9 +37,10 @@ module Chat::Approvals
       return false if answered_rather_than_approved?(tool_call)
       return false unless claim_decision(tool_call, by: by) { approve(as_edited(tool_call, draft)) }
     else
+      decision = decision_on(tool_call)
       reason = reason.to_s.squish.first(DENIAL_REASON_LIMIT).presence
-      question = question_on(tool_call, question_id) if tool_call.question_unanswered?
-      kept = tool_call.server_question_waiting? ? reason || Chat::ServerQuestion::DECLINED : reason
+      question = question_on(tool_call, question_id) if decision.question_unanswered?
+      kept = decision.server_question_waiting? ? reason || Chat::ServerQuestion::DECLINED : reason
       return false unless claim_decision(tool_call, by: by, reason: kept, question: question) { decline(question || tool_call, denial_note(tool_call, reason)) }
     end
 
@@ -60,16 +61,16 @@ module Chat::Approvals
 
   def answer_question(tool_call, values, by:, question_id: nil)
     question = question_on(tool_call, question_id)
-    answer = values if tool_call.asked_person?
+    answer = values if decision_on(tool_call).asked_person?
     !question.nil? && claim_decision(tool_call, by: by, question: question, answer: answer) { answer_if_it_fits(question, values) } && decided
   end
 
   def with_approved_edits(arguments)
-    arguments.merge(approved_call&.argument_edits.to_h)
+    arguments.merge(approved_verdict&.argument_edits.to_h)
   end
 
   def with_approval_noted(result)
-    approved = approved_call if result.is_a?(RubyLLM::MCP::Result) || result.is_a?(String)
+    approved = approved_verdict if result.is_a?(RubyLLM::MCP::Result) || result.is_a?(String)
     return result unless approved&.decided_by
 
     note = note_of_approval(approved)
@@ -97,8 +98,12 @@ module Chat::Approvals
     end
 
   private
+    def decision_on(tool_call)
+      Decision.new(tool_call, chat: self)
+    end
+
     def answered_from?(tool_call, params, by:)
-      if tool_call.asked_person?
+      if decision_on(tool_call).asked_person?
         Chat::Question.new(tool_call).answer(choice: params[:choice], text: params[:text], by: by)
       else
         Chat::ServerQuestion.new(tool_call, chat: self).answer(params[:answer], question_id: params[:question_id], by: by)
@@ -112,7 +117,8 @@ module Chat::Approvals
     end
 
     def answered_rather_than_approved?(tool_call)
-      tool_call.asked_person? || tool_call.question_unanswered?
+      decision = decision_on(tool_call)
+      decision.asked_person? || decision.question_unanswered?
     end
 
     def as_edited(tool_call, draft)
@@ -122,15 +128,15 @@ module Chat::Approvals
       tool_call
     end
 
-    def approved_call
-      tool_calls.approved.find_by(tool_call_id: Current.tool_call_id) if Current.tool_call_id
+    def approved_verdict
+      Decision::Verdict.find_by(tool_call: tool_calls.where(approval: "approved", tool_call_id: Current.tool_call_id)) if Current.tool_call_id
     end
 
-    def note_of_approval(tool_call)
-      if tool_call.argument_edits
-        "#{tool_call.decided_by.name} edited the text and approved this action. The tool ran after approval with this text:\n#{tool_call.argument_edits.values.join("\n\n")}"
+    def note_of_approval(verdict)
+      if verdict.argument_edits
+        "#{verdict.decided_by.name} edited the text and approved this action. The tool ran after approval with this text:\n#{verdict.argument_edits.values.join("\n\n")}"
       else
-        "#{tool_call.decided_by.name} approved this action, and the tool ran after approval."
+        "#{verdict.decided_by.name} approved this action, and the tool ran after approval."
       end
     end
 
@@ -144,7 +150,7 @@ module Chat::Approvals
     end
 
     def claim_decision(tool_call, by:, reason: nil, question: nil, answer: nil)
-      return false if question.nil? && tool_call.question_unanswered?
+      return false if question.nil? && decision_on(tool_call).question_unanswered?
 
       claimed = transaction do
         raise ActiveRecord::Rollback unless record_decider(tool_call, by: by, reason: reason, question: question, answer: answer)
@@ -175,7 +181,7 @@ module Chat::Approvals
     end
 
     def denial_note(tool_call, reason)
-      if tool_call.question_unanswered? then reason
+      if decision_on(tool_call).question_unanswered? then reason
       elsif reason then "The person denied this: #{reason}"
       end
     end

@@ -63,7 +63,7 @@ class ServerQuestionsTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to chat_path(@chat)
-    assert_equal @amy.id, tool_call.reload.decided_by_id
+    assert_equal @amy.id, Decision.new(tool_call.reload).decided_by_id
   end
 
   test "an answer the question can't take is refused, saying why" do
@@ -95,7 +95,7 @@ class ServerQuestionsTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to chat_path(@chat)
-    assert tool_call.reload.server_question_declined?
+    assert Decision.new(tool_call.reload).server_question_declined?
   end
 
   test "a settled question says who answered it, or who closed it and why" do

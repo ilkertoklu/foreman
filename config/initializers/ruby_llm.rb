@@ -19,10 +19,6 @@ RubyLLM.configure do |config|
   config.log_bodies = false
 end
 
-Rails.application.config.to_prepare do
-  ActiveSupport.on_load(:active_record) { RubyLLM::ActiveRecord::ToolCall.include ToolCall::Decidable, ToolCall::Files }
-end
-
 RubyLLM::CodeExecution.rescue_from "MXC::Error" do |error|
   { error: "The sandbox failed: #{error.message}" }
 end

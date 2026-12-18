@@ -53,7 +53,7 @@ class Connections::CallbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to chat_path(chat)
     assert_empty chat.reload.pending_questions
-    assert_equal users(:amy_acme).id, tool_call.reload.decided_by_id
+    assert_equal users(:amy_acme).id, Decision.new(tool_call.reload).decided_by_id
   end
 
   test "a denied authorization removes the pending connection" do

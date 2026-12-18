@@ -566,8 +566,8 @@ class AgentTest < ActiveSupport::TestCase
     assert_match "Rehearsal", run.title
 
     change, read = run.tool_calls.partition { it.name == "fake_tools_delete_ticket" }.map(&:sole)
-    assert change.rehearsed?
-    assert_not read.rehearsed?
+    assert Decision.new(change).rehearsed?
+    assert_not Decision.new(read).rehearsed?
     assert_empty users(:amy_acme).pending_decisions
   end
 
@@ -582,7 +582,7 @@ class AgentTest < ActiveSupport::TestCase
     assert agent.new_record?
     assert trial.reload.idle?
     assert_empty fake_tools.calls
-    assert trial.tool_calls.sole.rehearsed?
+    assert Decision.new(trial.tool_calls.sole).rehearsed?
     assert_empty users(:amy_acme).pending_decisions
     assert_match "the agent named \"Cleanup\"", sent_instructions(trial)
     assert_match "REHEARSAL run", sent_instructions(trial)

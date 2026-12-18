@@ -15,7 +15,7 @@ class Chat::Question
   attr_reader :tool_call
 
   def self.waiting_in(chat)
-    if chat.waiting_for_approval? && (calls = chat.undecided_tool_calls.order(:id).to_a).any? && calls.all?(&:asked_person?)
+    if chat.waiting_for_approval? && (calls = chat.undecided_tool_calls.order(:id).to_a).any? && calls.all? { Decision.new(it, chat: chat).asked_person? }
       new(calls.first)
     end
   end
@@ -56,8 +56,8 @@ class Chat::Question
     nil
   end
 
-  def initialize(tool_call = nil, arguments: tool_call.arguments)
-    @tool_call, @arguments = tool_call, arguments.to_h.stringify_keys
+  def initialize(tool_call = nil, arguments: tool_call.arguments, given: nil)
+    @tool_call, @arguments, @given = tool_call, arguments.to_h.stringify_keys, given.to_h
   end
 
   def chat
@@ -118,7 +118,6 @@ class Chat::Question
   end
 
   def given_answer
-    given = tool_call.answer.to_h
     option_numbered(given["choice"])&.label || given["text"].presence
   end
 
@@ -135,7 +134,7 @@ class Chat::Question
   end
 
   private
-    attr_reader :arguments
+    attr_reader :arguments, :given
 
     def option_numbered(choice)
       options.find { it.number.to_s == choice.to_s }

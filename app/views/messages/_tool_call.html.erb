@@ -1,16 +1,17 @@
-<%# locals: (tool_call:, chat:, title:, revealed:, asker:, status: true, note: true, running: chat.responding?) -%>
+<%# locals: (decision:, chat:, title:, revealed:, asker:, status: true, note: true, running: chat.responding?) -%>
+<% tool_call = decision.tool_call %>
 <% if revealed %>
   <details class="tool-call" id="<%= dom_id(tool_call) %>">
     <summary class="tool-call__summary">
       <span class="tool-call__label"><%= title %></span>
       <% if status %>
-        <span class="tool-call__status"><%= tool_call_status(tool_call, chat, running: running) %></span>
+        <span class="tool-call__status"><%= tool_call_status(decision, chat, running: running) %></span>
       <% end %>
     </summary>
     <div class="tool-call__body">
       <% if tool_call.arguments.present? %>
         <p class="tool-call__heading">Input</p>
-        <% if (fields = tool_call_fields(tool_call)).any? %>
+        <% if (fields = tool_call_fields(decision)).any? %>
           <dl class="approval__fields">
             <% fields.each do |label, key, value| %>
               <dt><%= label %></dt>
@@ -18,10 +19,10 @@
             <% end %>
           </dl>
         <% else %>
-          <pre><%= tool_call_input(tool_call) %></pre>
+          <pre><%= tool_call_input(decision) %></pre>
         <% end %>
       <% end %>
-      <% if (answer = tool_call_answer(tool_call)) %>
+      <% if (answer = tool_call_answer(decision)) %>
         <p class="tool-call__answer">Answer: <%= answer %></p>
       <% elsif tool_call.result %>
         <p class="tool-call__heading">Result</p>
@@ -34,7 +35,7 @@
     <div class="tool-call__summary">
       <%= icon :lock %>
       <span class="tool-call__label"><%= title %></span>
-      <% if (said = withheld_tool_call_status(tool_call, chat, asker: asker, status: status, note: note, running: running)) %>
+      <% if (said = withheld_tool_call_status(decision, chat, asker: asker, status: status, note: note, running: running)) %>
         <span class="tool-call__status"><%= said %></span>
       <% end %>
     </div>

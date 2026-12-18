@@ -17,7 +17,7 @@ class Chat::ToolActivity::Group
   def face
     return unless running?
 
-    working = calls.select { it.result.nil? && !it.denied? }
+    working = calls.select { it.result.nil? && !Decision.new(it).denied? }
     working -= line.calls if line && !busy?
     Agent::Face.at_work(working.last.name) if working.any?
   end

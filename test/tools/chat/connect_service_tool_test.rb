@@ -38,7 +38,7 @@ class Chat::ConnectServiceToolTest < ActiveSupport::TestCase
     assert_equal "You have three emails in your inbox.", @chat.messages.last.content
     assert_match "Fake Mail is connected; its tools start with fake_mail_", sent_tool_results(@chat).sole
     assert_includes offered_tools(@chat), "fake_mail_search_documents"
-    assert_equal @user.id, tool_call.reload.decided_by_id
+    assert_equal @user.id, Decision.new(tool_call.reload).decided_by_id
   end
 
   test "fixing a broken connection to the service carries the answer on" do

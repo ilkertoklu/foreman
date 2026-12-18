@@ -10,19 +10,19 @@
               <summary class="tool-group__summary">
                 <% if !folded && (face = group.face) %><%= render "agents/face", state: face, size: 16 %><% end %>
                 <span class="tool-activity__name"><%= group.name %></span>
-                <span class="tool-activity__status"><%= tool_group_status(group, chat, asker: activity.asker) %></span>
+                <span class="tool-activity__status"><%= tool_group_status(group, activity, chat) %></span>
                 <%= icon :chevron_down, class: "tool-group__chevron" %>
               </summary>
               <ul class="tool-group__calls" aria-label="<%= group.name %> calls">
                 <% group.calls.each do |tool_call| %>
-                  <li><%= render "messages/tool_call", tool_call: tool_call, chat: chat, title: tool_call_title(tool_call, activity, chat, viewer: viewer),
+                  <li><%= render "messages/tool_call", decision: activity.decision_on(tool_call), chat: chat, title: tool_call_title(tool_call, activity, chat, viewer: viewer),
                         revealed: activity.reveals?(tool_call), asker: activity.asker, status: !group.single?, note: !group.says_withheld?, running: group.running? %></li>
                 <% end %>
               </ul>
             </details>
           <% else %>
             <span class="tool-activity__name"><%= group.name %></span>
-            <span class="tool-activity__status"><%= tool_group_status(group, chat, asker: activity.asker) %></span>
+            <span class="tool-activity__status"><%= tool_group_status(group, activity, chat) %></span>
           <% end %>
         </li>
       <% end %>

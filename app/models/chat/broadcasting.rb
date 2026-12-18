@@ -98,7 +98,7 @@ module Chat::Broadcasting
       turn_start = messages.questions.maximum(:id) || 0
       turns = Chat::ToolActivity::Turns.new(self)
 
-      messages.answers.where(id: turn_start..).includes(:feedbacks, ruby_llm_tool_calls: [ :result, :unasked_change, verdict: :decided_by ]).with_attached_attachments.each do |message|
+      messages.answers.where(id: turn_start..).includes(:feedbacks, ruby_llm_tool_calls: :result).with_attached_attachments.each do |message|
         askers = (turns.withholds?(message) ? [ creator ] : []) | also_to | deciders_reading(message.ruby_llm_tool_calls)
         broadcast_withholding :replace, target: message, method: :morph,
           askers: askers, partial: message.to_partial_path, message: message

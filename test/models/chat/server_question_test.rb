@@ -37,7 +37,7 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
     tool_call = @chat.undecided_tool_calls.sole
 
     assert @chat.waiting_for_approval?
-    assert tool_call.server_question_waiting?
+    assert Decision.new(tool_call).server_question_waiting?
     assert_equal [ tool_call ], @amy.pending_decisions.to_a
     assert_equal "decisions", pushes.sole[:payload]["event"]
     decision = Decision::Queue.new(@amy).sole
@@ -79,13 +79,13 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
     assert_equal [ "Which invoice should I open?", false ], [ question.text, question.url? ]
     assert question.answer({ number: "42", note: "", urgent: "true", currency: "eur", labels: [ "", "refund" ] }, question_id: question_id, by: @amy)
     tool_call = question.tool_call.reload
-    assert_equal @amy.id, tool_call.decided_by_id
+    assert_equal @amy.id, Decision.new(tool_call).decided_by_id
     assert_empty @amy.pending_decisions
     perform_enqueued_jobs
 
     assert_equal({ "action" => "accept", "content" => { "number" => 42, "urgent" => true, "currency" => "eur", "labels" => [ "refund" ] } }, fake_tools.responses["invoice"])
     assert @chat.reload.idle?
-    assert tool_call.reload.server_question_answered?
+    assert Decision.new(tool_call.reload).server_question_answered?
     assert_equal "Fake Tools · Open invoice", @chat.tool_label(tool_call.name)
   end
 
@@ -94,7 +94,7 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
     question = Chat::ServerQuestion.new(@chat.undecided_tool_calls.sole)
 
     assert_not question.answer({ number: "forty" }, question_id: question_id, by: @amy)
-    assert_nil question.tool_call.reload.decided_by_id
+    assert_nil Decision.new(question.tool_call.reload).decided_by_id
     assert @chat.awaiting_answer_on?(question.tool_call, question_id: question_id)
   end
 
@@ -120,8 +120,8 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
 
     assert_equal({ "action" => "decline" }, fake_tools.responses["invoice"])
     tool_call.reload
-    assert tool_call.server_question_declined?
-    assert_equal "This invoice was canceled.", tool_call.server_question_reason
+    assert Decision.new(tool_call).server_question_declined?
+    assert_equal "This invoice was canceled.", Decision.new(tool_call).server_question_reason
   end
 
   test "declined without a reason it is still closed once the call is done, and can't be approved after" do
@@ -134,8 +134,8 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
 
     assert_equal({ "action" => "decline" }, fake_tools.responses["invoice"])
     tool_call.reload
-    assert tool_call.server_question_declined?
-    assert_nil tool_call.server_question_reason
+    assert Decision.new(tool_call).server_question_declined?
+    assert_nil Decision.new(tool_call).server_question_reason
     assert_not @chat.decide(tool_call, approved: true, by: @amy)
   end
 
@@ -147,7 +147,7 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
 
     assert @chat.decide(tool_call, approved: true, by: @amy)
     perform_enqueued_jobs
-    assert tool_call.reload.server_question_waiting?
+    assert Decision.new(tool_call.reload).server_question_waiting?
     assert_equal [ tool_call ], @amy.pending_decisions.to_a
 
     question = Chat::ServerQuestion.new(tool_call)
@@ -158,7 +158,7 @@ class Chat::ServerQuestionTest < ActiveSupport::TestCase
 
     assert_equal({ "action" => "accept", "content" => { "to" => "sales" } }, fake_tools.responses["copy"])
     assert @chat.reload.idle?
-    assert_equal [ "approved", @amy.id ], tool_call.reload.values_at(:approval, :decided_by_id)
+    assert_equal [ "approved", @amy.id ], [ tool_call.reload.approval, Decision.new(tool_call).decided_by_id ]
   end
 
   test "a page to open is answered by saying it was opened" do

@@ -26,7 +26,7 @@ class EditingADraftTest < ApplicationSystemTestCase
 
     within("##{dom_id(@to_ellie)}") { click_on "Allow for this chat: Send email" }
     assert_selector "##{dom_id(@to_ellie)}.approval--signed"
-    assert_equal [ "Hi Matt", "Hi Ellie, see you tomorrow." ], [ @to_matt.reload, @to_ellie.reload ].map { it.edited_arguments["body"] }
+    assert_equal [ "Hi Matt", "Hi Ellie, see you tomorrow." ], [ @to_matt.reload, @to_ellie.reload ].map { Decision.new(it).edited_arguments["body"] }
     assert_equal "approved", @to_ellie.approval
     assert_includes @chat.reload.allowed_tool_names, "fake_tools_send_message"
   end

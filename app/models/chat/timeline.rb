@@ -10,17 +10,19 @@ class Chat::Timeline
 
   def self.for(runs)
     ids = runs.map(&:id)
-    calls = RubyLLM::ActiveRecord::ToolCall.where(message: Message.where(chat_id: ids)).includes(:result, :message, :unasked_change, verdict: :decided_by).order(:id).group_by { it.message.chat_id }
+    calls = RubyLLM::ActiveRecord::ToolCall.where(message: Message.where(chat_id: ids)).includes(:result, message: :chat).order(:id)
+    decisions = ::Decision.for(calls).group_by { it.chat.id }
     credits = CreditCharge.where(chat_id: ids).group(:chat_id).sum(:amount)
     connections = User.where(id: runs.map(&:creator_id).uniq).index_by(&:id).transform_values { it.available_connections.to_a }
     last_said = Message.where(id: Message.where(chat_id: ids).where.not(role: "system").group(:chat_id).select("MAX(id)")).index_by(&:chat_id)
     runs.index_by(&:id).transform_values do |run|
-      new(run, tool_calls: calls.fetch(run.id, []), credits: credits.fetch(run.id, 0), connections: connections.fetch(run.creator_id), last_said: last_said[run.id])
+      new(run, call_decisions: decisions.fetch(run.id, []), credits: credits.fetch(run.id, 0), connections: connections.fetch(run.creator_id), last_said: last_said[run.id])
     end
   end
 
-  def initialize(run, tool_calls:, credits:, connections:, last_said:)
-    @run, @tool_calls, @credits, @connections, @last_said = run, tool_calls, credits, connections, last_said
+  def initialize(run, call_decisions:, credits:, connections:, last_said:)
+    @run, @call_decisions, @credits, @connections, @last_said = run, call_decisions, credits, connections, last_said
+    @tool_calls = call_decisions.map(&:tool_call)
   end
 
   def stopped?
@@ -28,23 +30,23 @@ class Chat::Timeline
   end
 
   def activity
-    @activity ||= Chat::ToolActivity.new(@tool_calls, connections: @connections, chat: run, running: run.responding?)
+    @activity ||= Chat::ToolActivity.new(@tool_calls, connections: @connections, chat: run, decisions: @call_decisions.index_by(&:id), running: run.responding?)
   end
 
   def decisions
-    @decisions ||= @tool_calls.filter_map do |tool_call|
-      state = if run.awaiting_decision_on?(tool_call) then :waiting
-      elsif tool_call.asked_person? then answer_state(tool_call)
-      elsif tool_call.server_question_declined? then :denied
-      elsif tool_call.server_question_answered? then :approved
-      elsif tool_call.decided? then tool_call.approval.to_sym
+    @decisions ||= @call_decisions.filter_map do |decision|
+      state = if decision.awaiting? then :waiting
+      elsif decision.asked_person? then answer_state(decision)
+      elsif decision.server_question_declined? then :denied
+      elsif decision.server_question_answered? then :approved
+      elsif decision.decided? then decision.tool_call.approval.to_sym
       end
-      Decision.new(label: tool_label(tool_call.name), state: state, decider: tool_call.decided_by&.name) if state
+      Decision.new(label: tool_label(decision.tool_call.name), state: state, decider: decision.decided_by&.name) if state
     end
   end
 
   def changes
-    @changes ||= @tool_calls.select(&:changed_without_asking?).map do |tool_call|
+    @changes ||= @call_decisions.select(&:changed_without_asking?).map(&:tool_call).map do |tool_call|
       Change.new(name: tool_source(tool_call.name)&.display_name, label: tool_label(tool_call.name), state: change_state(tool_call))
     end
   end
@@ -55,7 +57,7 @@ class Chat::Timeline
 
   def running_call
     if run.responding?
-      @tool_calls.reverse.find { it.result.nil? && !it.denied? && !run.awaiting_decision_on?(it) }
+      @call_decisions.reverse.find { it.tool_call.result.nil? && !it.denied? && !it.awaiting? }&.tool_call
     end
   end
 
@@ -88,8 +90,8 @@ class Chat::Timeline
   end
 
   private
-    def answer_state(tool_call)
-      (tool_call.question_dismissed? ? :denied : :approved) if tool_call.decided_by_id
+    def answer_state(decision)
+      (decision.question_dismissed? ? :denied : :approved) if decision.decided_by_id
     end
 
     def change_state(tool_call)

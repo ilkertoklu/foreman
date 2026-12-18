@@ -8,7 +8,8 @@ class Chat::ToolActivity::Turns
     questions = chat.messages.questions.order(:id).pluck(:id, :content)
     @question_ids = questions.map(&:first)
     @question_texts = questions.to_h { |id, content| [ id, content.to_s ] }
-    calls = chat.tool_calls.includes(:result, :unasked_change, verdict: :decided_by).to_a
+    calls = chat.tool_calls.includes(:result).to_a
+    @decisions = Decision.for(calls, chat: chat).index_by(&:id)
     @calls_by_turn = calls.group_by { turn_of(it.message_id) }
     @answer_by_turn = chat.messages.answers.with_content.where.not(id: calls.map(&:message_id)).order(:id).ids.index_by { turn_of(it) }
   end
@@ -35,10 +36,14 @@ class Chat::ToolActivity::Turns
     end
   end
 
+  def decision_on(tool_call)
+    @decisions.fetch(tool_call.id) { Decision.new(tool_call, chat: @chat) }
+  end
+
   def reveals?(tool_call)
     return false if @guest
 
-    OPEN_TOOLS.include?(tool_call.name) || public_page?(tool_call) || tool_call.reads_only_files? || asker_viewing?
+    OPEN_TOOLS.include?(tool_call.name) || public_page?(tool_call) || reads_only_files?(tool_call) || asker_viewing?
   end
 
   def reveals_file?(attachment)
@@ -98,7 +103,7 @@ class Chat::ToolActivity::Turns
   private
     def activity(calls, **options)
       @connections ||= @chat.creator.available_connections.to_a
-      Chat::ToolActivity.new(calls, connections: @connections, chat: @chat, reveals: method(:reveals?), asker: @chat.creator, **options)
+      Chat::ToolActivity.new(calls, connections: @connections, chat: @chat, decisions: @decisions, reveals: method(:reveals?), asker: @chat.creator, **options)
     end
 
     def asker_viewing?
@@ -119,7 +124,7 @@ class Chat::ToolActivity::Turns
     end
 
     def ran?(tool_call)
-      !tool_call.denied?
+      !decision_on(tool_call).denied?
     end
 
     def answered_with?(tool_call)
@@ -132,6 +137,17 @@ class Chat::ToolActivity::Turns
 
     def open_urls(turn)
       (@open_urls ||= {})[turn] ||= public_urls(turn) + revealed_calls(turn).flat_map { Message.unescaped(it.result&.content).scan(Message::ADDRESS_PATTERN) }
+    end
+
+    def reads_only_files?(tool_call)
+      path = tool_call.arguments["path"]
+      case tool_call.name
+      when "list_files" then true
+      when "read_file", "search_files" then path.present? && !RubyLLM::FileStore.inside?(RubyLLM::FileStore.path(path), Chat::Files::RESULTS)
+      else false
+      end
+    rescue ArgumentError
+      false
     end
 
     def public_page?(tool_call)

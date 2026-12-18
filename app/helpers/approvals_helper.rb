@@ -61,8 +61,8 @@ module ApprovalsHelper
     { keep_begun_work_target: "work", action: "turbo:before-morph-element->keep-begun-work#keep:self" }
   end
 
-  def approval_status(tool_call, signed:, deciding:, deciders:)
-    if signed then approval_verdict(tool_call)
+  def approval_status(decision, signed:, deciding:, deciders:)
+    if signed then approval_verdict(decision)
     elsif deciding then "Waiting for your approval"
     else "Waiting for #{one_of(deciders)} to approve"
     end
@@ -80,8 +80,8 @@ module ApprovalsHelper
     end
   end
 
-  def approval_verdict(tool_call)
-    tool_call.denied? ? "Denied" : "Approved"
+  def approval_verdict(decision)
+    decision.denied? ? "Denied" : "Approved"
   end
 
   def one_of(people)
@@ -92,8 +92,7 @@ module ApprovalsHelper
     source ? integration_logo(source.integration) : icon(:wrench)
   end
 
-  def approval_title(tool_call)
-    decision = Decision.new(tool_call)
+  def approval_title(decision)
     [ decision.summary, decision.target ].compact.join(": ")
   end
 

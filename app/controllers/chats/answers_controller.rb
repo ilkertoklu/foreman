@@ -8,7 +8,7 @@ class Chats::AnswersController < ApplicationController
     when :answered
       respond_to_decision
     when :invalid
-      respond_to_decision alert: tool_call.asked_person? ? "Pick an option or write your answer." : "Your answer doesn’t fit this question. Check the fields and try again."
+      respond_to_decision alert: Decision.new(tool_call, chat: @chat).asked_person? ? "Pick an option or write your answer." : "Your answer doesn’t fit this question. Check the fields and try again."
     else
       respond_to_decision notice: "Someone has already answered this question."
     end

@@ -107,7 +107,7 @@ class User < ApplicationRecord
   end
 
   def pending_decisions
-    RubyLLM::ActiveRecord::ToolCall.undecided.where(message: Message.where(chat: decidable_chats.waiting_for_approval)).order(:created_at, :id)
+    Decision.undecided_tool_calls.where(message: Message.where(chat: decidable_chats.waiting_for_approval)).order(:created_at, :id)
   end
 
   def navigation_names_stream(accounts: identity.memberships.map(&:account), projects: projects_in_navigation, agents: agents_in_navigation, sent_at: SendOrder.now)

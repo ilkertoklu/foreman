@@ -51,6 +51,6 @@ class Agent::Proposal
     end
 
     def approve
-      chat.decide(tool_call, approved: true, by: chat.creator) || tool_call.reload.approved?
+      chat.decide(tool_call, approved: true, by: chat.creator) || Decision.new(tool_call.reload, chat: chat).approved?
     end
 end

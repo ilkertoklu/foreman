@@ -98,8 +98,13 @@ class Chat::ToolActivity
 
   attr_reader :asker, :tool_calls
 
-  def initialize(tool_calls, connections:, chat: nil, running: false, web_search: nil, reveals: ->(_) { true }, asker: nil)
-    @tool_calls, @connections, @chat, @running, @web_search, @reveals, @asker = tool_calls, connections, chat, running, web_search, reveals, asker
+  def initialize(tool_calls, connections:, chat: nil, decisions: nil, running: false, web_search: nil, reveals: ->(_) { true }, asker: nil)
+    @tool_calls, @connections, @chat, @decisions, @running, @web_search, @reveals, @asker = tool_calls, connections, chat, decisions, running, web_search, reveals, asker
+  end
+
+  def decision_on(tool_call)
+    @decisions ||= Decision.for(@tool_calls, chat: @chat).index_by(&:id)
+    @decisions[tool_call.id]
   end
 
   def lines
@@ -107,7 +112,7 @@ class Chat::ToolActivity
       lines = {}
 
       @tool_calls.each do |tool_call|
-        next if tool_call.denied?
+        next if decision_on(tool_call).denied?
 
         name, kind = classify(tool_call)
         (lines[name] ||= Line.new(name)).record(kind, tool_call, running: @running, withheld: !@reveals.(tool_call)) if kind
@@ -129,7 +134,8 @@ class Chat::ToolActivity
   end
 
   def shown_as_its_own_card?(tool_call)
-    @chat.awaiting_decision_on?(tool_call) || ((tool_call.signed_decision? || tool_call.rehearsed?) && reveals?(tool_call))
+    decision = decision_on(tool_call)
+    decision.awaiting? || ((decision.signed? || decision.rehearsed?) && reveals?(tool_call))
   end
 
   def any?
@@ -149,11 +155,11 @@ class Chat::ToolActivity
   end
 
   def only_asked?
-    groups.any? && groups.all? { it.line.nil? && it.calls.all?(&:asked_person?) }
+    groups.any? && groups.all? { |group| group.line.nil? && group.calls.map { decision_on(it) }.all?(&:asked_person?) }
   end
 
   def only_connected?
-    groups.one? && groups.sole.line.nil? && groups.sole.calls.all? { it.asked_to_connect? && it.server_question_answered? }
+    groups.one? && groups.sole.line.nil? && groups.sole.calls.map { decision_on(it) }.all? { it.asked_to_connect? && it.server_question_answered? }
   end
 
   def ran_code?
@@ -188,7 +194,8 @@ class Chat::ToolActivity
     end
 
     def ran_as_a_read?(tool_call)
-      tool_call.approval.nil? && !tool_call.changed_without_asking? && !tool_call.rehearsed?
+      decision = decision_on(tool_call)
+      tool_call.approval.nil? && !decision.changed_without_asking? && !decision.rehearsed?
     end
 
     def connection_of(tool_name)

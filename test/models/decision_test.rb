@@ -246,6 +246,41 @@ class DecisionTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs(only: Turbo::Streams::ActionBroadcastJob) { @user.destroy! }
   end
 
+  test "a change waiting for approval is undecided until someone decides it, and remembers who did" do
+    call = ruby_llm_tool_calls(:ticket_request)
+    assert_includes Decision.undecided_tool_calls, call
+    assert Decision.new(call).pending?
+    assert Decision.new(call).awaiting?
+    assert_not Decision.new(call).decided?
+
+    chats(:ticket_request).decide call, approved: false, by: users(:dana_globex)
+
+    assert_not_includes Decision.undecided_tool_calls, call
+    decision = Decision.new(call.reload)
+    assert decision.denied?
+    assert decision.decided?
+    assert decision.signed?
+    assert_equal users(:dana_globex), decision.decided_by
+  end
+
+  test "a question a server asks waits until it has a response" do
+    call = RubyLLM::ActiveRecord::ToolCall.new(name: "fake_tools_create_ticket", mcp_state: { "requests" => [ { "id" => "1" } ] })
+    assert Decision.new(call).question_unanswered?
+    assert Decision.new(call).server_question_waiting?
+    assert Decision.new(call, chat: chats(:ticket_request)).awaiting?
+
+    call.mcp_state = { "requests" => [ { "id" => "1", "response" => { "action" => "accept" } } ] }
+    assert_not Decision.new(call).server_question_waiting?
+  end
+
+  test "a question the agent itself asks is never taken for a server's" do
+    asked = Decision.new(RubyLLM::ActiveRecord::ToolCall.new(name: Chat::AskPersonTool.tool_name, mcp_state: { "requests" => [ { "id" => "1" } ] }))
+
+    assert asked.asked_person?
+    assert_not asked.server_question_waiting?
+    assert_not asked.signed?
+  end
+
   private
     def assert_decides_as_named(chats, people)
       chats.product(people).each do |chat, person|
