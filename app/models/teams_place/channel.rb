@@ -7,8 +7,8 @@ class TeamsPlace::Channel < ApplicationRecord
 
   scope :alphabetically, -> { order(:name) }
 
-  def self.choose(choice)
+  def self.choose(choice, agent_id:)
     _team_id, channel_id, name = Agent::TeamsChannels.parse(choice)
-    find_or_initialize_by(channel_id: channel_id).tap { it.name = name }
+    create_or_find_by(channel_id: channel_id) { it.assign_attributes(name:, agent_id:) }.tap { it.update(name:, agent_id:) }
   end
 end

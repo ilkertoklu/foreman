@@ -9,9 +9,9 @@ class Account::TeamsPlaces::ChannelsController < ApplicationController
   end
 
   def create
-    channel = @teams_place.channels.choose(channel_params[:channel])
+    channel = @teams_place.channels.choose(channel_params[:channel], agent_id: channel_params[:agent_id])
 
-    if channel.update(agent_id: channel_params[:agent_id])
+    if channel.errors.none?
       redirect_to account_apps_path(anchor: "teams"), notice: "#{channel.agent.name} will answer in #{channel.name}."
     else
       redirect_to account_apps_path(anchor: "teams"), alert: "Choose a channel and an agent."
