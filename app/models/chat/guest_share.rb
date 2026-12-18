@@ -4,7 +4,7 @@ class Chat::GuestShare < ApplicationRecord
 
   validate :chat_admits_guests, on: :create
 
-  after_destroy_commit -> { chat.account.guests.each(&:reconnect_streams) }
+  after_destroy_commit -> { chat.account.guests.reconnect_streams }
 
   private
     def chat_admits_guests

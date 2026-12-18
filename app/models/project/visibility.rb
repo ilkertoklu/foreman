@@ -43,6 +43,6 @@ module Project::Visibility
 
   private
     def disconnect_the_uninvited
-      account.users.active.where.not(id: [ creator_id, *members.ids ].compact).each(&:reconnect_streams)
+      account.users.active.where.not(id: [ creator_id, *members.ids ].compact).reconnect_streams
     end
 end

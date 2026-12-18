@@ -13,7 +13,7 @@ class Project < ApplicationRecord
   validates :description, length: { maximum: MAX_DESCRIPTION }
 
   after_update_commit :show_the_new_name_in_navigation, if: :saved_change_to_name?
-  after_destroy_commit -> { account.users.active.each(&:reconnect_streams) }
+  after_destroy_commit -> { account.users.active.reconnect_streams }
 
   scope :alphabetically, -> { order(:name) }
 

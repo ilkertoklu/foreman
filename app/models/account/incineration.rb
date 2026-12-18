@@ -6,7 +6,7 @@ module Account::Incineration
       users.update_all(deactivated_at: Time.current)
       regenerate_join_code
     end
-    users.each(&:reconnect_streams)
+    users.reconnect_streams
     Account::IncinerationJob.perform_later(self)
   end
 

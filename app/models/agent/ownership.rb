@@ -111,6 +111,6 @@ module Agent::Ownership
     end
 
     def reconnect_former_readers
-      account.users.active.where.not(id: creator_id).each(&:reconnect_streams)
+      account.users.active.where.not(id: creator_id).reconnect_streams
     end
 end

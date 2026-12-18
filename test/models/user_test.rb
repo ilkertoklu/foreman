@@ -59,6 +59,12 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "reconnecting a group of people reads their identities in one go" do
+    assert_broadcasts "action_cable/#{identities(:mike).to_gid_param}", 1 do
+      assert_queries_count(2) { @account.users.reconnect_streams }
+    end
+  end
+
   test "what the person wrote about themselves reaches every chat" do
     user = users(:amy_acme)
     user.update!(instructions: "I'm the finance manager. Give figures in thousands.")

@@ -23,7 +23,7 @@ module Project::People
     choosable = people_to_choose_from
     chosen = choosable.where(id: people)
     on_it = choosable.where(id: accesses.select(:user_id)).or(choosable.where(id: guests.select(:id)))
-    leaving, arriving = on_it.where.not(id: chosen.select(:id)).to_a, chosen.where.not(id: on_it.select(:id)).to_a
+    leaving, arriving = on_it.where.not(id: chosen.select(:id)).includes(:identity).to_a, chosen.where.not(id: on_it.select(:id)).to_a
 
     transaction do
       take_off leaving

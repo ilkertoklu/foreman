@@ -36,6 +36,10 @@ class User < ApplicationRecord
   scope :active, -> { where(deactivated_at: nil) }
   scope :seeing, ->(projects) { where(projects.visible_to_the_joined_user.arel.exists) }
 
+  def self.reconnect_streams
+    includes(:identity).find_each(&:reconnect_streams)
+  end
+
   def first_name
     name.split.first
   end
