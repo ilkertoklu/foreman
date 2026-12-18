@@ -16,9 +16,7 @@ module User::Role
   end
 
   def demote_unless_last_owner
-    demoted = account.with_lock { account.owners.many? && member! }
-    reconnect_streams if demoted
-    demoted
+    account.with_lock { account.owners.many? && member! }
   end
 
   def become_member
@@ -26,6 +24,5 @@ module User::Role
       member!
       project_accesses.delete_all
     end
-    reconnect_streams
   end
 end

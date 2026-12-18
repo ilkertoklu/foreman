@@ -25,7 +25,6 @@ module User::Deactivatable
       update!(deactivated_at: Time.current)
       account.regenerate_join_code if removed_member?(by)
     end
-    reconnect_streams
   end
 
   private

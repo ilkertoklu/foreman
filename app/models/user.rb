@@ -27,6 +27,8 @@ class User < ApplicationRecord
 
   delegate :email_address, :reconnect_streams, to: :identity
 
+  after_update_commit :reconnect_streams, if: -> { saved_change_to_role? || saved_change_to_deactivated_at? }
+
   scope :alphabetically, -> { order(:name) }
   scope :seeing, ->(projects) { where(projects.visible_to_the_joined_user.arel.exists) }
 

@@ -33,4 +33,16 @@ class User::RoleTest < ActiveSupport::TestCase
       assert_not @amy.demote_unless_last_owner
     end
   end
+
+  test "a guest made a member has their open streams reconnect, while a rename leaves them open" do
+    guest = users(:customer_acme)
+
+    assert_broadcasts "action_cable/#{guest.identity.to_gid_param}", 1 do
+      guest.become_member
+    end
+
+    assert_no_broadcasts "action_cable/#{guest.identity.to_gid_param}" do
+      guest.update!(name: "Dana Scott")
+    end
+  end
 end
