@@ -32,7 +32,7 @@ class ImageFileTest < ActiveSupport::TestCase
   end
 
   test "an image whose format would hold more than it may while read is refused from its header, and not tried again" do
-    kinds = { webp: [ 14_000, 14_000 ], png: [ 14_000, 14_000 ], jpeg: [ 14_000, 14_000 ], gif: [ 10_000, 10_000 ], webp_behind_chunks: [ 14_000, 14_000 ], see_through_webp: [ 9_000, 9_000 ] }
+    kinds = { webp: [ 9_000, 9_000 ], png: [ 14_000, 14_000 ], jpeg: [ 14_000, 14_000 ], gif: [ 10_000, 10_000 ], webp_behind_chunks: [ 9_000, 9_000 ], see_through_webp: [ 9_000, 9_000 ] }
     kinds.each do |kind, (width, height)|
       bomb = tiny_image_whose_header_claims(kind, width, height)
 

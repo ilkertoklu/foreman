@@ -13,6 +13,12 @@ class ParserSandbox < MXC::Sandbox
     end
   end
 
+  # Linux's memory limit counts all a process maps to write in, and Ruby maps a cache of hundreds of MB as it starts,
+  # touched or not (or does without it under a lower limit): a script's own memory comes on top of that.
+  RUBY_AT_START = if RUBY_PLATFORM.include?("linux")
+    IO.popen({}, [ RbConfig.ruby, "--disable-gems", "-e", 'print File.read("/proc/self/status")[/^VmData:\s*(\d+)/, 1]' ], unsetenv_others: true, &:read).to_i.kilobytes
+  end
+
   # Bubblewrap refuses to start on a path that doesn't exist, and a gem may list a load path it doesn't ship.
   LOAD_PATHS = $LOAD_PATH.select { File.directory?(it) }
 
@@ -23,7 +29,7 @@ class ParserSandbox < MXC::Sandbox
   priority :low
 
   def initialize(cpu_time:, memory:, timeout:, output_bytes:)
-    super(timeout: timeout, limits: { cpu_time: cpu_time, **({ memory: memory } if RUBY_PLATFORM.include?("linux")) })
+    super(timeout: timeout, limits: { cpu_time: cpu_time, **({ memory: RUBY_AT_START + memory } if RUBY_AT_START) })
     @output_bytes = output_bytes
   end
 

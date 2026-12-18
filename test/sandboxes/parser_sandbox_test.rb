@@ -55,6 +55,12 @@ class ParserSandboxTest < ActiveSupport::TestCase
     assert_failure :file, "it stopped (exit 1)", failure_of(%(#{READY}; taken = "x" * 300_000_000), memory: 100.megabytes)
   end
 
+  test "a script gets the memory it may take on top of what Ruby takes as it starts" do
+    skip "macOS refuses memory limits; CI runs this on Linux" unless RUBY_PLATFORM.include?("linux")
+
+    assert_equal [ %w[ ready taken ], nil ], sandbox.read(%(#{READY}; taken = "x" * 300_000_000; puts "taken"), "")
+  end
+
   test "what a script writes to stderr counts toward its output, and it's read as it comes, so the script never waits on it" do
     assert_failure :file, "it wrote over 1 MB", failure_of(%(#{READY}; $stderr.write("x" * 2_000_000); sleep))
     assert_equal [ %w[ ready done ], nil ], sandbox.read(%($stderr.write("x" * 200_000); #{READY}; puts "done"), "")
