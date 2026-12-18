@@ -1,6 +1,6 @@
 <%# locals: (run:, timeline: Chat::Timeline.of(run), viewer: Current.user) -%>
 <% working, asking = timeline.stage(:working), timeline.stage(:asking) %>
-<% yours = run.awaiting_decision_from?(viewer) %>
+<% yours = timeline.awaiting_decision_from?(viewer) %>
 <article id="<%= dom_id(run) %>" class="<%= class_names "run-card", "run-card--failed": run.failed? %>" aria-labelledby="<%= dom_id(run, :time) %>">
   <header class="run-card__header">
     <%= render "agents/face", state: Agent::Face.of_run(run, timeline: timeline, yours: yours), size: 32, prop: true %>
@@ -42,7 +42,7 @@
     </li>
 
     <li class="run-stage run-stage--asks run-stage--<%= asking %>"<% if asking == :current %> aria-current="step"<% end %>>
-      <p class="run-stage__title"><%= viewer&.decides_in?(run) ? "Your call" : "Asks first" %></p>
+      <p class="run-stage__title"><%= timeline.decider?(viewer) ? "Your call" : "Asks first" %></p>
       <% if timeline.decisions.any? %>
         <ul class="run-stage__steps">
           <% timeline.decisions.each do |decision| %>

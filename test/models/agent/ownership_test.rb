@@ -49,7 +49,7 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
 
     assert run.accessible_to?(teammate)
     assert_not teammate.decides_in?(run)
-    assert_not run.awaiting_decision_from?(teammate)
+    assert_not Chat::Timeline.of(run).awaiting_decision_from?(teammate)
     assert_not_includes teammate.decidable_chats, run
     assert_empty teammate.pending_decisions
     assert_includes approver.pending_decisions, ruby_llm_tool_calls(:support_tickets_run)

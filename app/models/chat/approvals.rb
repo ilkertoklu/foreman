@@ -23,10 +23,6 @@ module Chat::Approvals
     decision_on(tool_call).awaiting?
   end
 
-  def awaiting_decision_from?(user)
-    waiting_for_approval? && user.decides_in?(self) && undecided_tool_calls.any?
-  end
-
   def awaiting_answer_on?(tool_call, question_id: nil)
     awaiting_decision_on?(tool_call) && decision_on(tool_call).question_unanswered? &&
       (question_id.blank? || pending_questions.any? { it.id == question_id })

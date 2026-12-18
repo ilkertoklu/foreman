@@ -26,7 +26,7 @@ class PushNotificationTest < ActiveSupport::TestCase
     perform_enqueued_jobs(only: PushSubscription::DeliveryJob) { respond(chat) }
 
     assert_equal "decisions", pushes.sole[:payload]["event"]
-    assert chat.awaiting_decision_from?(@user)
+    assert_includes @user.pending_decisions, chat.undecided_tool_calls.sole
   end
 
   test "decisions arriving within two minutes of a push are pushed once more when the window ends" do

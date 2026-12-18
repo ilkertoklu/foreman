@@ -180,6 +180,23 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#chat_#{run.id} .run-stage:nth-child(2) .run-stage__title", "Your call"
   end
 
+  test "more runs waiting on an agent's page cost no more queries" do
+    agent = agents(:daily_summary)
+    agent.update!(connection_ids: [ connect_fake_tools(users(:amy_acme)).id ])
+    wait = -> { stub_replies tool_call(:fake_tools_create_ticket, title: "Invoice", body: "Atlas Grocers"), "OK."; agent.run_later.tap { respond(it) } }
+    wait.call
+    queries = -> { queries_during { get agent_path(agent) } }
+    queries.call
+    before = queries.call
+
+    2.times { wait.call }
+
+    after = queries.call
+    assert_select ".run-card .agent-status--awaiting", 3
+    assert_select ".run-stage__title", text: "Your call", count: 3
+    assert_equal before, after
+  end
+
   test "a webhook agent's address is a fact on its page, with a way to renew it" do
     get agent_path(agents(:github_triage))
     assert_select "#agent_webhook_address", agent_webhook_url(agents(:github_triage).token, script_name: "")
