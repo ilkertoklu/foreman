@@ -13,8 +13,8 @@ https://github.com/user-attachments/assets/b11644c7-8229-48c6-9ec5-26e703ed62dc
 ## Running in development
 
 You need Ruby 4.0.10, libvips, and Python 3 with venv. Python is for the
-sandbox that runs code written by the model; on Linux the sandbox also needs
-bubblewrap.
+sandbox that runs code written by the model. On Linux that sandbox, and the
+one that reads uploaded PDFs and images, need bubblewrap.
 
 Set at least one model provider key: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
 `GEMINI_API_KEY` or `HETZNER_API_KEY`. The same names in lowercase also work

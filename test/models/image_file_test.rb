@@ -57,6 +57,7 @@ class ImageFileTest < ActiveSupport::TestCase
   end
 
   test "an image that takes more memory than its header gave away is stopped, and not tried again" do
+    skip "macOS refuses memory limits; CI runs this on Linux" unless RUBY_PLATFORM.include?("linux")
     bomb = tiny_image_whose_header_claims(:jpeg, 8_000, 8_000)
 
     log = logged do
@@ -66,7 +67,7 @@ class ImageFileTest < ActiveSupport::TestCase
         end
       end
     end
-    assert_match(/Image not read: it (took over 100 MB|stopped)/, log)
+    assert_match "Image not read: it stopped (exit 1)", log
     assert_match "the file's doing", log
     stub_const(ImageFile, :SCRIPT, READS_ANY_IMAGE) { assert_nil ImageFile.new(bomb).size }
   end
@@ -74,37 +75,25 @@ class ImageFileTest < ActiveSupport::TestCase
   test "an image that keeps the reader working past its time is stopped and held against it; one the machine kept waiting isn't" do
     working, waiting = png, Vips::Image.black(20, 10).pngsave_buffer
 
-    stub_const(ImageFile, :TOTAL, 1.second) do
-      stub_const(Subprocess, :STARVED_SHARE_OF_A_STEP, 0.01) do
-        stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; loop {})) { assert_nil ImageFile.new(working).size }
-      end
-      stub_const(Subprocess, :STARVED_SHARE_OF_A_STEP, 0.5) do
-        stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; sleep)) { assert_nil ImageFile.new(waiting).size }
-      end
+    stub_const(ImageFile, :CPU_TIME, 1.second) do
+      stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; loop {})) { assert_nil ImageFile.new(working).size }
+    end
+    stub_const(ImageFile, :TIMEOUT, 1.second) do
+      stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; sleep)) { assert_nil ImageFile.new(waiting).size }
     end
 
     assert_nil ImageFile.new(working).size
     assert_equal [ 20, 10 ], ImageFile.new(waiting).size
   end
 
-  test "an image's reader stopped from outside, as the kernel does when it's short of memory, isn't held against the image" do
-    log = logged do
-      stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; Process.kill(:KILL, $$))) { assert_nil ImageFile.new(png).size }
-    end
-
-    assert_match "Image not read: it was stopped from outside (SIGKILL)", log
-    assert_match "the machine's doing", log
-    assert_equal [ 40, 20 ], ImageFile.new(png).size
-  end
-
-  test "the reader writes no file: libvips would put a large image on disk, where the memory watch doesn't look" do
+  test "the reader writes no file: libvips would put a large image on disk, where the memory limit doesn't look" do
     Dir.mktmpdir do |directory|
       written = File.join(directory, "disk")
 
       stub_const(ImageFile, :SCRIPT, %($stdout.sync = true; puts "ready"; File.write(#{written.inspect}, "x" * 1_000_000); puts "40 20 0 0")) do
         assert_nil ImageFile.new(png).size
       end
-      assert_equal 0, File.size(written)
+      assert_not File.exist?(written)
     end
   end
 

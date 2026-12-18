@@ -1,8 +1,8 @@
 class ImageFile
   class Unreadable < StandardError; end
 
-  STARTUP = 30.seconds
-  TOTAL = 15.seconds
+  CPU_TIME = 15.seconds
+  TIMEOUT = CPU_TIME * 4
   MEMORY = 512.megabytes
   HELD = MEMORY / 2
   SCANS = 100
@@ -20,7 +20,7 @@ class ImageFile
     formats_a_model_is_sent.each { Vips.block(it, false) }
     Vips.concurrency_set(1)
     Vips.cache_set_max(0)
-    input = $stdin.binmode.read
+    input = File.binread(ARGV.shift)
     mode, limit, most_scans, width, height, format, quality = ARGV
     $stdout.sync = true
     puts "ready"
@@ -99,8 +99,8 @@ class ImageFile
 
     def run(*arguments)
       slots.hold(wait: SLOT_WAIT) do
-        Subprocess.new(SCRIPT, startup: STARTUP, step: TOTAL, total: TOTAL, memory: MEMORY, output_bytes: OUTPUT_BYTES).run(@file, *arguments)
-      end || [ [], Subprocess::Failure.new(reason: "no slot came free in #{SLOT_WAIT.to_i} s", machine: true) ]
+        ParserSandbox.new(cpu_time: CPU_TIME, memory: MEMORY, timeout: TIMEOUT, output_bytes: OUTPUT_BYTES).read(SCRIPT, @file, *arguments)
+      end || [ [], ParserSandbox::Failure.new(reason: "no slot came free in #{SLOT_WAIT.to_i} s", machine: true) ]
     end
 
     def opened(header)

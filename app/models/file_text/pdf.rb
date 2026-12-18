@@ -1,7 +1,6 @@
 class FileText::Pdf
-  STARTUP = 30.seconds
-  STEP = 5.seconds
-  TOTAL = 2.minutes
+  CPU_TIME = 20.seconds
+  TIMEOUT = CPU_TIME * 4
   MEMORY = 512.megabytes
   OUTPUT_BYTES = 64.megabytes
   KEPT_FOR = 1.day
@@ -9,7 +8,7 @@ class FileText::Pdf
   SCRIPT = <<~RUBY
     require "json"
     require "pdf-reader"
-    input = $stdin.binmode.read
+    input = File.binread(ARGV.shift)
     $stdout.sync = true
     puts "ready"
     reader = PDF::Reader.new(StringIO.new(input))
@@ -54,8 +53,8 @@ class FileText::Pdf
 
   private
     def read(*arguments)
-      (_ready, pages, *texts), failure = Subprocess.new(SCRIPT, startup: STARTUP, step: STEP, total: TOTAL, memory: MEMORY, output_bytes: OUTPUT_BYTES)
-        .run(@bytes, *arguments)
+      (_ready, pages, *texts), failure = ParserSandbox.new(cpu_time: CPU_TIME, memory: MEMORY, timeout: TIMEOUT, output_bytes: OUTPUT_BYTES)
+        .read(SCRIPT, @bytes, *arguments)
       Rails.logger.warn "PDF not read: #{failure}" if failure
 
       pages = (pages.to_i if pages&.match?(/\A[1-9]\d*\z/))

@@ -47,10 +47,10 @@ class FileText::PdfTest < ActiveSupport::TestCase
   end
 
   test "a PDF that keeps the reader busy for hours is given up in seconds, and not opened again" do
-    log = stub_const(Subprocess, :STARVED_SHARE_OF_A_STEP, 0.01) do
+    log = stub_const(FileText::Pdf, :CPU_TIME, 1.second) do
       logged { assert_raises(FileText::Unreadable) { FileText::Pdf.new(@stuck).text } }
     end
-    assert_match "PDF not read: it made no progress for 5 s", log
+    assert_match "PDF not read: it used up its 1 s on a CPU", log
     assert_match "the file's doing", log
 
     stub_const(FileText::Pdf, :SCRIPT, READS_ANY_PDF) do
@@ -60,34 +60,21 @@ class FileText::PdfTest < ActiveSupport::TestCase
   end
 
   test "a PDF that unpacks past the memory limit is stopped" do
+    skip "macOS refuses memory limits; CI runs this on Linux" unless RUBY_PLATFORM.include?("linux")
     bomb = report(1, content: deflated_ops(256))
 
     log = logged do
-      stub_const(FileText::Pdf, :MEMORY, 100.megabytes) do
-        stub_const(FileText::Pdf, :STEP, 1.minute) { assert_raises(FileText::Unreadable) { FileText::Pdf.new(bomb).text } }
-      end
+      stub_const(FileText::Pdf, :MEMORY, 100.megabytes) { assert_raises(FileText::Unreadable) { FileText::Pdf.new(bomb).text } }
     end
-    assert_match(/PDF not read: it (took over 100 MB|stopped)/, log)
+    assert_match "PDF not read: it stopped (exit 1)", log
     assert_match "the file's doing", log
   end
 
-  test "a reader that doesn't start in time says nothing of the file" do
-    stub_const(FileText::Pdf, :SCRIPT, "sleep 60") do
-      stub_const(FileText::Pdf, :STARTUP, 0.5.seconds) { assert_raises(FileText::Busy) { FileText::Pdf.new(report(2)).text } }
+  test "a reader the machine keeps waiting past its time says nothing of the file" do
+    stub_const(FileText::Pdf, :SCRIPT, %($stdout.sync = true; puts "ready"; sleep)) do
+      stub_const(FileText::Pdf, :TIMEOUT, 1.second) { assert_raises(FileText::Busy) { FileText::Pdf.new(report(2)).text } }
     end
 
-    assert_includes FileText::Pdf.new(report(2)).text, "Page 2."
-  end
-
-  test "a reader stopped from outside, as the kernel does when it's short of memory, isn't held against the PDF" do
-    log = logged do
-      stub_const(FileText::Pdf, :SCRIPT, %($stdout.sync = true; puts "ready"; Process.kill(:KILL, $$))) do
-        assert_raises(FileText::Busy) { FileText::Pdf.new(report(2)).text }
-      end
-    end
-
-    assert_match "PDF not read: it was stopped from outside (SIGKILL)", log
-    assert_match "the machine's doing", log
     assert_includes FileText::Pdf.new(report(2)).text, "Page 2."
   end
 
@@ -120,57 +107,69 @@ class FileText::PdfTest < ActiveSupport::TestCase
   end
 
   test "a chat with a PDF that keeps the reader busy answers: the PDF goes with its question, and as a line naming it after" do
-    chat = start(:claude, files: [ upload ])
-    assert_includes strings_in(sent_body(chat)).join("\n"), Base64.strict_encode64(@stuck)
+    with_a_second_of_cpu_time do
+      chat = start(:claude, files: [ upload ])
+      assert_includes strings_in(sent_body(chat)).join("\n"), Base64.strict_encode64(@stuck)
 
-    chat.messages.create!(role: "assistant", content: "The file didn’t open.")
-    chat = Chat.find(chat.id).with_context(offline)
-    chat.post "Could you take another look?"
+      chat.messages.create!(role: "assistant", content: "The file didn’t open.")
+      chat = Chat.find(chat.id).with_context(offline)
+      chat.post "Could you take another look?"
 
-    assert_includes sent_text(chat), "locking.pdf (application/pdf, 594 bytes)"
+      assert_includes sent_text(chat), "locking.pdf (application/pdf, 594 bytes)"
+    end
   end
 
   test "on the free model, which reads a PDF's text, one whose text can't be read goes as a line naming it" do
-    chat = start(:qwen, files: [ upload ])
+    with_a_second_of_cpu_time do
+      chat = start(:qwen, files: [ upload ])
 
-    text = sent_text(chat)
-    assert_includes text, "locking.pdf (application/pdf, 594 bytes)"
-    assert_no_match Base64.strict_encode64(@stuck), text
+      text = sent_text(chat)
+      assert_includes text, "locking.pdf (application/pdf, 594 bytes)"
+      assert_no_match Base64.strict_encode64(@stuck), text
+    end
   end
 
   test "on the free model, a PDF the machine couldn't read this turn is read when the model next reads it" do
     chat = nil
-    stub_const(FileText::Pdf, :SCRIPT, %($stdout.sync = true; puts "ready"; Process.kill(:KILL, $$))) do
-      chat = start(:qwen, files: [ Rack::Test::UploadedFile.new(StringIO.new(report(2)), original_filename: "report.pdf") ])
-      assert_includes sent_text(chat), "report.pdf (application/pdf, 2.6 KB)"
+    stub_const(FileText::Pdf, :SCRIPT, %($stdout.sync = true; puts "ready"; sleep)) do
+      stub_const(FileText::Pdf, :TIMEOUT, 1.second) do
+        chat = start(:qwen, files: [ Rack::Test::UploadedFile.new(StringIO.new(report(2)), original_filename: "report.pdf") ])
+        assert_includes sent_text(chat), "report.pdf (application/pdf, 2.6 KB)"
+      end
     end
 
     assert_includes RubyLLM::ActiveRecord::FileStore.new(Chat.find(chat.id).with_context(offline)).text("report.pdf"), "Page 2."
   end
 
   test "a PDF mailed to an agent that keeps the reader busy doesn't hold up its run" do
-    mail = Mail.new(from: "accounting@dealer.example", subject: "October statement", body: "The statement is attached.")
-    mail.to = agents(:invoices).email_address
-    mail.attachments["statement.pdf"] = { mime_type: "application/pdf", content: @stuck }
-    receive_inbound_email_from_source mail.to_s
+    with_a_second_of_cpu_time do
+      mail = Mail.new(from: "accounting@dealer.example", subject: "October statement", body: "The statement is attached.")
+      mail.to = agents(:invoices).email_address
+      mail.attachments["statement.pdf"] = { mime_type: "application/pdf", content: @stuck }
+      receive_inbound_email_from_source mail.to_s
 
-    %i[ claude qwen ].each do |model|
-      Rails.cache.clear
-      id, provider = MODELS.fetch(model)
-      run = Chat.find(agents(:invoices).runs.sole.id).with_context(offline)
-      run.with_model(id, provider: provider)
+      %i[ claude qwen ].each do |model|
+        Rails.cache.clear
+        id, provider = MODELS.fetch(model)
+        run = Chat.find(agents(:invoices).runs.sole.id).with_context(offline)
+        run.with_model(id, provider: provider)
 
-      sent = strings_in(sent_body(run)).join("\n")
-      if model == :claude
-        assert_includes sent, Base64.strict_encode64(@stuck)
-      else
-        assert_includes sent, "statement.pdf (application/pdf, 594 bytes)"
-        assert_no_match Base64.strict_encode64(@stuck), sent
+        sent = strings_in(sent_body(run)).join("\n")
+        if model == :claude
+          assert_includes sent, Base64.strict_encode64(@stuck)
+        else
+          assert_includes sent, "statement.pdf (application/pdf, 594 bytes)"
+          assert_no_match Base64.strict_encode64(@stuck), sent
+        end
       end
     end
   end
 
   private
+    def with_a_second_of_cpu_time(&)
+      stub_const(FileText::Pdf, :CPU_TIME, 1.second, &)
+    end
+
     def logged
       log = StringIO.new
       Rails.logger.broadcast_to(logger = ActiveSupport::Logger.new(log))

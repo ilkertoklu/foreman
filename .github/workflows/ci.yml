@@ -98,10 +98,17 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips bubblewrap
 
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Set up the sandbox the deploy reads files in, letting Bubblewrap make user namespaces past Ubuntu's AppArmor rule
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo install -m 755 config/mxc/bwrap-wrapper.sh /usr/local/bin/bwrap
+          sudo mkdir -p /usr/local/lib/mxc
+          sudo python3 -I config/mxc/deny-userns-filter.py /usr/local/lib/mxc/deny-userns.bpf
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
