@@ -94,6 +94,11 @@ class User < ApplicationRecord
     available_connections.find_by(integration_key: integration_key)
   end
 
+  def start_linking_phone
+    # By id, so a phone another request created first doesn't leave the discarded copy cached as this user's phone.
+    Phone.create_or_find_by!(user_id: id).start_linking
+  end
+
   def unconnected_integrations
     connected = available_connections.pluck(:integration_key)
     Integration.connectable.reject { connected.include?(it.key) }

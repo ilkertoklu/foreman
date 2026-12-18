@@ -11,6 +11,15 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "linking a phone from two pages at once gives the person one phone, with the last page's code" do
+    user = users(:amy_acme)
+    linked_from_the_other_page = -> { User.find(user.id).start_linking_phone }
+
+    racing(linked_from_the_other_page) { user.start_linking_phone }
+
+    assert_equal user.phone.link_code, Phone.where(user: user).sole.link_code
+  end
+
   test "what the person wrote about themselves reaches every chat" do
     user = users(:amy_acme)
     user.update!(instructions: "I'm the finance manager. Give figures in thousands.")

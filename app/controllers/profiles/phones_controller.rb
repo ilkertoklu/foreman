@@ -2,7 +2,7 @@ class Profiles::PhonesController < ApplicationController
   before_action { head :not_found unless Whatsapp.configured? }
 
   def create
-    (Current.user.phone || Current.user.build_phone).start_linking
+    Current.user.start_linking_phone
     redirect_to connections_path(anchor: "whatsapp")
   end
 
