@@ -1,4 +1,4 @@
-greeting_question:
+greeting_good_morning:
   chat: greeting
   role: user
   content: Good morning
