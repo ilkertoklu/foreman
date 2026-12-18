@@ -3,6 +3,8 @@ module Chat::Moving
 
   included do
     validates :project, absence: { message: "can’t be changed because agent runs stay with their agent" }, if: :run?, on: :move
+
+    after_update_commit :reconnect_former_readers, if: -> { saved_change_to_project_id? && (project_id_before_last_save || agent_id) }
   end
 
   def movable_by?(user)
@@ -12,14 +14,11 @@ module Chat::Moving
   def move_to(project)
     return true if project == self.project
 
-    readers_before = self.project || agent
     self.project = project
 
-    moved = transaction do
+    transaction do
       save(context: :move).tap { hide_from_guests if it }
     end
-
-    moved.tap { reconnect_former_readers if it && readers_before }
   end
 
   private
