@@ -120,7 +120,7 @@ module Chat::Permissions
 
     def declared_destructive?(tool)
       if tool.is_a?(RubyLLM::MCP::Tool)
-        tool.instance_variable_get(:@annotations).to_h["destructiveHint"] == true
+        to_llm.mcp[tool.name.delete_suffix("_#{tool.server_name}")]&.declares_destructive?(tool)
       else
         tool.try(:destructive?) == true
       end

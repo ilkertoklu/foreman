@@ -41,6 +41,11 @@ class ConnectionServer < RubyLLM::MCP
     end
   end
 
+  def declares_destructive?(tool)
+    annotations = server_tool(tool.server_name)&.dig("annotations")
+    annotations.is_a?(Hash) && annotations["destructiveHint"] == true
+  end
+
   def authorization_headers(verb)
     request_headers(verb)
   end
