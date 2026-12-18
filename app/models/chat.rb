@@ -122,15 +122,15 @@ class Chat < ApplicationRecord
     chat_model&.name || model&.name
   end
 
-  def think_with(effort)
-    self.thinking_effort = effort.presence_in(chat_model&.efforts.to_a)
-  end
-
   def url
     Rails.application.routes.url_helpers.chat_url(self, script_name: account.slug, **Rails.application.config.action_mailer.default_url_options)
   end
 
   private
+    def think_with(effort)
+      self.thinking_effort = effort.presence_in(chat_model&.efforts.to_a)
+    end
+
     def has_something_to_send
       errors.add :base, NOTHING_TO_SEND if @content_to_post.blank? && !@upload.any?
     end

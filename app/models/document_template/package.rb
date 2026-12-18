@@ -81,12 +81,12 @@ class DocumentTemplate::Package
     end
   end
 
-  def relationships_name(name)
-    directory, base = File.split(name)
-    directory == "." ? "_rels/#{base}.rels" : "#{directory}/_rels/#{base}.rels"
-  end
-
   private
+    def relationships_name(name)
+      directory, base = File.split(name)
+      directory == "." ? "_rels/#{base}.rels" : "#{directory}/_rels/#{base}.rels"
+    end
+
     def resolve(name, target)
       path = target.start_with?("/") ? target.delete_prefix("/") : File.join(File.dirname(name), target)
       Pathname.new(path).cleanpath.to_s.delete_prefix("./")

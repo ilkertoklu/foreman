@@ -9,10 +9,6 @@ module Chat::Forking
     forked_from_id?
   end
 
-  def forkable_by?(user)
-    conversation? && user.present? && user != creator && accessible_to?(user)
-  end
-
   def fork_for(reader, from:)
     question = messages.questions.where(id: ...from.id).order(:id).last
     return unless from.assistant? && from.chat_id == id && question && forkable_by?(reader)
@@ -21,6 +17,10 @@ module Chat::Forking
   end
 
   private
+    def forkable_by?(user)
+      conversation? && user.present? && user != creator && accessible_to?(user)
+    end
+
     def start_fork(reader, from:, question:)
       model = chat_model || ChatModel.default_for(reader) or return
 

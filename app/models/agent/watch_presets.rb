@@ -37,14 +37,6 @@ module Agent::WatchPresets
     triggered_by_watch? && WATCH_PRESETS.key?(watch_preset)
   end
 
-  def watches_merge_requests?
-    triggered_by_watch? && watch_preset == "gitlab_mr"
-  end
-
-  def watches_drive_folder?
-    triggered_by_watch? && watch_preset == "google_drive"
-  end
-
   def trigger_choice
     watches_preset? ? watch_preset : trigger
   end
@@ -94,6 +86,14 @@ module Agent::WatchPresets
   end
 
   private
+    def watches_merge_requests?
+      triggered_by_watch? && watch_preset == "gitlab_mr"
+    end
+
+    def watches_drive_folder?
+      triggered_by_watch? && watch_preset == "google_drive"
+    end
+
     def keep_preset_inputs_as_plain_hash
       self.watch_preset_inputs = watch_preset_inputs.to_h.to_hash.compact_blank.presence
     end

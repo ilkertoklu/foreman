@@ -51,10 +51,6 @@ class Phone < ApplicationRecord
     files.each(&:purge) unless posted
   end
 
-  def in_reply_window?
-    last_message_at&.after?(REPLY_WINDOW.ago)
-  end
-
   def say(text)
     if in_reply_window?
       Whatsapp.send_text number, text
@@ -64,6 +60,10 @@ class Phone < ApplicationRecord
   end
 
   private
+    def in_reply_window?
+      last_message_at&.after?(REPLY_WINDOW.ago)
+    end
+
     def current_chat
       whatsapp_conversations.joins(:chat).where(chats: { updated_at: CONVERSATION_GAP.ago.. }).order(:created_at).last&.chat
     end

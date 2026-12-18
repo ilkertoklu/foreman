@@ -10,10 +10,6 @@ class Decision::Snooze < ApplicationRecord
 
   after_save_commit :announce_return_later
 
-  def over?
-    snoozed_until <= Time.current
-  end
-
   def announce_return
     Decision.broadcast_to(user) if over?
   end
@@ -21,5 +17,9 @@ class Decision::Snooze < ApplicationRecord
   private
     def announce_return_later
       ReturnJob.set(wait_until: snoozed_until).perform_later(self)
+    end
+
+    def over?
+      snoozed_until <= Time.current
     end
 end

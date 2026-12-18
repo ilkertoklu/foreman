@@ -68,10 +68,6 @@ class Agent::Recipe
     slots.any?
   end
 
-  def triggered_by_new_mail?
-    trigger == "new_mail"
-  end
-
   def trigger_name
     case trigger
     when "schedule" then timetable.summary
@@ -100,4 +96,9 @@ class Agent::Recipe
       @attributes.slice("trigger", "watch_preset")
     end
   end
+
+  private
+    def triggered_by_new_mail?
+      trigger == "new_mail"
+    end
 end

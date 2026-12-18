@@ -39,10 +39,6 @@ module Chat::Permissions
     borrowed_agent? || outside_input? || borrowed_project? || forked?
   end
 
-  def borrowed_project?
-    working_project&.instructions_from_others?(creator)
-  end
-
   def borrowed_agent?
     acting_agent.present? && acting_agent.creator != creator
   end
@@ -100,6 +96,10 @@ module Chat::Permissions
   end
 
   private
+    def borrowed_project?
+      working_project&.instructions_from_others?(creator)
+    end
+
     def mark_sensitive_changes(tools)
       undecided_tool_calls.where(sensitive: nil).distinct.pluck(:name).each do |name|
         undecided_tool_calls.where(sensitive: nil, name: name).update_all(sensitive: sensitive_change?(tools[name.to_sym]))

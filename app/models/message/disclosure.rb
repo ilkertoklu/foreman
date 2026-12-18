@@ -14,14 +14,6 @@ class Message::Disclosure
     @note = note
   end
 
-  def everything?
-    @allowed.nil?
-  end
-
-  def allows?(address)
-    everything? || @allowed.include?(key(address))
-  end
-
   def apply(fragment)
     unless everything?
       fragment.css("a").each { it.replace(it.children) unless allows?(it["href"]) }
@@ -38,6 +30,14 @@ class Message::Disclosure
   end
 
   private
+    def everything?
+      @allowed.nil?
+    end
+
+    def allows?(address)
+      everything? || @allowed.include?(key(address))
+    end
+
     def withhold_addresses(text)
       text.gsub(Message::ADDRESS_PATTERN) { allows?($&) ? $& : note }
     end

@@ -9,10 +9,6 @@ module Chat::Titling
     end
   end
 
-  def auto_titled?
-    title.blank? || title == self.class.auto_title(messages.questions.order(:id).pick(:content))
-  end
-
   def rename(title)
     update! title: title
     broadcast_title
@@ -39,5 +35,9 @@ module Chat::Titling
       question = messages.questions.order(:id).pick(:content)
       answer = messages.answers.with_content.order(:id).first
       [ question, (Chat::ToolActivity::Turns.new(self).disclosed(answer) if answer) ]
+    end
+
+    def auto_titled?
+      title.blank? || title == self.class.auto_title(messages.questions.order(:id).pick(:content))
     end
 end

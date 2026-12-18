@@ -34,10 +34,6 @@ module Agent::Ownership
     managed_by?(user) || kept_by?(user)
   end
 
-  def kept_by?(user)
-    keepable_by?(user) && keeperships.exists?(user: user)
-  end
-
   def runs_visible_to?(user)
     creator == user || (project ? keepable_by?(user) : kept_by?(user))
   end
@@ -104,6 +100,10 @@ module Agent::Ownership
   private
     def keepable_people
       project ? account.members.merge(project.viewers) : account.members
+    end
+
+    def kept_by?(user)
+      keepable_by?(user) && keeperships.exists?(user: user)
     end
 
     def watched_connection_for(successor)
