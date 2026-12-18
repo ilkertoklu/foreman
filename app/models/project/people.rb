@@ -16,7 +16,8 @@ module Project::People
   end
 
   def seated?(person)
-    people_always_on.include?(person) || people_on_it.include?(person)
+    return true if person.id == creator_id
+    !person.deactivated? && person.account_id == account_id && (person.owner? || on_it?(person))
   end
 
   def seat(people)
@@ -29,14 +30,15 @@ module Project::People
       take_off leaving
       put_on arriving
     end
+    accesses.reset
     members.reset
     guests.reset
     leaving.each(&:reconnect_streams)
   end
 
   private
-    def people_on_it
-      members.to_a + guests.to_a
+    def on_it?(person)
+      person.guest? ? guests.include?(person) : accesses.any? { it.user_id == person.id }
     end
 
     def take_off(people)
