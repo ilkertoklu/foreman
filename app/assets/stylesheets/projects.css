@@ -272,7 +272,7 @@
 
     &:empty { display: none; }
 
-    &[data-state="saved"] { color: var(--hue-green-text); }
+    &[data-state="saved"] { color: var(--hue-green); }
     &[data-state="refused"] { color: var(--destructive); }
   }
 

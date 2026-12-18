@@ -88,7 +88,7 @@
     text-underline-offset: 0.15em;
 
     &:not([href]) {
-      color: var(--fg-dim);
+      color: var(--muted-foreground);
       text-decoration: none;
     }
 

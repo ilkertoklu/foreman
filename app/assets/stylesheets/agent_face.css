@@ -9,7 +9,7 @@
 
   :where(.btn:not(.btn--outline, .btn--ghost)) > .agent-face { color: inherit; }
 
-  .agent-face--paused { color: var(--fg-dim); }
+  .agent-face--paused { color: var(--muted-foreground); }
 
   @media (forced-colors: active) {
     .agent-face { fill: CanvasText; }

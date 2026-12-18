@@ -156,7 +156,7 @@
       color: var(--link);
     }
 
-    &:has(:checked) .home-button--quiet:not(:has(:checked)) { color: var(--fg-dim); }
+    &:has(:checked) .home-button--quiet:not(:has(:checked)) { color: var(--muted-foreground); }
   }
 
   .home-verdict__outcome,

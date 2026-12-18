@@ -106,10 +106,8 @@
   --sheet-chosen: light-dark(#eff5fc, #1d3247);
   --sheet-chosen-edge: light-dark(oklch(from var(--sheet-chosen) calc(l - 0.1) calc(c * 3) h), oklch(from var(--sheet-chosen) calc(l + 0.12) calc(c * 1.5) h));
   --sheet-flag: light-dark(#e4eef9, #1f3a56);
-  --fg-dim: light-dark(#61696e, #99a3a8);
 
   --hue-green: light-dark(#19874d, #3fc27f);
-  --hue-green-text: light-dark(#19874d, #4fd08d);
   --hue-blue: light-dark(#2377d2, #4f9bea);
   --hue-orange: light-dark(#ff5229, #ff6a45);
   --hue-orange-text: light-dark(#c2402b, #ff8f78);

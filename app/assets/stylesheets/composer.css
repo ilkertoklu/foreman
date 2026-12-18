@@ -337,9 +337,7 @@
 
     &:has(> input:disabled) {
       pointer-events: none;
-      color: var(--fg-dim);
-
-      & .composer__menu-note { color: var(--fg-dim); }
+      color: var(--muted-foreground);
 
       & .link {
         pointer-events: auto;
