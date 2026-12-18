@@ -19,30 +19,33 @@ class Project::VisibilityTest < ActiveSupport::TestCase
     assert_includes Project.visible_to(@amy), @project
 
     @project.invite(@mike)
-    assert @project.visible_to?(@mike)
+    assert_includes Project.visible_to(@mike), @project
     assert_equal [ @mike ], @project.members
   end
 
-  test "the people who see a project are exactly the ones it is visible to" do
-    newcomer = users(:bob_acme)
+  test "owners see every project, members the open ones, their own and the ones they're invited to, guests the ones they're let into" do
+    guest = users(:customer_acme)
     @project.update!(all_access: false)
     @project.invite(@mike)
-    @mike.projects.create!(name: "Mike’in", all_access: false)
-    @amy.projects.create!(name: "Open to no one", all_access: false)
-    @amy.projects.create!(name: "Open to everyone")
+    assert_seen_by_exactly @project, [ @amy, @mike, guest ]
 
-    Project.find_each do |project|
-      User.find_each do |user|
-        assert_equal project.visible_to?(user), project.viewers.include?(user), "#{project.name} / #{user.name}"
-      end
-    end
-    assert_not_includes @project.viewers, newcomer
+    assert_seen_by_exactly @mike.projects.create!(name: "Open to everyone"), [ @amy, @mike, users(:bob_acme) ]
+    assert_seen_by_exactly @mike.projects.create!(name: "Mike’s", all_access: false), [ @amy, @mike ]
+  end
+
+  test "nothing shows a project to someone from another account" do
+    dana = users(:dana_globex)
+    @project.update!(all_access: false, creator: dana)
+    @project.accesses.create!(user: dana)
+    @project.guests << accounts(:globex).users.create!(identity: identities(:customer), name: "Morgan", role: :guest)
+
+    assert_seen_by_exactly @project, [ @amy, users(:customer_acme) ]
   end
 
   test "the creator sees their project without an invitation" do
     @project.update!(creator: @mike, all_access: false)
 
-    assert @project.visible_to?(@mike)
+    assert_includes Project.visible_to(@mike), @project
     assert_not_includes @project.people_to_choose_from, @mike
     assert_equal [ @mike, @amy ], @project.people_always_on
   end
@@ -104,4 +107,12 @@ class Project::VisibilityTest < ActiveSupport::TestCase
       @project.update!(all_access: false, name: "Budget 2026")
     end
   end
+
+  private
+    def assert_seen_by_exactly(project, people)
+      assert_equal people.sort_by(&:id), project.viewers.sort_by(&:id), project.name
+      User.find_each do |user|
+        assert_equal people.include?(user), Project.visible_to(user).include?(project), "#{project.name} / #{user.name}"
+      end
+    end
 end

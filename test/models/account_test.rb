@@ -76,7 +76,7 @@ class AccountTest < ActiveSupport::TestCase
     assert_empty project.reload.members
 
     accounts(:acme).join(identities(:mike), name: "Mike")
-    assert_not project.visible_to?(mike.reload)
+    assert_not_includes mike.reload.visible_projects, project
   end
 
   test "removing a member stops their answers in progress" do

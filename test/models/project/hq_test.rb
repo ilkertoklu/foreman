@@ -14,7 +14,7 @@ class Project::HqTest < ActiveSupport::TestCase
     assert account.hq.hq?
     assert_equal "Initech", account.hq.name
     assert_equal owner, account.hq.creator
-    assert account.hq.visible_to?(owner)
+    assert_includes owner.visible_projects, account.hq
   end
 
   test "the HQ is guided by its account's instructions and templates, any other project by its own" do
@@ -25,11 +25,9 @@ class Project::HqTest < ActiveSupport::TestCase
   test "owners and members are in it from the day they join, guests never are" do
     newcomer = @acme.users.create!(identity: Identity.create!(email_address: "newcomer@acme.example"), name: "New Member")
 
-    assert @hq.visible_to?(@amy)
-    assert @hq.visible_to?(@mike)
-    assert @hq.visible_to?(newcomer)
-    assert_not @hq.visible_to?(@guest)
-    assert_not @hq.visible_to?(users(:zoe_globex))
+    assert_equal [ @amy, @mike, users(:bob_acme), newcomer ].sort_by(&:id), @hq.viewers.sort_by(&:id)
+    assert_includes newcomer.visible_projects, @hq
+    assert_not_includes @guest.visible_projects, @hq
   end
 
   test "a guest can't be let in or chosen" do
