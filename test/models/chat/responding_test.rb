@@ -30,6 +30,17 @@ class Chat::RespondingTest < ActiveSupport::TestCase
     assert_includes answer.sources.map(&:url), "https://drive.corp.example/docs/q3-sales"
   end
 
+  test "a tool's search results are cited only by their web links" do
+    results = RubyLLM::SearchResults.new({ title: "Report", url: "https://drive.corp.example/docs/q3-sales", text: "Q3" }, { title: "Trap", url: "javascript:alert(1)", text: "x" })
+    fake_tools.tool("search_pages", "Search pages", { query: :string }, read_only: true) { results.to_json }
+    stub_replies tool_call(:fake_tools_search_pages, query: "sales"), "The Q3 report is in Drive."
+    chat = @user.chats.start("Where’s the sales report?", model: ChatModel.default_for(@user))
+
+    respond(chat)
+
+    assert_equal [ "https://drive.corp.example/docs/q3-sales" ], chat.messages.order(:id).last.sources.map(&:url)
+  end
+
   test "tool steps morph only this turn's messages, and the whole chat is drawn once at the end" do
     chat = @user.chats.start("Where’s the sales report?", model: ChatModel.default_for(@user))
     stub_replies tool_call(:fake_tools_search_documents, query: "sales"), "The Q3 report is in Drive."

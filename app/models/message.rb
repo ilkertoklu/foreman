@@ -113,18 +113,22 @@ class Message < ApplicationRecord
     end
 
     def cited_web_pages
-      @cited_web_pages ||= turn_answers.flat_map(&:citations).select { it.url.to_s.match?(%r{\Ahttps?://}i) }
+      @cited_web_pages ||= turn_answers.flat_map(&:citations).select { web_link?(it.url) }
         .map { Source.new(url: it.url, title: it.title, from: "web") }.uniq(&:url)
     end
 
     def linked_sources(text, from:)
       if (search_results = RubyLLM::SearchResults.from_content(text))
-        search_results.results.filter_map { Source.new(url: it[:url], title: it[:title], from: from) if it[:url] }
+        search_results.results.filter_map { Source.new(url: it[:url], title: it[:title], from: from) if web_link?(it[:url]) }
       else
         text = self.class.unescaped(text)
         titles = text.scan(LINK_PATTERN).to_h { |title, url| [ url, title ] }
         text.scan(URL_PATTERN).map { Source.new(url: it, title: titles[it], from: from) }
       end
+    end
+
+    def web_link?(url)
+      url.to_s.match?(%r{\Ahttps?://}i)
     end
 
     def turn_answers
