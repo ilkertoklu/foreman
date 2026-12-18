@@ -9,11 +9,12 @@ class Agents::PausesController < ApplicationController
   end
 
   def destroy
-    if @agent.resumable?
-      @agent.resume
+    if !@agent.resumable?
+      redirect_to @agent, alert: "#{@agent.creator.name} has left the account. Hand #{@agent.name} over to a new owner before resuming it."
+    elsif @agent.resume
       redirect_to @agent, notice: "#{@agent.name} is running again."
     else
-      redirect_to @agent, alert: "#{@agent.creator.name} has left the account. Hand #{@agent.name} over to a new owner before resuming it."
+      redirect_to @agent, alert: "#{@agent.name} can’t run again until you fix this: #{@agent.errors.full_messages.to_sentence}."
     end
   end
 end

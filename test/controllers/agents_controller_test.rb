@@ -285,6 +285,17 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_not agents(:daily_summary).reload.paused?
   end
 
+  test "resuming an agent that no longer holds together keeps it paused and says what to fix" do
+    agents(:daily_summary).update_columns(trigger: "outlook", schedule: nil)
+    post agent_pause_path(agents(:daily_summary))
+
+    delete agent_pause_path(agents(:daily_summary))
+
+    assert_redirected_to agent_path(agents(:daily_summary))
+    assert_equal "Daily support summary can’t run again until you fix this: Trigger needs Microsoft 365 connected first on the Connections page.", flash[:alert]
+    assert agents(:daily_summary).reload.paused?
+  end
+
   test "an agent's older runs are a page away" do
     agent = agents(:daily_summary)
     (Paginated::PER_PAGE + 1).times { |n| agent.runs.create!(account: agent.account, creator: agent.creator, trigger: "manual", model: "fake-model", provider: "fake", created_at: n.minutes.ago) }

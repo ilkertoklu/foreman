@@ -202,6 +202,17 @@ class AgentTest < ActiveSupport::TestCase
     end
   end
 
+  test "an agent that no longer holds together stays paused and says why" do
+    agent = agents(:daily_summary)
+    agent.update_columns(trigger: "outlook", schedule: nil)
+    agent.create_pause!
+
+    assert_not agent.resume
+    assert agent.paused?
+    assert agent.reload.paused?
+    assert_includes agent.errors.full_messages, "Trigger needs Microsoft 365 connected first on the Connections page"
+  end
+
   test "deleting the last run makes the one before it the agent's last run" do
     agent = agents(:github_triage)
     earlier = agent.run_later(trigger: :webhook, input: "First")

@@ -21,11 +21,11 @@ module Agent::Pausable
   end
 
   def resume
-    transaction do
+    resumed = transaction do
       pause&.destroy!
-      reload_pause
-      self.next_run_at = nil
-      save!
+      update(next_run_at: nil) || raise(ActiveRecord::Rollback)
     end
+    reload_pause
+    resumed.present?
   end
 end
