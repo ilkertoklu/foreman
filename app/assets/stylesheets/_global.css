@@ -101,6 +101,7 @@
   --panel: light-dark(#e1e5e8, #131f25);
   --sheet-up: light-dark(#fff, #22313a);
   --sheet-chosen: light-dark(#eff5fc, #1d3247);
+  --sheet-chosen-edge: light-dark(oklch(from var(--sheet-chosen) calc(l - 0.1) calc(c * 3) h), oklch(from var(--sheet-chosen) calc(l + 0.12) calc(c * 1.5) h));
   --sheet-flag: light-dark(#e4eef9, #1f3a56);
   --fg-dim: light-dark(#61696e, #99a3a8);
 

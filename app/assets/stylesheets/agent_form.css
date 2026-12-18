@@ -86,7 +86,7 @@
 
     &:has(:checked) {
       background-color: var(--sheet-chosen);
-      box-shadow: inset 0 0 0 1px var(--ring-line);
+      box-shadow: inset 0 0 0 1px var(--sheet-chosen-edge);
     }
 
     &:has(.checkbox:focus-visible) {
