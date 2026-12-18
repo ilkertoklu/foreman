@@ -169,6 +169,31 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
     assert_not @agent.runs_visible_to?(@mike)
   end
 
+  test "only the creator and whoever sees the agent's project can reach it" do
+    agent = agents(:daily_summary)
+
+    assert agent.accessible_to?(@amy)
+    assert_includes Agent.accessible_to(@amy), agent
+    assert_not agent.accessible_to?(@mike)
+    assert_empty Agent.accessible_to(@mike).where(id: agent)
+
+    agent.update!(project: projects(:budget))
+
+    assert agent.accessible_to?(@mike)
+    assert_includes Agent.accessible_to(@mike), agent
+    assert_not agent.accessible_to?(users(:zoe_globex))
+    assert_empty Agent.accessible_to(users(:zoe_globex)).where(id: agent)
+
+    projects(:budget).update!(creator: @amy, all_access: false)
+    assert_not agent.accessible_to?(@mike)
+
+    projects(:budget).accesses.create!(user: @mike)
+    assert agent.accessible_to?(@mike)
+
+    agent.update!(project: nil)
+    assert_not agent.accessible_to?(@mike)
+  end
+
   private
     def share_the_daily_summary_in_the_budget_project
       @guest = users(:customer_acme)

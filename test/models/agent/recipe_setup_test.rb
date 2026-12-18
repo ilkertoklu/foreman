@@ -66,4 +66,17 @@ class Agent::RecipeSetupTest < ActiveSupport::TestCase
       assert_empty Agent::RecipeSetup.new(@user, "customer_meeting_prep").choosable_slots
     end
   end
+
+  test "every recipe makes an agent that saves as it is, or once its watch has a connection and inputs" do
+    Agent::Recipe.all.each do |recipe|
+      agent = Agent::RecipeSetup.new(users(:amy_acme), recipe.key).agent
+
+      if agent.watch_preset
+        assert_not agent.valid?, recipe.key
+        assert_equal [ :watch_preset ], agent.errors.attribute_names, recipe.key
+      else
+        assert agent.valid?, recipe.key
+      end
+    end
+  end
 end

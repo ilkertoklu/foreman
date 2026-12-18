@@ -109,6 +109,12 @@ class Agent::WatchPresetsTest < ActiveSupport::TestCase
     Agent::WATCH_PRESETS.each_value { assert Integration.find(it[:integration]) }
   end
 
+  test "a blank new agent shows no trigger chosen; one with instructions or saved shows its own" do
+    assert_nil Agent.new.preselected_trigger_choice
+    assert_equal "manual", Agent.new(instructions: "Summarize.").preselected_trigger_choice
+    assert_equal "schedule", agents(:daily_summary).preselected_trigger_choice
+  end
+
   private
     def connect_as(key, tool:, parameters: {}, &answer)
       @server = FakeMCP.new.tool(tool, "Listeler", parameters, read_only: true) { |args| answer ? answer.call(args) : "[]" }
