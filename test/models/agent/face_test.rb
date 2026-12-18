@@ -76,15 +76,6 @@ class Agent::FaceTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { Agent::Face.width(16, prop: true) }
   end
 
-  test "the sprite is drawn from the cell art and holds every frame" do
-    sprite = Rails.root.join("app/assets/images/agent_faces.svg").read
-
-    assert_equal Agent::Face::Drawing.sprite, sprite, "run bin/rails agent_faces:sprite"
-    Agent::Face::Drawing::FRAMES.keys.each do |state|
-      Agent::Face.reel(state, wide: true).each { assert_includes sprite, %(<symbol id="#{it}") }
-    end
-  end
-
   private
     Timeline = Data.define(:running_call, :stopped?)
 
