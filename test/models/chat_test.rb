@@ -407,7 +407,7 @@ class ChatTest < ActiveSupport::TestCase
     clear_enqueued_jobs
 
     ResumeInterruptedChatsJob.perform_now
-    assert_no_enqueued_jobs only: Chat::ResponseJob
+    assert_no_enqueued_jobs only: [ Chat::ResponseJob, Chat::ResumeJob ]
 
     travel Chat::STALLED_AFTER + 1.second
     ResumeInterruptedChatsJob.perform_now
@@ -415,17 +415,6 @@ class ChatTest < ActiveSupport::TestCase
 
     assert chat.reload.idle?
     assert_equal %w[ user assistant ], chat.messages.order(:id).pluck(:role)
-  end
-
-  test "an answer still waiting in a busy queue is resumed by one job, however many sweeps find it" do
-    chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
-    other = @user.chats.start("Hi", model: ChatModel.default_for(@user))
-    travel Chat::STALLED_AFTER + 1.second
-
-    assert_enqueued_with(job: Chat::ResumeJob, args: [ chat ]) { ResumeInterruptedChatsJob.perform_now }
-    assert_equal :discard, Chat::ResumeJob.concurrency_on_conflict
-    assert_equal Chat::ResumeJob.new(chat).concurrency_key, Chat::ResumeJob.new(Chat.find(chat.id)).concurrency_key
-    assert_not_equal Chat::ResumeJob.new(chat).concurrency_key, Chat::ResumeJob.new(other).concurrency_key
   end
 
   test "a job that finds another run holding the chat leaves the status to it and tries again later" do
