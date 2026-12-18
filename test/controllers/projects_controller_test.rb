@@ -65,6 +65,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#agents_title + .sheet__note", "1 agent"
   end
 
+  test "a project's heading is where a rename by someone else shows up live" do
+    sign_in_as identities(:mike)
+    get project_path(projects(:budget))
+
+    assert_select "h1[data-project-name=?]", projects(:budget).id.to_s, projects(:budget).name
+  end
+
   test "the people on a project are listed by their role in the account, and who started it says so as well" do
     sign_in_as identities(:mike)
     get project_path(projects(:budget))

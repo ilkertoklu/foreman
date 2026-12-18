@@ -19,14 +19,16 @@ class Agents::NamesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "renaming shows the new name in the jump panel and on the agent's page" do
-    patch agent_name_path(@agent), params: { agent: { name: "Invoice summary" } }, as: :turbo_stream
+  test "renaming shows the new name everywhere it shows, the agent page's heading too" do
+    get agent_path(@agent)
+    assert_select "h1 [data-agent-name=?]", @agent.id.to_s, @agent.name
 
-    assert_equal "Invoice summary", @agent.reload.name
-    assert_turbo_stream action: :update, target: dom_id(@agent, :jump_panel_name) do
-      assert_select "template", "Invoice summary"
+    patch agent_name_path(@agent), params: { agent: { name: "Invoice <summary>" } }, as: :turbo_stream
+
+    assert_equal "Invoice <summary>", @agent.reload.name
+    assert_turbo_stream action: :update, targets: "[data-agent-name='#{@agent.id}']" do
+      assert_select "template", "Invoice <summary>"
     end
-    assert_turbo_stream action: :update, target: dom_id(@agent, :name)
   end
 
   test "a blank name comes back in the dialog with the reason, and the name stays" do

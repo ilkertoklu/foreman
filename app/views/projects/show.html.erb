@@ -4,7 +4,7 @@
 <main id="main" class="sheet sheet--narrow project">
   <header class="sheet__header">
     <div class="sheet__titles">
-      <h1 class="sheet__title"><%= @project.name %></h1>
+      <h1 class="sheet__title" data-project-name="<%= @project.id %>"><%= @project.name %></h1>
       <p class="project__audience"><span class="visually-hidden">Who can see it: </span><span id="project_audience"><%= project_audience(@project) %></span></p>
       <% if @project.description.present? %>
         <p class="project__description"><%= @project.description %></p>

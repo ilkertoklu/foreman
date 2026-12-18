@@ -4,7 +4,7 @@
   <div class="sheet__titles">
     <h1 class="sheet__title agent-sheet__title" id="agent_title">
       <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: waiting_on_you), size: 32, prop: true %>
-      <span id="<%= dom_id(agent, :name) %>"><%= agent.name_in_database %></span>
+      <span data-agent-name="<%= agent.id %>"><%= agent.name_in_database %></span>
     </h1>
     <p class="agent-sheet__state">
       <% if waiting_on_you %>
