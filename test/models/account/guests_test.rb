@@ -38,6 +38,14 @@ class Account::GuestsTest < ActiveSupport::TestCase
     assert users(:mike_acme).reload.member?
   end
 
+  test "someone who joins as a member while being invited as a guest stays a member" do
+    joined_by_link = -> { Account.find(@account.id).join(@identity, name: "Dana Scott") }
+
+    racing(joined_by_link) { assert_nil invite_guest }
+
+    assert @account.users.find_by!(identity: @identity).member?
+  end
+
   test "inviting several guests mails the ones let in and leaves the members out" do
     invited, members = nil
     assert_enqueued_emails 1 do

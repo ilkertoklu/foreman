@@ -17,15 +17,16 @@ module Account::Guests
 
   private
     def invite_guest(identity, to:)
-      user = users.find_or_initialize_by(identity: identity)
-      return if user.persisted? && !user.deactivated? && !user.guest?
-
       transaction do
-        Agent.with_approver(user).find_each { it.remove_approver(user) } unless user.new_record? || user.guest?
-        user.update!(role: :guest, deactivated_at: nil, name: user.name.presence || identity.last_used_name || name_from(identity.email_address))
-        to.let_in(user)
+        user = users.find_or_initialize_by(identity: identity)
+
+        if user.new_record? || user.deactivated? || user.guest?
+          Agent.with_approver(user).find_each { it.remove_approver(user) } unless user.new_record? || user.guest?
+          user.update!(role: :guest, deactivated_at: nil, name: user.name.presence || identity.last_used_name || name_from(identity.email_address))
+          to.let_in(user)
+          user
+        end
       end
-      user
     end
 
     def name_from(email_address)
