@@ -38,6 +38,7 @@ class ServerQuestionsTest < ActionDispatch::IntegrationTest
     assert_select ".server-question:not(.approval--others)" do
       assert_select ".approval__status", "A question for you · Fake Tools"
       assert_select ".approval__request", "Which invoice should I open?"
+      assert_select ".approval__note", /Fake Tools needs some details from you\./
       assert_select "form[action=?]", chat_tool_call_answer_path(@chat, tool_call) do
         assert_select "input[name='answer[number]'][type=number][step='1'][required]"
         assert_select "input[name='answer[note]'][type=text]:not([required])"
@@ -137,6 +138,7 @@ class ServerQuestionsTest < ActionDispatch::IntegrationTest
 
     assert_select ".server-question__url a[href=?][target=_blank][rel~=noopener]", "https://bank.example.com/login?request=7", "https://bank.example.com/login?request=7"
     assert_select ".server-question button", "I opened the page"
+    assert_select ".server-question .approval__note", /needs you to open a page\./
   end
 
   private

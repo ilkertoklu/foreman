@@ -1,0 +1,40 @@
+<%# locals: (field:, tool_call:) -%>
+<% caption, hint = field.title.presence || field.name.to_s.humanize, field.description.presence %>
+<% described = (dom_id(tool_call, "answer_#{field.name.to_s.parameterize(separator: "_")}_hint") if hint) %>
+<% if field.type == "boolean" %>
+  <div class="field">
+    <%= hidden_field_tag "answer[#{field.name}]", "false", id: nil %>
+    <label class="label">
+      <%= check_box_tag "answer[#{field.name}]", "true", field.default == true, id: nil, class: "checkbox", aria: { describedby: described } %>
+      <%= caption %>
+    </label>
+    <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+  </div>
+<% elsif field.type == "array" && field.choices %>
+  <%= tag.fieldset class: "field server-question__group", aria: { describedby: described } do %>
+    <legend class="label"><%= caption %></legend>
+    <%= hidden_field_tag "answer[#{field.name}][]", "", id: nil %>
+    <% field.choice_titles.each do |value, title| %>
+      <label class="label">
+        <%= check_box_tag "answer[#{field.name}][]", value, Array(field.default).include?(value), id: nil, class: "checkbox" %>
+        <%= title %>
+      </label>
+    <% end %>
+    <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+  <% end %>
+<% else %>
+  <div class="field">
+    <label class="server-question__field">
+      <span class="label"><%= caption %><%= tag.span(" (optional)", class: "txt-muted") unless field.required? %></span>
+      <% if field.choices %>
+        <%= select_tag "answer[#{field.name}]", options_for_select(field.choice_titles.map(&:reverse), field.default),
+              include_blank: !field.required?, id: nil, class: "input", required: field.required?, aria: { describedby: described } %>
+      <% else %>
+        <% type = { "integer" => "number", "number" => "number" }.fetch(field.type, "text") %>
+        <%= text_field_tag "answer[#{field.name}]#{"[]" if field.type == "array"}", (field.default unless field.type == "array"), id: nil, class: "input", type: type,
+              step: { "integer" => 1, "number" => "any" }[field.type], required: field.required?, aria: { describedby: described } %>
+      <% end %>
+    </label>
+    <% if hint %><p class="field__hint" id="<%= described %>"><%= hint %></p><% end %>
+  </div>
+<% end %>

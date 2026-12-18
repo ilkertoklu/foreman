@@ -72,6 +72,14 @@ module ApprovalsHelper
     answering ? "A question for you" : "Waiting for #{one_of(deciders)} to answer"
   end
 
+  def server_question_need(question, answering:)
+    if question.url?
+      answering ? "needs you to open a page" : "needs a page opened"
+    else
+      answering ? "needs some details from you" : "needs some details"
+    end
+  end
+
   def approval_verdict(tool_call)
     tool_call.denied? ? "Denied" : "Approved"
   end
