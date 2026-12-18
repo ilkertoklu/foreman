@@ -83,6 +83,7 @@ class ChatsController < ApplicationController
       @decision_counts = Current.user.pending_decision_counts_by_project
       @broken_connections = Current.user.connections.broken.to_a
       @connections = Current.user.available_connections.alphabetically
+      @models_available = ChatModel.available.any?
       @credit_limit = Current.user.credit_usage.most_pressing if Foreman.billing?
       if (@welcome = !@gallery.agents_made? || params.key?(:welcome))
         @recipes_to_try = Agent::RecipeSetup.to_try_for(Current.user)

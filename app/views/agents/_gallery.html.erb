@@ -10,7 +10,7 @@
     </div>
   </header>
 
-  <% if (models = ChatModel.available).any? %>
+  <% if ChatModel.available.any? %>
     <div class="agent-start__write">
       <%= render layout: "connections/picker", locals: { return_to: agents_recipes_path(project_id: project&.id) } do %>
         <%= render "chats/composer", url: chats_path, scope: :chat, placeholder: "Write what it should do, and when", picks_model: true, project: project, starting: true, content: agent_request %>

@@ -7,6 +7,7 @@ class DecisionsController < ApplicationController
       @gallery = Agent::RecipeGallery.new(Current.user)
       @agents = Current.user.agents.alphabetically.includes(:pause, :last_run)
       @connections = Current.user.available_connections.alphabetically
+      @models_available = ChatModel.available.any?
     end
 
     redirect_to helpers.decision_view_path(@decision, @view) if moved_to_another_decision_or_list?

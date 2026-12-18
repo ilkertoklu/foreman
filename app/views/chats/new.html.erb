@@ -34,7 +34,7 @@
       </div>
     <% end %>
 
-    <% if (models = ChatModel.available).any? %>
+    <% if @models_available %>
       <%= render "chats/composer", url: chats_path, scope: :chat, placeholder: "Hand over a task or ask something", picks_model: true, project: @project, starting: true,
             model: @model, effort: @effort, permission_mode: @permission_mode, web_search: @web_search, error: @chat&.errors&.full_messages&.first, content: @content %>
       <%= render "chats/services", connections: @connections %>
@@ -49,7 +49,7 @@
 
   <%= render "chats/desk", decisions: @decisions, recent_chats: @recent_chats, projects: @projects, agent_counts: @agent_counts, decision_counts: @decision_counts %>
 
-  <% if ChatModel.available.any? %>
+  <% if @models_available %>
     <% if @welcome %>
       <%= render "chats/welcome", user: Current.user, recipes: @recipes_to_try, integrations: @integrations_to_connect, decisions_waiting: @decisions.now.size %>
     <% else %>

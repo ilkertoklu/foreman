@@ -26,7 +26,7 @@
         <%= render "decisions/agents", agents: @agents %>
       <% end %>
 
-      <% if (models = ChatModel.available).any? %>
+      <% if @models_available %>
         <section class="sheet__section decisions-calm__ask" aria-labelledby="decisions_ask_title">
           <h2 class="sheet__heading" id="decisions_ask_title">Start something new</h2>
           <%= render layout: "connections/picker", locals: { return_to: decisions_path } do %>
