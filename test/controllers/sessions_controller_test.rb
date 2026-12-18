@@ -9,6 +9,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".auth__lede", /If you have an account, you’re in. If not, we’ll create one together/
   end
 
+  test "the sign in page inside an account leads out of it, however many slashes follow the account" do
+    get "#{accounts(:acme).slug}/session/new"
+    assert_redirected_to "/session/new"
+
+    get "#{accounts(:acme).slug}//session/new"
+    assert_redirected_to "/session/new"
+  end
+
   test "someone sent here with a recipe picked on the public site sees that it came along" do
     get new_signup_path(recipe: "morning_briefing")
     follow_redirect!

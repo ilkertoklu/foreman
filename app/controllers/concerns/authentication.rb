@@ -98,6 +98,6 @@ module Authentication
     end
 
     def redirect_tenanted_request
-      redirect_to request.original_fullpath.delete_prefix(request.script_name) if request.script_name.present?
+      redirect_to request.original_fullpath.delete_prefix(request.script_name).sub(%r{\A/+}, "/") if request.script_name.present?
     end
 end
