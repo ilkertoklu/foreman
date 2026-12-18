@@ -14,6 +14,14 @@ class Message::FeedbackTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordNotUnique) { @answer.feedbacks.create!(user: @mike, rating: :up) }
   end
 
+  test "a rating sent twice at once is one rating, the last one sent" do
+    rated_from_another_page = -> { Message.find(@answer.id).feedbacks.create!(user: @mike, rating: :up) }
+
+    racing(rated_from_another_page) { @answer.rate "down", by: @mike }
+
+    assert @answer.feedbacks.reload.sole.down?
+  end
+
   test "each reader sees their own rating, and no one is anyone else's" do
     @answer.feedbacks.create!(user: @mike, rating: :up)
 

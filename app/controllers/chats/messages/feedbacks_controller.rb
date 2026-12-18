@@ -5,13 +5,12 @@ class Chats::Messages::FeedbacksController < ApplicationController
   before_action :set_message
 
   def create
-    feedback = @message.feedbacks.find_or_initialize_by(user: Current.user)
-    feedback.update!(params.expect(feedback: [ :rating ]))
+    @message.rate params.expect(feedback: [ :rating ])[:rating], by: Current.user
     respond
   end
 
   def destroy
-    @message.feedbacks.where(user: Current.user).delete_all
+    @message.unrate by: Current.user
     respond
   end
 

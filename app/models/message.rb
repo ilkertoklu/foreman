@@ -82,6 +82,14 @@ class Message < ApplicationRecord
     feedbacks.find { it.user_id == user&.id }
   end
 
+  def rate(rating, by:)
+    feedbacks.create_or_find_by!(user: by) { it.rating = rating }.update!(rating:)
+  end
+
+  def unrate(by:)
+    feedbacks.where(user: by).delete_all
+  end
+
   def user?
     role == "user"
   end
