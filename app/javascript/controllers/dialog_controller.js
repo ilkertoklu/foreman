@@ -15,11 +15,8 @@ export default class extends Controller {
     if (success) this.close()
   }
 
-  closeWhenMorphedShut(event) {
-    if (event.target !== this.dialogTarget || event.detail.attributeName !== "open") return
-
-    event.preventDefault()
-    this.close()
+  keepOpenWhileMorphed(event) {
+    if (event.target === this.dialogTarget && event.detail.attributeName === "open") event.preventDefault()
   }
 
   closeOnBackdrop(event) {

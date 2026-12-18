@@ -35,6 +35,19 @@ class ConnectInAnswerTest < ApplicationSystemTestCase
     assert_text "Without Confluence, here’s what I can tell you."
   end
 
+  test "the Connect dialog stays open while the chat behind it catches up" do
+    chat = waiting_to_connect "atlassian", then: "Without Confluence, here’s what I can tell you."
+    visit chat_path(chat)
+    stop_listening_to_broadcasts
+
+    within(".connect-request") { click_on "Connect" }
+    assert_selector "dialog[open]", text: "Jira and Confluence"
+    deliver chat.current_state_for(@amy)
+
+    assert_selector "dialog[open]", text: "Jira and Confluence"
+    assert_equal true, page.evaluate_script("document.querySelector(':modal') !== null")
+  end
+
   private
     def waiting_to_connect(service, then:)
       stub_replies tool_call(:connect_service, service: service), binding.local_variable_get(:then)

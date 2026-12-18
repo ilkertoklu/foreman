@@ -1,7 +1,7 @@
 module DialogHelper
   def dialog_tag(**options, &block)
     tag.dialog(**options, class: class_names("dialog", options[:class]),
-      data: { dialog_target: "dialog", action: "click->dialog#closeOnBackdrop turbo:before-morph-attribute->dialog#closeWhenMorphedShut turbo:before-cache@document->dialog#close" }, &block)
+      data: { dialog_target: "dialog", action: "click->dialog#closeOnBackdrop turbo:before-morph-attribute->dialog#keepOpenWhileMorphed turbo:submit-end->dialog#closeOnSuccess turbo:before-cache@document->dialog#close" }, &block)
   end
 
   def drawer_tag(**options, &block)
