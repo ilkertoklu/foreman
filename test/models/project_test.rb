@@ -37,13 +37,6 @@ class ProjectTest < ActiveSupport::TestCase
   end
 
   private
-    def queries_during(&)
-      count = 0
-      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || payload[:cached] }
-      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
-      count
-    end
-
     def broadcasts_to(person, &)
       capture_turbo_stream_broadcasts([ person, :navigation_names ], &)
     end
