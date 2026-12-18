@@ -32,7 +32,7 @@
     }
 
     &:has(:checked) { color: var(--foreground); }
-    & .agent-face { color: light-dark(color-mix(in oklab, var(--agent-face) 55%, transparent), currentColor); }
+    & .agent-face { color: currentColor; }
     &:has(:checked) .agent-face { color: var(--agent-face); }
 
     &:has(:focus-visible) .home-area__figure {

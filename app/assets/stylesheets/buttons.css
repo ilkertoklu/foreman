@@ -107,8 +107,8 @@
   .btn--destructive-text {
     --btn-fg: var(--destructive);
     --btn-fg-hover: var(--destructive);
-    --btn-bg-hover: color-mix(in oklab, var(--hue-orange) 10%, var(--btn-bg));
-    --btn-border-hover: color-mix(in oklab, var(--hue-orange) 45%, transparent);
+    --btn-bg-hover: var(--destructive-fill);
+    --btn-border-hover: var(--destructive);
   }
 
   .btn--link {

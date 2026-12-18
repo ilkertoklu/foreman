@@ -152,7 +152,7 @@
 
     & .home-button--quiet { box-shadow: inset 0 0 0 1px var(--ring-line-firm); }
     &:has(:checked) .home-button:not(.home-button--quiet, :has(:checked)) {
-      background-color: light-dark(oklch(from var(--primary) 0.92 calc(c * 0.3) h), oklch(from var(--primary) 0.32 calc(c * 0.45) h));
+      background-color: var(--sheet-flag);
       color: var(--link);
     }
 
