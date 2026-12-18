@@ -29,4 +29,15 @@ class Agents::DraftsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=agent_draft_talk] [role=alert]", /in a few sentences/
     assert_select "turbo-stream[target=agent_form]", count: 0
   end
+
+  test "too many drafts in a short time are turned back in the builder, keeping the description" do
+    10.times { post agents_draft_path, params: { draft: { description: " " } }, as: :turbo_stream }
+
+    post agents_draft_path, params: { draft: { description: "Sum up the tickets every morning" } }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[target=agent_draft_talk] .agent-builder__said", "Sum up the tickets every morning"
+    assert_select "turbo-stream[target=agent_draft_talk] [role=alert]", "That’s a lot of drafts in a short time. Try again in a few minutes, or fill in the form yourself."
+    assert_select "turbo-stream[target=agent_form]", count: 0
+  end
 end
