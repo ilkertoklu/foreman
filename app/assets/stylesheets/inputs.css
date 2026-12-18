@@ -123,7 +123,7 @@
     place-content: center;
     inline-size: 1rem;
     block-size: 1rem;
-    border: 1px solid light-dark(var(--input), var(--control-line));
+    border: 1px solid var(--control-line);
     border-radius: 4px;
     background-color: var(--card);
     color: var(--primary-foreground);
