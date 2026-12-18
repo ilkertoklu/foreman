@@ -1,6 +1,6 @@
 require "test_helper"
 
-class PwaControllerTest < ActionDispatch::IntegrationTest
+class ManifestsControllerTest < ActionDispatch::IntegrationTest
   test "inside an account the manifest offers the four places and takes shared text into a new chat" do
     slug = accounts(:acme).slug
     get "#{slug}/manifest.json"

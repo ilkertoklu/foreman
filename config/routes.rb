@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
-  get "manifest" => "pwa#manifest", as: :pwa_manifest
+  resource :manifest, only: :show, as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   get "/", to: "landings#show", as: :landing, constraints: ->(request) { request.script_name.blank? }
