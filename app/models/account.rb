@@ -46,7 +46,9 @@ class Account < ApplicationRecord
   end
 
   def connect_teams(organization, by:)
-    (teams_place || build_teams_place(added_by: by)).update(tenant_id: organization.tenant_id, name: organization.name)
+    transaction do
+      (reload_teams_place || build_teams_place(added_by: by)).update(tenant_id: organization.tenant_id, name: organization.name)
+    end
   end
 
   def templates_editable_by?(user)

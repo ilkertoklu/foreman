@@ -41,6 +41,15 @@ class AccountTest < ActiveSupport::TestCase
     assert_not globex.reload.teams_place
   end
 
+  test "connecting Teams from two sign-ins at once adds the organization once" do
+    organization = MicrosoftSignIn::Organization.new(tenant_id: "tenant-acme", name: "Acme Inc.")
+    connected_by_the_other_sign_in = -> { Account.find(@acme.id).connect_teams(organization, by: @amy) }
+
+    racing(connected_by_the_other_sign_in) { assert @acme.connect_teams(organization.with(name: "Acme Holding"), by: @mike) }
+
+    assert_equal [ "Acme Holding", @amy ], TeamsPlace.where(account: @acme).sole.then { [ it.name, it.added_by ] }
+  end
+
   test "is not created without a name, and neither is its owner" do
     assert_no_difference -> { User.count } do
       assert_raises(ActiveRecord::RecordInvalid) do
