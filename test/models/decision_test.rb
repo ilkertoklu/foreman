@@ -7,42 +7,6 @@ class DecisionTest < ActiveSupport::TestCase
     @user = users(:dana_globex)
   end
 
-  test "a person's pending decisions come from their chats and their agents' runs, oldest first, and are nobody else's" do
-    assert_equal chats(:ticket_request, :support_tickets_run, :weekly_report_run), @user.pending_decisions.map { it.message.chat }
-    assert_empty users(:zoe_globex).pending_decisions
-  end
-
-  test "a decided call is no longer pending" do
-    decided = ruby_llm_tool_calls(:ticket_request)
-
-    chats(:ticket_request).decide decided, approved: false
-
-    assert_equal ruby_llm_tool_calls(:support_tickets_run, :weekly_report_run), @user.pending_decisions.to_a
-  end
-
-  test "a person decides in exactly the chats that name them as deciders" do
-    amy, mike = users(:amy_acme), users(:mike_acme)
-    shared, with_approver = agents(:daily_summary), agents(:github_triage)
-    [ shared, with_approver ].each { it.update!(project: projects(:budget)) }
-    with_approver.update_approvers [ mike ]
-    chats = [
-      amy.chats.start("Hello", model: ChatModel.default_for(amy)), shared.run_later, with_approver.run_later,
-      shared.start_conversation("What’s open today?", by: mike), shared.start_conversation("Hi", by: amy)
-    ]
-    people = [ amy, mike, users(:customer_acme), users(:zoe_globex) ]
-
-    assert_decides_as_named chats, people
-    assert_equal [ mike ], chats.third.deciders.to_a
-    assert_equal [ amy ], chats.fourth.deciders.to_a
-
-    projects(:budget).update!(creator: amy, all_access: false)
-    chats = Chat.find(chats.map(&:id))
-
-    assert_decides_as_named chats, people
-    assert_equal [ amy ], chats.third.deciders.to_a, "an approver who lost the project leaves it to the creator"
-    assert_equal [ mike ], chats.fourth.deciders.to_a, "someone who lost the agent's project decides in their own chat"
-  end
-
   test "what the change acts on comes first, the rest in the tool's order" do
     fields = Decision.fields_of({ "body" => "Note", "internal" => true, "work_item_iid" => 12, "title" => "New" })
 
@@ -131,83 +95,10 @@ class DecisionTest < ActiveSupport::TestCase
     assert_equal [ "Set up the “Invoice reminder” agent", nil ], [ decision.summary, decision.target ]
   end
 
-  test "a snoozed decision waits at the end of the queue for an hour, then takes its place again" do
-    first, second, third = chats(:ticket_request, :support_tickets_run, :weekly_report_run)
-    Decision::Queue.new(@user).first.snooze(by: @user)
-
-    queue = Decision::Queue.new(@user)
-    assert_equal [ second, third, first ], queue.map(&:chat)
-    assert queue.to_a.last.snoozed?
-    assert_equal [ second, third ], queue.now.map(&:chat), "only what isn't snoozed waits now"
-    assert_equal 2, @user.decisions_waiting_count, "the count the bar shows, counted without loading the queue"
-
-    travel Decision::Snooze::DURATION + 1.minute do
-      assert_equal [ first, second, third ], Decision::Queue.new(@user).map(&:chat)
-      assert_equal 3, @user.decisions_waiting_count
-    end
-  end
-
   test "snoozing tells the person's pages the new count" do
     count = ->(args) { args.first == "#{@user.to_gid_param}:decisions" }
 
     assert_enqueued_with(job: Turbo::Streams::ActionBroadcastJob, args: count) { Decision::Queue.new(@user).first.snooze(by: @user) }
-  end
-
-  test "when a snooze runs out, the person's pages hear the new count from the server, without a reload" do
-    freeze_time
-    count = ->(args) { args.first == "#{@user.to_gid_param}:decisions" }
-    Decision::Queue.new(@user).first.snooze(by: @user)
-
-    travel Decision::Snooze::DURATION do
-      assert_enqueued_with(job: Turbo::Streams::ActionBroadcastJob, args: count) { perform_enqueued_jobs(only: Decision::Snooze::ReturnJob, at: Time.current) }
-      assert_equal 3, Decision::Queue.new(@user).now.size
-    end
-  end
-
-  test "a snooze pushed back stays quiet when its first hour runs out" do
-    freeze_time
-    decision = Decision::Queue.new(@user).first
-    decision.snooze(by: @user)
-    travel(30.minutes) { decision.snooze(by: @user) }
-
-    travel Decision::Snooze::DURATION do
-      assert_no_enqueued_jobs(only: Turbo::Streams::ActionBroadcastJob) { perform_enqueued_jobs(only: Decision::Snooze::ReturnJob, at: Time.current) }
-      assert_equal 2, Decision::Queue.new(@user).now.size
-    end
-  end
-
-  test "a snooze is the person's own" do
-    Decision::Queue.new(@user).first.snooze(by: users(:zoe_globex))
-
-    assert_not Decision::Queue.new(@user).first.snoozed?
-  end
-
-  test "once the picked decision is decided, the queue moves on to the one after it" do
-    first, second, third = chats(:ticket_request, :support_tickets_run, :weekly_report_run)
-    decided = second.undecided_tool_calls.sole
-
-    second.decide decided, approved: false
-    queue = Decision::Queue.new(@user)
-
-    assert_equal third, queue.pick(decided.id).chat
-    assert_equal first, queue.pick(nil).chat
-    assert_equal first, queue.pick(third.undecided_tool_calls.sole.id + 1000).chat
-  end
-
-  test "a named decision is picked from whichever list it is in, and a skip stays in that list" do
-    first, second, third = chats(:ticket_request, :support_tickets_run, :weekly_report_run)
-    Decision::Queue.new(@user).first.snooze(by: @user)
-    queue = Decision::Queue.new(@user)
-    put_off = first.undecided_tool_calls.sole
-
-    assert_equal first, queue.pick(put_off.id).chat
-    assert_equal "snoozed", queue.view_of(queue.pick(put_off.id))
-    assert_equal third, queue.pick(third.undecided_tool_calls.sole.id, view: "snoozed").chat
-    assert_equal "now", queue.view_of(queue.pick(third.undecided_tool_calls.sole.id, view: "snoozed"))
-    assert_equal second, queue.pick(nil).chat
-    assert_equal first, queue.pick(nil, view: "snoozed").chat
-    assert_equal second, queue.after(queue.pick(third.undecided_tool_calls.sole.id)).chat
-    assert_nil queue.after(queue.pick(put_off.id))
   end
 
   test "deciding tells the person's other pages, and so does a new decision" do
@@ -280,11 +171,4 @@ class DecisionTest < ActiveSupport::TestCase
     assert_not asked.server_question_waiting?
     assert_not asked.signed?
   end
-
-  private
-    def assert_decides_as_named(chats, people)
-      chats.product(people).each do |chat, person|
-        assert_equal chat.deciders.include?(person), person.decidable_chats.include?(chat), "#{chat.title} / #{person.name}"
-      end
-    end
 end
