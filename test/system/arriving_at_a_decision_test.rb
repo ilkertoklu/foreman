@@ -29,6 +29,7 @@ class ArrivingAtADecisionTest < ApplicationSystemTestCase
         .then(() => requestAnimationFrame(() => requestAnimationFrame(settled)))
     JS
     still = place_of_the_decision
+    stop_listening_to_broadcasts
 
     deliver @run.current_state_for(@amy)
     deliver Turbo::StreamsChannel.turbo_stream_action_tag(:append, target: "messages", template: %(<div class="message">One more line</div>))
@@ -93,6 +94,7 @@ class ArrivingAtADecisionTest < ApplicationSystemTestCase
     assert_arrived_at_the_decision
 
     scroll_the_chat_with_the_wheel by: 5000
+    stop_listening_to_broadcasts
     deliver Turbo::StreamsChannel.turbo_stream_action_tag(:append, target: "messages", template: %(<div class="message" id="late">One more line</div>))
 
     assert_eventually("The chat didn't follow the new message") { in_view?("#late") }

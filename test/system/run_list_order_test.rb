@@ -50,8 +50,7 @@ class RunListOrderTest < ApplicationSystemTestCase
     def visit_runs_off_the_stream
       visit agent_path(@agent)
       assert_selector "turbo-cable-stream-source[channel=AgentRunsChannel][connected]", visible: :all
-      page.execute_script("document.querySelectorAll('turbo-cable-stream-source').forEach(source => source.remove())")
-      assert_no_selector "turbo-cable-stream-source", visible: :all
+      stop_listening_to_broadcasts
     end
 
     def capture_run_broadcasts(&)

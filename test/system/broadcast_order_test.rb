@@ -9,8 +9,7 @@ class BroadcastOrderTest < ApplicationSystemTestCase
 
     visit chat_path(@chat)
     assert_selector ".message--user", text: "Summarize the quotes"
-    page.execute_script("document.querySelectorAll('turbo-cable-stream-source').forEach(source => source.remove())")
-    assert_no_selector "turbo-cable-stream-source", visible: :all
+    stop_listening_to_broadcasts
 
     stub_replies "3 quotes are open.", "The biggest is Atlas Grocers’."
     while_answering { @chat.queue "Which one is the biggest?", sender: @amy }
