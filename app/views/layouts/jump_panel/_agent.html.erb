@@ -3,7 +3,7 @@
 <div class="jump-panel__row" data-list-filter-target="item">
   <%= link_to agent, class: "jump-panel__item", id: dom_id(agent, :jump_panel), aria: { current: ("page" if current_page?(agent)) } do %>
     <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: jump_panel.waiting_on_you?(agent)), size: 16 %>
-    <span class="jump-panel__name" id="<%= dom_id(agent, :jump_panel_name) %>" data-list-filter-target="name"><%= agent.name %></span>
+    <span class="jump-panel__name" id="<%= dom_id(agent, :jump_panel_name) %>" data-agent-name="<%= agent.id %>" data-list-filter-target="name"><%= agent.name %></span>
     <% if credit.any? %><span class="jump-panel__credit"><%= safe_join credit, " · " %></span><% end %>
   <% end %>
   <div class="jump-panel__row-actions" data-controller="dropdown">

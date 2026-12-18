@@ -34,7 +34,7 @@ class Project < ApplicationRecord
       sent_at = SendOrder.now
 
       viewers.active.not_guest.includes(:account, :identity).find_each do |viewer|
-        Turbo::StreamsChannel.broadcast_stream_to [ viewer, :navigation_names ], content: viewer.navigation_names_stream(accounts: [], projects: [ self ], sent_at: sent_at)
+        Turbo::StreamsChannel.broadcast_stream_to [ viewer, :navigation_names ], content: viewer.navigation_names_stream(accounts: [], projects: [ self ], agents: [], sent_at: sent_at)
       end
     end
 end

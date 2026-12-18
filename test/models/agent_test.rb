@@ -590,6 +590,26 @@ class AgentTest < ActiveSupport::TestCase
     assert run.reload.waiting_for_approval?
   end
 
+  test "everyone who sees the agent gets its new name in their jump panel" do
+    @agent.update!(project: projects(:budget))
+
+    [ @amy, @mike ].each do |person|
+      streams = capture_turbo_stream_broadcasts([ person, :navigation_names ]) { @agent.update!(name: "Morning summary") }
+
+      assert_equal [ [ "[data-agent-name='#{@agent.id}']", "Morning summary" ] ], streams.map { [ it["targets"], it.at_css("template").inner_html ] }
+      assert streams.all? { it["data-sent-at"].to_i.positive? }
+
+      @agent.update!(name: "Daily summary")
+    end
+  end
+
+  test "an agent in no project is renamed only for its creator, and nothing is sent unless the name changed" do
+    assert_empty capture_turbo_stream_broadcasts([ @mike, :navigation_names ]) { @agent.update!(name: "Morning summary") }
+    assert_empty capture_turbo_stream_broadcasts([ users(:customer_acme), :navigation_names ]) { @agent.update!(name: "Evening summary") }
+    assert_empty capture_turbo_stream_broadcasts([ users(:zoe_globex), :navigation_names ]) { @agent.update!(name: "Night summary") }
+    assert_empty capture_turbo_stream_broadcasts([ @amy, :navigation_names ]) { @agent.update!(instructions: "Summarize the day") }
+  end
+
   private
     def connect_fake_tools_to_the_daily_summary
       @connection = connect_fake_tools(users(:amy_acme))

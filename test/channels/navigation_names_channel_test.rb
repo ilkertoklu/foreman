@@ -47,6 +47,18 @@ class NavigationNamesChannelTest < ActionCable::Channel::TestCase
     assert_select "turbo-stream:not([data-sent-at])", count: 0
   end
 
+  test "an agent renamed while the stream was away catches up too" do
+    stub_connection current_identity: identities(:amy)
+    subscribe signed_stream_name: @stream
+
+    shown = users(:amy_acme).navigation_names_version
+    Agent.where(id: agents(:daily_summary).id).update_all(name: "Morning summary")
+    perform :catch_up, shown: shown
+    assert_turbo_stream action: "update", targets: "[data-agent-name='#{agents(:daily_summary).id}']" do
+      assert_select "template", text: "Morning summary"
+    end
+  end
+
   test "nobody else does, nor the person once they've left, nor through another of their streams" do
     stub_connection current_identity: identities(:mike)
     subscribe signed_stream_name: @stream

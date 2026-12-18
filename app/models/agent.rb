@@ -46,6 +46,7 @@ class Agent < ApplicationRecord
 
   has_secure_token :token, length: 32
 
+  after_update_commit :show_the_new_name_in_navigation, if: :saved_change_to_name?
   after_destroy_commit -> { Chat::OrphanedRunsJob.perform_later }
 
   enum :trigger, %w[ manual schedule webhook email outlook teams watch ].index_by(&:itself), default: :manual, prefix: :triggered_by, validate: true
@@ -202,6 +203,14 @@ class Agent < ApplicationRecord
   end
 
   private
+    def show_the_new_name_in_navigation
+      sent_at = SendOrder.now
+
+      people_with_access.includes(:account, :identity).find_each do |reader|
+        Turbo::StreamsChannel.broadcast_stream_to [ reader, :navigation_names ], content: reader.navigation_names_stream(accounts: [], projects: [], agents: [ self ], sent_at: sent_at)
+      end
+    end
+
     def recipient_addresses
       recipients.to_s.split(", ")
     end

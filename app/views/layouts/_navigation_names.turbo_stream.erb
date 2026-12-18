@@ -1,4 +1,4 @@
-<%# locals: (viewer:, accounts:, projects:, sent_at:) -%>
+<%# locals: (viewer:, accounts:, projects:, agents:, sent_at:) -%>
 <% memberships = viewer.identity.memberships.index_by(&:account_id) %>
 <% accounts.each do |account| %>
   <% if (membership = memberships[account.id]) %>
@@ -11,4 +11,7 @@
 <% end %>
 <% projects.each do |project| %>
   <%= turbo_stream_action_tag :update, targets: "[data-project-name='#{project.id}']", template: h(project.name), data: { sent_at: sent_at } %>
+<% end %>
+<% agents.each do |agent| %>
+  <%= turbo_stream_action_tag :update, targets: "[data-agent-name='#{agent.id}']", template: h(agent.name), data: { sent_at: sent_at } %>
 <% end %>
