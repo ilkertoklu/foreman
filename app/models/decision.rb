@@ -250,7 +250,8 @@ class Decision
   end
 
   def snooze(by:)
-    Snooze.find_or_initialize_by(user: by, tool_call: tool_call).update!(snoozed_until: Snooze::DURATION.from_now)
+    returns_at = Snooze::DURATION.from_now
+    Snooze.create_or_find_by!(user: by, tool_call: tool_call) { it.snoozed_until = returns_at }.update!(snoozed_until: returns_at)
     self.class.broadcast_to(by)
   end
 

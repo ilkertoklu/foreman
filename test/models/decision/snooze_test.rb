@@ -30,6 +30,16 @@ class Decision::SnoozeTest < ActiveSupport::TestCase
     end
   end
 
+  test "a decision snoozed from two pages at once is snoozed once" do
+    decision = Decision::Queue.new(@user).first
+    snoozed_from_the_other_page = -> { Decision::Snooze.create!(user: @user, tool_call: decision.tool_call, snoozed_until: Decision::Snooze::DURATION.from_now) }
+
+    racing(snoozed_from_the_other_page) { decision.snooze(by: @user) }
+
+    assert_equal 1, Decision::Snooze.where(user: @user, tool_call: decision.tool_call).count
+    assert_not_equal decision, Decision::Queue.new(@user).first
+  end
+
   test "a snooze is the person's own" do
     Decision::Queue.new(@user).first.snooze(by: users(:zoe_globex))
 
