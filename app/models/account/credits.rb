@@ -33,10 +33,6 @@ module Account::Credits
     end
   end
 
-  def free_requests_today
-    usages.where(model: ChatModel.free_ids, operation: "chat", created_at: Time.current.all_day).count
-  end
-
   def charge_usage
     return unless Foreman.billing?
 
@@ -81,6 +77,10 @@ module Account::Credits
   end
 
   private
+    def free_requests_today
+      usages.where(model: ChatModel.free_ids, operation: "chat", created_at: Time.current.all_day).count
+    end
+
     def uncharged_usages
       usages.where(id: credit_charges.maximum(:usage_id).to_i.next..).order(:id)
     end

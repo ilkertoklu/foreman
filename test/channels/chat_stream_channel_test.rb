@@ -183,7 +183,7 @@ class ChatStreamChannelTest < ActionCable::Channel::TestCase
     member = accounts(:acme).users.create!(identity: Identity.create!(email_address: "former@acme.example"), name: "Former Member")
     captured = [ [ @chat, :messages ], [ @chat, :messages, member ], [ projects(:budget) ] ].map { Turbo::StreamsChannel.signed_stream_name(it) }
     member.deactivate
-    accounts(:acme).invite_guest(member.identity, to: projects(:budget))
+    accounts(:acme).invite_guests([ member.identity ], to: projects(:budget), by: users(:amy_acme))
     stub_connection current_identity: member.identity
 
     captured.each do |name|

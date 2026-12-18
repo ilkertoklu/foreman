@@ -8,7 +8,7 @@ class TeamsAgentQuestionsTest < ActionDispatch::IntegrationTest
     @agent = agents(:daily_summary)
     @agent.update!(project: projects(:budget))
     @place = accounts(:acme).create_teams_place!(tenant_id: "tenant-acme", name: "Acme Inc.", added_by: users(:amy_acme))
-    perform_enqueued_jobs { @place.ask_who_answers("John Smith") }
+    perform_enqueued_jobs { TeamsBot.receive TeamsBot::Activity.new(mention("Anyone here?", from: { id: "29:john", name: "John Smith" })) }
   end
 
   test "the owner who added Teams picks the agent with a button, or starts a new one that answers there" do

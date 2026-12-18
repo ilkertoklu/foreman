@@ -38,11 +38,6 @@ module Agent::Ownership
     creator == user || (project ? keepable_by?(user) : kept_by?(user))
   end
 
-  def people_with_access
-    people = account.users.active.not_guest
-    project ? people.where(id: creator_id).or(people.where(id: project.viewers.select(:id))) : people.where(id: creator_id)
-  end
-
   def run_followers
     readers = project ? keepable_people : keepable_people.where(id: keeperships.select(:user_id))
     account.users.active.where(id: creator_id).or(account.users.active.where(id: readers.select(:id)))
@@ -98,6 +93,11 @@ module Agent::Ownership
   end
 
   private
+    def people_with_access
+      people = account.users.active.not_guest
+      project ? people.where(id: creator_id).or(people.where(id: project.viewers.select(:id))) : people.where(id: creator_id)
+    end
+
     def keepable_people
       project ? account.members.merge(project.viewers) : account.members
     end

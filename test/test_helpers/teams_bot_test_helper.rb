@@ -46,6 +46,13 @@ module TeamsBotTestHelper
         "conversation" => { "id" => conversation, "tenantId" => "tenant-acme", "conversationType" => "personal" } }.merge(extra.deep_stringify_keys)
     end
 
+    def mention(text, conversation: "19:general@thread.tacv2;messageid=1", **extra)
+      teams_activity("<at>Foreman</at> #{text}", conversation: conversation, from: nil,
+        entities: [ { type: "mention", text: "<at>Foreman</at>", mentioned: { id: "28:foreman" } } ],
+        channelData: { channel: { id: conversation.split(";").first } }, **extra).deep_merge(
+        "conversation" => { "conversationType" => "channel" }, "from" => extra[:from]&.deep_stringify_keys || { "id" => "29:alex", "name" => "Alex Carter" })
+    end
+
     def teams_texts
       @teams_messages.select { it["type"] == "message" }.map { it["text"] }
     end

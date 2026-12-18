@@ -27,10 +27,6 @@ class TeamsPlace < ApplicationRecord
     end
   end
 
-  def agent_for(channel_id)
-    channels.find_by(channel_id: channel_id)&.agent || agent
-  end
-
   def shared_agents
     account.agents.where.not(project_id: nil).alphabetically
   end
@@ -44,6 +40,10 @@ class TeamsPlace < ApplicationRecord
   end
 
   private
+    def agent_for(channel_id)
+      channels.find_by(channel_id: channel_id)&.agent || agent
+    end
+
     def answers?(activity)
       answers_other_companies? || TeamsBot.tenant_of(activity.sender_account_id, service_url: activity.service_url, conversation_id: activity.conversation_id) == tenant_id
     rescue TeamsBot::Error

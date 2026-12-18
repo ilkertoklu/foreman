@@ -105,17 +105,17 @@ class TeamsPlaceTest < ActiveSupport::TestCase
   test "the owner who added the app decides who answers, or the longest-standing owner once they can't" do
     amy, mike = users(:amy_acme), users(:mike_acme)
     mike.owner!
-    @place.update_column :added_by_id, mike.id
-    assert_equal mike, @place.deciding_owner
+    @place.update_columns agent_id: nil, added_by_id: mike.id
+    assert_equal mike, owner_asked_who_answers
 
     mike.update!(deactivated_at: Time.current)
-    assert_equal amy, @place.deciding_owner
+    assert_equal amy, owner_asked_who_answers
 
     @place.update_column :added_by_id, users(:zoe_globex).id
-    assert_equal amy, @place.deciding_owner
+    assert_equal amy, owner_asked_who_answers
 
     amy.member!
-    assert_nil @place.deciding_owner
+    assert_nil owner_asked_who_answers
   end
 
   test "picking an agent in Decisions makes it answer there, without asking the model" do
@@ -168,10 +168,9 @@ class TeamsPlaceTest < ActiveSupport::TestCase
       TeamsBot.receive TeamsBot::Activity.new(activity)
     end
 
-    def mention(text, conversation: "19:general@thread.tacv2;messageid=1", **extra)
-      teams_activity("<at>Foreman</at> #{text}", conversation: conversation, from: nil,
-        entities: [ { type: "mention", text: "<at>Foreman</at>", mentioned: { id: "28:foreman" } } ],
-        channelData: { channel: { id: conversation.split(";").first } }, **extra).deep_merge(
-        "conversation" => { "conversationType" => "channel" }, "from" => extra[:from]&.deep_stringify_keys || { "id" => "29:alex", "name" => "Alex Carter" })
+    def owner_asked_who_answers
+      @place.update_column :question_id, nil
+      receive mention("Anyone here?", id: SecureRandom.uuid)
+      @place.reload.question&.creator
     end
 end

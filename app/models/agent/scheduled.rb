@@ -64,11 +64,11 @@ module Agent::Scheduled
     timetable.times
   end
 
-  def timetable
-    Agent::Timetable.new(frequency:, interval_minutes:, day_of_week:, day_of_month:, time_of_day:)
-  end
-
   private
+    def timetable
+      Agent::Timetable.new(frequency:, interval_minutes:, day_of_week:, day_of_month:, time_of_day:)
+    end
+
     def times_are_valid
       if times.empty? || times.any? { !it.match?(TIME) }
         errors.add :time_of_day, "must be in HH:MM format, for example 09:00 or 09:00, 14:30"

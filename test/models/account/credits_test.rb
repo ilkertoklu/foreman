@@ -162,7 +162,7 @@ class Account::CreditsTest < ActiveSupport::TestCase
 
     assert chat.reload.idle?
     assert_equal 0, @account.credit_charges.sole.amount
-    assert_equal 1, @account.free_requests_today
+    assert_one_free_request_used
   end
 
   test "deleting a chat neither skips its uncharged calls nor gives back free requests" do
@@ -173,14 +173,12 @@ class Account::CreditsTest < ActiveSupport::TestCase
     assert_no_difference -> { usages.count } do
       chat.destroy!
     end
-    assert_equal 1, @account.free_requests_today
+    assert_one_free_request_used
   end
 
   test "a free model past its daily limit says so, without telling owners credits ran out" do
     Rails.configuration.x.chat_models = [ { id: "fake-model", provider: "fake", name: "Sample Model", free: true } ]
-    Plan::FREE_REQUESTS_PER_DAY.times do
-      RubyLLM::ActiveRecord::Usage.create!(owner: @account, model: "fake-model", provider: "fake", operation: "chat", status: "succeeded")
-    end
+    use_free_requests Plan::FREE_REQUESTS_PER_DAY
 
     chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
     assert_no_enqueued_emails { respond(chat) }
@@ -224,9 +222,7 @@ class Account::CreditsTest < ActiveSupport::TestCase
 
   test "without billing, free models have no daily limit" do
     Rails.configuration.x.chat_models = [ { id: "fake-model", provider: "fake", name: "Sample Model", free: true } ]
-    Plan::FREE_REQUESTS_PER_DAY.times do
-      RubyLLM::ActiveRecord::Usage.create!(owner: @account, model: "fake-model", provider: "fake", operation: "chat", status: "succeeded")
-    end
+    use_free_requests Plan::FREE_REQUESTS_PER_DAY
     chat = @user.chats.start("Hello", model: ChatModel.default_for(@user))
 
     without_billing { respond(chat) }
@@ -245,4 +241,17 @@ class Account::CreditsTest < ActiveSupport::TestCase
       end
     end
   end
+
+  private
+    def use_free_requests(count)
+      count.times { RubyLLM::ActiveRecord::Usage.create!(owner: @account, model: "fake-model", provider: "fake", operation: "chat", status: "succeeded") }
+    end
+
+    def assert_one_free_request_used
+      free_model = ChatModel.default_for(@user)
+      use_free_requests Plan::FREE_REQUESTS_PER_DAY - 2
+      assert @account.can_spend?(free_model), "More than one free request was used"
+      use_free_requests 1
+      assert_not @account.can_spend?(free_model), "No free request was used"
+    end
 end

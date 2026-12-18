@@ -53,11 +53,11 @@ module Agent::Watching
     end
   end
 
-  def watched_tool
-    watch_connection.tool_named(watch_tool)
-  end
-
   private
+    def watched_tool
+      watch_connection.tool_named(watch_tool)
+    end
+
     def watch_is_complete
       if triggered_by_outlook? || triggered_by_teams?
         errors.add :trigger, "needs Microsoft 365 connected first on the Connections page" unless microsoft_connection

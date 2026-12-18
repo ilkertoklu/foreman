@@ -21,20 +21,12 @@ module Agent::Polling
     Agent::PollJob.perform_later(self) if claim_poll
   end
 
-  def claim_poll
-    self.class.where(id: id, next_run_at: next_run_at).update_all(next_run_at: LONGEST_POLL.from_now) == 1
-  end
-
   def hold_poll_until(time)
     update_column :next_run_at, time + LONGEST_POLL if polling?
   end
 
   def schedule_next_poll
     update_column :next_run_at, (triggered_by_watch? ? TOOL_POLL_INTERVAL : POLL_INTERVAL).from_now if polling?
-  end
-
-  def polling?
-    watching? && !paused?
   end
 
   def poll
@@ -45,6 +37,14 @@ module Agent::Polling
   end
 
   private
+    def claim_poll
+      self.class.where(id: id, next_run_at: next_run_at).update_all(next_run_at: LONGEST_POLL.from_now) == 1
+    end
+
+    def polling?
+      watching? && !paused?
+    end
+
     def poll_microsoft
       return if running?
 

@@ -175,9 +175,7 @@ class Chat::FilesTest < ActiveSupport::TestCase
     chat = @user.chats.start("Calculate", model: ChatModel.default_for(@user))
     stub_replies run_code("print(1)"), "1."
 
-    assert_no_difference -> { @user.account.free_requests_today } do
-      respond(chat)
-    end
+    respond(chat)
 
     usage = chat.ruby_llm_usages.find_by!(provider: "sandbox")
     assert_equal [ "code_execution", "CodeSandbox", "succeeded", @user.account ], [ usage.operation, usage.model, usage.status, usage.owner ]

@@ -9,7 +9,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "an invited guest is let into the project and named from their address" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
 
     assert guest.guest?
     assert_equal "Dana Scott", guest.name
@@ -18,7 +18,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "the account's guests can be chosen for a project and let out of it" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
     @project.seat([])
     assert_includes @project.people_to_choose_from, guest
     assert_not @project.reload.seated?(guest)
@@ -29,12 +29,12 @@ class Account::GuestsTest < ActiveSupport::TestCase
 
   test "a guest takes no seat" do
     assert_no_difference -> { @account.seats } do
-      @account.invite_guest(@identity, to: @project)
+      invite_guest
     end
   end
 
   test "inviting a member as a guest leaves them a member" do
-    assert_nil @account.invite_guest(identities(:mike), to: @project)
+    assert_nil invite_guest(identities(:mike))
     assert users(:mike_acme).reload.member?
   end
 
@@ -49,7 +49,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "a guest sees only the conversations in their projects that are shown to guests" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
     amy = users(:amy_acme)
     shown = amy.chats.start("Budget", model: ChatModel.default_for(amy), project: @project).tap(&:show_to_guests)
     amy.chats.start("Internal matter", model: ChatModel.default_for(amy), project: @project)
@@ -82,7 +82,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "a join link never makes or promotes a guest" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
 
     assert_raises(ActiveRecord::RecordNotFound) { @account.join(@identity, name: "Dana") }
 
@@ -92,7 +92,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "a removed guest loses the projects they were let into" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
     guest.deactivate
 
     assert_not_includes @project.reload.guests, guest
@@ -100,7 +100,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "an owner can make a guest a member, who then sees projects as members do" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
 
     assert_difference -> { @account.seats }, +1 do
       guest.become_member
@@ -110,7 +110,7 @@ class Account::GuestsTest < ActiveSupport::TestCase
   end
 
   test "a guest never looks after an agent" do
-    guest = @account.invite_guest(@identity, to: @project)
+    guest = invite_guest
     agent = agents(:daily_summary)
 
     assert_not agent.keepable_by?(guest)
@@ -125,9 +125,15 @@ class Account::GuestsTest < ActiveSupport::TestCase
     agent.keep_by([ mike ])
     mike.update_column :deactivated_at, Time.current
 
-    @account.invite_guest(identities(:mike), to: @project)
+    invite_guest identities(:mike)
 
     assert mike.reload.guest?
     assert_equal [ agent.creator ], agent.reload.keepers
   end
+
+  private
+    def invite_guest(identity = @identity)
+      @account.invite_guests([ identity ], to: @project, by: users(:amy_acme))
+      @account.guests.find_by(identity: identity)
+    end
 end

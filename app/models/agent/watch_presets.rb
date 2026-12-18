@@ -62,30 +62,30 @@ module Agent::WatchPresets
     creator.available_connections.find_by(integration_key: WATCH_PRESETS.dig(preset, :integration)) if preset.present?
   end
 
-  def watch_preset_shortfalls
-    preset = WATCH_PRESETS.fetch(watch_preset)
-    missing_inputs = preset[:inputs].select { |key, input| input[:required] && watch_preset_input(key).blank? }.values
-
-    [ ("needs #{Integration.find(preset[:integration]).name} connected first on the Connections page" if watch_connection_id.blank?),
-      *missing_inputs.map { "needs “#{it[:label]}” filled in" },
-      ("needs a folder link it can recognize" if watches_drive_folder? && watch_preset_input("drive_folder").present? && drive_folder_id.nil?),
-      ("needs the project path in group/project form" if watches_merge_requests? && watch_preset_input("gitlab_project").present? && gitlab_project.nil?) ].compact
-  end
-
-  def fit_watch_arguments_to(tool)
-    inputs = watch_connection.tool_inputs(tool)
-    self.watch_arguments = watch_arguments.slice(*inputs) if inputs.any?
-  end
-
-  def aims_at_watched_branch?(text)
-    branch = watch_preset_input("gitlab_target_branch") if watches_merge_requests?
-    return true if branch.blank?
-
-    merge_request = JSON.parse(text) rescue nil
-    merge_request.is_a?(Hash) ? merge_request.values_at("targetBranch", "target_branch").include?(branch) : text.include?(branch)
-  end
-
   private
+    def watch_preset_shortfalls
+      preset = WATCH_PRESETS.fetch(watch_preset)
+      missing_inputs = preset[:inputs].select { |key, input| input[:required] && watch_preset_input(key).blank? }.values
+
+      [ ("needs #{Integration.find(preset[:integration]).name} connected first on the Connections page" if watch_connection_id.blank?),
+        *missing_inputs.map { "needs “#{it[:label]}” filled in" },
+        ("needs a folder link it can recognize" if watches_drive_folder? && watch_preset_input("drive_folder").present? && drive_folder_id.nil?),
+        ("needs the project path in group/project form" if watches_merge_requests? && watch_preset_input("gitlab_project").present? && gitlab_project.nil?) ].compact
+    end
+
+    def fit_watch_arguments_to(tool)
+      inputs = watch_connection.tool_inputs(tool)
+      self.watch_arguments = watch_arguments.slice(*inputs) if inputs.any?
+    end
+
+    def aims_at_watched_branch?(text)
+      branch = watch_preset_input("gitlab_target_branch") if watches_merge_requests?
+      return true if branch.blank?
+
+      merge_request = JSON.parse(text) rescue nil
+      merge_request.is_a?(Hash) ? merge_request.values_at("targetBranch", "target_branch").include?(branch) : text.include?(branch)
+    end
+
     def watches_merge_requests?
       triggered_by_watch? && watch_preset == "gitlab_mr"
     end

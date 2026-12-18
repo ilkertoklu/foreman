@@ -135,23 +135,23 @@ module Agent::Face::Drawing
       %(<svg xmlns="http://www.w3.org/2000/svg">#{symbols.compact.join}</svg>\n)
     end
 
-    def grid(frame, wide:)
-      cells = Array.new(HEIGHT) { Array.new(wide ? WIDE : WIDTH, false) }
-      hop = frame.fetch(:hop, 0)
-      eyes_top, eyes = EYES.fetch(frame.fetch(:eyes, :open))
-
-      (BOX[:top]..BOX[:bottom]).each do |y|
-        (BOX[:left]..BOX[:right]).each { |x| cells[y - hop][x] = true unless [ BOX[:top], BOX[:bottom] ].include?(y) && [ BOX[:left], BOX[:right] ].include?(x) }
-      end
-      each_cell(eyes, 0, eyes_top - hop) { |x, y| cells[y][x] = false }
-      each_cell(frame[:prop][2], frame[:prop][0], frame[:prop][1]) { |x, y| cells[y][x] = true } if wide && frame[:prop]
-      cells
-    end
-
     private
       def symbol(id, frame, wide:)
         cells = grid(frame, wide: wide)
         %(<symbol id="#{id}" viewBox="0 0 #{cells.first.size} #{HEIGHT}"><path d="#{path(cells)}"/></symbol>)
+      end
+
+      def grid(frame, wide:)
+        cells = Array.new(HEIGHT) { Array.new(wide ? WIDE : WIDTH, false) }
+        hop = frame.fetch(:hop, 0)
+        eyes_top, eyes = EYES.fetch(frame.fetch(:eyes, :open))
+
+        (BOX[:top]..BOX[:bottom]).each do |y|
+          (BOX[:left]..BOX[:right]).each { |x| cells[y - hop][x] = true unless [ BOX[:top], BOX[:bottom] ].include?(y) && [ BOX[:left], BOX[:right] ].include?(x) }
+        end
+        each_cell(eyes, 0, eyes_top - hop) { |x, y| cells[y][x] = false }
+        each_cell(frame[:prop][2], frame[:prop][0], frame[:prop][1]) { |x, y| cells[y][x] = true } if wide && frame[:prop]
+        cells
       end
 
       def each_cell(rows, left, top)

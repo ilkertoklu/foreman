@@ -23,7 +23,6 @@ class Account::TeamsPlaces::ChannelsControllerTest < ActionDispatch::Integration
     assert_redirected_to account_apps_path(anchor: "teams")
     channel = @place.channels.sole
     assert_equal [ "19:d@thread.tacv2", "Support › General", @agent ], [ channel.channel_id, channel.name, channel.agent ]
-    assert_equal @agent, @place.agent_for("19:d@thread.tacv2")
 
     get account_apps_path
     assert_select "#teams_channels .settings__row", /Support › General.*#{@agent.name}/m

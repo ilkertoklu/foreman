@@ -153,6 +153,8 @@ class GuestManagementTest < ActionDispatch::IntegrationTest
 
   private
     def invite_guest(address = "dana@customer.example")
-      accounts(:acme).invite_guest(Identity.create!(email_address: address), to: projects(:budget))
+      identity = Identity.create!(email_address: address)
+      accounts(:acme).invite_guests([ identity ], to: projects(:budget), by: users(:amy_acme))
+      accounts(:acme).guests.find_by!(identity: identity)
     end
 end
