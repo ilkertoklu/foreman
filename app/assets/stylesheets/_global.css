@@ -78,13 +78,13 @@
   --foreground: light-dark(#29353c, #e1e5e8);
   --card: light-dark(#fff, #1b2930);
   --primary: #2377d2;
-  --primary-hover: light-dark(oklch(from var(--primary) calc(l - 0.06) c h), oklch(from var(--primary) calc(l + 0.06) c h));
+  --primary-hover: oklch(from var(--primary) calc(l - 0.06) c h);
   --primary-foreground: #fff;
   --secondary: light-dark(color-mix(in srgb, var(--background), var(--foreground) 4.6%), #131f25);
   --muted-foreground: light-dark(#566067, #a7b0b5);
   --accent: light-dark(color-mix(in srgb, var(--background), var(--foreground) 3.4%), #22313a);
   --destructive: var(--hue-orange-text);
-  --destructive-solid: light-dark(var(--destructive), var(--hue-orange));
+  --destructive-solid: light-dark(var(--destructive), oklch(from var(--hue-orange) 0.55 c h));
   --destructive-fill: light-dark(
     color-mix(in oklab, var(--destructive) 10%, transparent),
     color-mix(in oklab, var(--destructive) 20%, transparent)

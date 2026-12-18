@@ -1,7 +1,7 @@
 @layer components {
   .btn {
     --btn-bg: var(--primary);
-    --btn-bg-hover: light-dark(oklch(from var(--btn-bg) calc(l - 0.06) c h), oklch(from var(--btn-bg) calc(l + 0.06) c h));
+    --btn-bg-hover: oklch(from var(--btn-bg) calc(l - 0.06) c h);
     --btn-fg: var(--primary-foreground);
     --btn-fg-hover: var(--btn-fg);
     --btn-border: var(--btn-bg);
