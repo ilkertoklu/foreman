@@ -1,0 +1,94 @@
+require "test_helper"
+
+class TeamsPlace::AskingTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper, TeamsBotTestHelper
+
+  setup do
+    @agent = agents(:daily_summary)
+    @agent.update!(project: projects(:budget))
+    @place = accounts(:acme).create_teams_place!(tenant_id: "tenant-acme", name: "Acme", agent: @agent, added_by: users(:amy_acme))
+  end
+
+  test "with no agent, the asker hears so at most once a day, and the owner is asked once which agent answers" do
+    @place.update!(agent: nil)
+
+    perform_enqueued_jobs do
+      receive mention("Anyone here?")
+      receive mention("Still nobody?", id: "activity-2")
+      receive mention("I have a question too", from: { id: "29:zoe", name: "Zoe" }, id: "activity-3")
+    end
+
+    assert_equal 2, teams_texts.count { it.start_with?("There’s no agent here yet.") }
+    assert_match "(http://example.com/1000001/account/apps#teams)", teams_texts.first
+    decision = Decision::Queue.new(users(:amy_acme)).sole
+    assert_equal :question, decision.kind
+    assert_equal "Which agent should answer in Teams?", decision.summary
+    assert_equal "Teams · Acme", decision.source_name
+    assert_empty Decision::Queue.new(users(:mike_acme)).to_a
+
+    travel 1.day + 1.minute do
+      perform_enqueued_jobs { receive mention("Nobody tomorrow either?", id: "activity-4") }
+    end
+    assert_equal 3, teams_texts.count { it.start_with?("There’s no agent here yet.") }
+    assert_equal 1, Decision::Queue.new(users(:amy_acme)).size
+  end
+
+  test "the owner who added the app decides who answers, or the longest-standing owner once they can't" do
+    amy, mike = users(:amy_acme), users(:mike_acme)
+    mike.owner!
+    @place.update_columns agent_id: nil, added_by_id: mike.id
+    assert_equal mike, owner_asked_who_answers
+
+    mike.update!(deactivated_at: Time.current)
+    assert_equal amy, owner_asked_who_answers
+
+    @place.update_column :added_by_id, users(:zoe_globex).id
+    assert_equal amy, owner_asked_who_answers
+
+    amy.member!
+    assert_nil owner_asked_who_answers
+  end
+
+  test "picking an agent in Decisions makes it answer there, without asking the model" do
+    @place.update!(agent: nil)
+    perform_enqueued_jobs { receive mention("Anyone here?") }
+    chat = @place.reload.question
+    call = chat.undecided_tool_calls.sole
+    question = Chat::ServerQuestion.new(call, chat: chat)
+    assert_equal({ @agent.id.to_s => @agent.name, "new" => "New agent" }, question.choices)
+
+    perform_enqueued_jobs { question.answer({ "answer" => @agent.id.to_s }, question_id: question.question.id, by: users(:amy_acme)) }
+
+    assert_equal @agent, @place.reload.agent
+    assert chat.reload.idle?
+    assert_match @agent.name, call.reload.result.content
+    assert_empty Decision::Queue.new(users(:amy_acme)).to_a
+  end
+
+  test "an agent picked anywhere else answers the waiting question too" do
+    @place.update!(agent: nil)
+    perform_enqueued_jobs { receive mention("Anyone here?") }
+
+    newcomer = users(:amy_acme).agents.create!(name: "Teams answerer", instructions: "Answer questions.", project: projects(:budget))
+    perform_enqueued_jobs { assert @place.reload.answer_with(newcomer) }
+
+    assert_empty Decision::Queue.new(users(:amy_acme)).to_a
+    assert_equal newcomer, @place.reload.agent
+  end
+
+  test "only an agent shared in a project can answer" do
+    assert_not @place.answer_with(agents(:invoices))
+    assert @place.errors.key?(:agent)
+  end
+
+  private
+    def receive(activity)
+      TeamsBot.receive TeamsBot::Activity.new(activity)
+    end
+
+    def owner_asked_who_answers
+      @place.update_column :question_id, nil
+      receive mention("Anyone here?", id: SecureRandom.uuid)
+      @place.reload.question&.creator
+    end
+end
