@@ -39,6 +39,19 @@ class ArrivingAtADecisionTest < ApplicationSystemTestCase
     assert_selector "details.tool-call[open]", count: 2
   end
 
+  test "a card already on the page holds still, and one a stream brings drifts in" do
+    visit chat_path(@run)
+    assert_equal 0, find("##{dom_id(@decision)}").evaluate_script("this.getAnimations().length")
+    stop_listening_to_broadcasts
+
+    page.execute_script "document.getElementById(arguments[0]).remove()", dom_id(@decision)
+    deliver @run.current_state_for(@amy)
+
+    assert_selector "##{dom_id(@decision)}.approval--arriving"
+    assert_equal "approval-drift-in", find("##{dom_id(@decision)}").evaluate_script("this.getAnimations()[0].animationName")
+    assert_selector "##{dom_id(@next_decision)}:not(.approval--arriving)"
+  end
+
   test "on a phone, Open chat on the card opens the chat at the decision too" do
     page.current_window.resize_to(390, 844)
     visit decisions_path(selected: @decision.id)
