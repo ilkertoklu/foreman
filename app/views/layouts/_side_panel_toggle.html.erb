@@ -3,5 +3,5 @@
 <%= tag.button type: "button", class: class_names("side-panel-toggle btn btn--ghost btn--sm", "btn--icon": !text, "side-panel-toggle--worded": text), popovertarget: panel,
       aria: { controls: panel, expanded: open, label: label, keyshortcuts: shortcut }, title: [ label, ("(#{shortcut})" if shortcut) ].compact.join(" "),
       data: { controller: "side-panel-toggle", side_panel_toggle_side_panel_outlet: "##{panel}", action: "side-panel-toggle#toggle side-panel:changed@document->side-panel-toggle#reflect" } do %>
-  <%= icon :panel_right %><% if text %><span class="side-panel-toggle__text"><%= text %></span><% end %>
+  <%= icon :panel_right_dashed %><% if text %><span class="side-panel-toggle__text"><%= text %></span><% end %>
 <% end %>
