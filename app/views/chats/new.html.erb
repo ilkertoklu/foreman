@@ -1,7 +1,9 @@
 <% content_for :title, "New chat · #{Current.account.name}" %>
 <% turbo_exempts_page_from_preview %>
+<%= turbo_stream_from Current.user, :decision_queue, channel: DecisionStreamChannel, data: { controller: "stream-catch-up", stream_catch_up_shown_value: @decisions.version } %>
 
-<main id="main" class="home" data-controller="suggestions" data-suggestions-agent-request-value="<%= agent_request %>">
+<main id="main" class="home" data-controller="suggestions refresh-after-draft" data-suggestions-agent-request-value="<%= agent_request %>"
+      data-action="turbo:before-visit@document->refresh-after-draft#holdRefresh input->refresh-after-draft#catchUp">
 <%= render layout: "connections/picker", locals: { return_to: new_chat_path } do %>
   <div class="chat-start home__start">
     <header class="chat-start__opening">

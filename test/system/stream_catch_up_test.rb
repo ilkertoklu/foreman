@@ -54,6 +54,40 @@ class StreamCatchUpTest < ApplicationSystemTestCase
     assert_selector ".decisions-queue__view[aria-current=page]", text: /Now\s+5/
   end
 
+  test "the home page catches up on a decision asked while its stream was away" do
+    sign_in_with_decisions_waiting
+
+    visit new_chat_path
+    assert_selector "#home_waiting", text: "3 decisions waiting for you"
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Open another ticket", body: "Note"), "OK."
+    away_from(queue_stream) { respond agents(:weekly_report).run_later }
+
+    assert_selector "#home_waiting", text: "4 decisions waiting for you"
+  end
+
+  test "a draft on the home page holds off a decision arriving until it is cleared" do
+    sign_in_with_decisions_waiting
+    visit new_chat_path
+    assert_selector "#{queue_stream}[connected]", visible: :all
+
+    find(".composer__input").fill_in with: "A note for tomorrow’s meeting"
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-visit", event => {
+        if (event.defaultPrevented) document.documentElement.dataset.refreshHeld = ""
+      })
+    JS
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Open another ticket", body: "Note"), "OK."
+    respond agents(:weekly_report).run_later
+    deliver Turbo::StreamsChannel.turbo_stream_refresh_tag
+
+    assert_selector "html[data-refresh-held]", visible: :all
+    assert_field with: "A note for tomorrow’s meeting"
+    assert_selector "#home_waiting", text: "3 decisions waiting for you"
+
+    find(".composer__input").fill_in with: ""
+    assert_selector "#home_waiting", text: "4 decisions waiting for you"
+  end
+
   test "an agent's run list catches up on a run that started while its stream was away" do
     agent = agents(:daily_summary)
 
