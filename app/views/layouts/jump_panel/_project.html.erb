@@ -19,8 +19,8 @@
         <%= link_to "Settings", edit_project_path(project), class: "jump-panel__action", aria: { describedby: dom_id(project, :jump_panel_name) } %>
       <% end %>
       <button type="button" class="jump-panel__action jump-panel__toggle" aria-expanded="<%= open %>" aria-controls="<%= dom_id(project, :jump_panel_rows) %>" aria-describedby="<%= dom_id(project, :jump_panel_name) %>"
-        data-disclosure-target="button" data-action="disclosure#toggle jump-panel#rememberProject" data-jump-panel-project-param="<%= project.id %>">
-        <span class="jump-panel__when-open">Hide</span><span class="jump-panel__when-closed">Show</span>
+        aria-keyshortcuts="ArrowRight ArrowLeft" data-disclosure-target="button" data-action="disclosure#toggle jump-panel#rememberProject" data-jump-panel-project-param="<%= project.id %>">
+        <span class="jump-panel__when-open" title="<%= shortcut_title "Hide", "←" %>">Hide</span><span class="jump-panel__when-closed" title="<%= shortcut_title "Show", "→" %>">Show</span>
       </button>
     </div>
   </div>

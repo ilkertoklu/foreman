@@ -20,7 +20,11 @@ module KeyboardShortcutsHelper
   end
 
   def shortcut_title(label, keys)
-    "#{label} (#{Array(keys).map { key_name(it) }.join(" ")})"
+    "#{label} (#{shortcut_text(keys)})"
+  end
+
+  def shortcut_text(keys)
+    Array(keys).map { key_name(it) }.join(" ")
   end
 
   private

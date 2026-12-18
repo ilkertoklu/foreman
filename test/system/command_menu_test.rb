@@ -15,8 +15,9 @@ class CommandMenuTest < ApplicationSystemTestCase
       assert_equal "composer_command_list_0", find(REPLY_BOX)["aria-activedescendant"]
       assert_equal "composer_command_list", find(REPLY_BOX)["aria-controls"]
       assert_selector "#composer_command_list_0[role=option][aria-selected=true]", text: "Attach files"
-      assert_commands "Attach files", "What can Foreman do?", "Dictate", "New agent", "Changes: Ask first", "Changes: Allow edits Current",
+      assert_commands "Attach files", "What can Foreman do?", "Dictate", "New agent #{option_key} A", "Changes: Ask first", "Changes: Allow edits Current",
         "Model: Sample Model Current", "Model: Sample Thinker"
+      assert_selector "#composer_commands [role=option][aria-keyshortcuts='Alt+A']", text: "New agent"
       assert_status "Attach files, 1 of 8."
 
       find(REPLY_BOX).send_keys("mod")
@@ -205,6 +206,10 @@ class CommandMenuTest < ApplicationSystemTestCase
 
     def assert_commands(*expected)
       assert_equal expected, all("#composer_commands [role=option]", count: expected.size).map { it.text.squish }
+    end
+
+    def option_key
+      page.evaluate_script("navigator.userAgent").match?(KeyboardShortcutsHelper::APPLE_DEVICES) ? "⌥" : "Alt"
     end
 
     def highlighted_command_in_view?

@@ -16,7 +16,8 @@
 
 <div hidden>
   <% if starting && !current_page?(agents_recipes_path) %>
-    <%= link_to agents_recipes_path, data: { command_menu_target: "command", label: "New agent", words: "agent automation schedule recipe routine repeat daily" } do %>
+    <%= link_to agents_recipes_path, aria: { keyshortcuts: "Alt+A" },
+          data: { command_menu_target: "command", label: "New agent", shortcut: shortcut_text(%w[ ⌥ A ]), words: "agent automation schedule recipe routine repeat daily" } do %>
       <%= render "agents/face", size: 16 %>
     <% end %>
   <% end %>

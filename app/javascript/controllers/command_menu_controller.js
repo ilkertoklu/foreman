@@ -141,10 +141,10 @@ export default class extends Controller {
 
   get #offered() {
     const commands = this.commandTargets.filter(available).map(element => {
-      const { label, onLabel = label, onHint = "", words = "" } = element.dataset
+      const { label, onLabel = label, onHint = "", shortcut = "", words = "" } = element.dataset
       const on = isOn(element)
       const shownLabel = on ? onLabel : label
-      return { element, label: shownLabel, hint: on ? onHint : "", choice: isChoice(element), searchable: searchable(`${shownLabel} ${words}`) }
+      return { element, label: shownLabel, hint: on ? onHint : shortcut, choice: isChoice(element), searchable: searchable(`${shownLabel} ${words}`) }
     })
     return [ ...commands.filter(command => !command.choice), ...commands.filter(command => command.choice) ]
   }
@@ -159,6 +159,7 @@ export default class extends Controller {
     if (icon) option.querySelector(".composer__command-icon").append(icon.cloneNode(true))
     option.querySelector(".composer__command-label").textContent = command.label
     option.querySelector(".composer__command-hint").textContent = command.hint
+    if (command.element.ariaKeyShortcuts) option.ariaKeyShortcuts = command.element.ariaKeyShortcuts
     return option
   }
 }
