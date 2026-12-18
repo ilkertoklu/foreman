@@ -16,7 +16,7 @@ module Chat::Approvals
   end
 
   def deciders
-    agent && (run? || borrowed_agent?) ? agent.deciders : User.where(id: creator_id)
+    @deciders ||= (agent && (run? || borrowed_agent?) ? agent.deciders : User.where(id: creator_id)).to_a
   end
 
   def awaiting_decision_on?(tool_call)

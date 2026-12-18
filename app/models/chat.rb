@@ -32,7 +32,7 @@ class Chat < ApplicationRecord
 
   after_destroy_commit :restore_agents_last_run, if: -> { run? && agent_id }
   before_destroy :find_deciders_while_their_calls_remain, if: :waiting_for_approval?, unless: :destroyed_by_association, prepend: true
-  after_destroy_commit :tell_deciders_nothing_waits, if: -> { @deciders }
+  after_destroy_commit :tell_deciders_nothing_waits, if: -> { @deciders_to_tell }
 
   scope :recent, -> { order(updated_at: :desc) }
   scope :runs, -> { where.not(trigger: nil) }
@@ -164,11 +164,11 @@ class Chat < ApplicationRecord
     end
 
     def find_deciders_while_their_calls_remain
-      @deciders = deciders.to_a
+      @deciders_to_tell = deciders
     end
 
     def tell_deciders_nothing_waits
-      @deciders.each { Decision.broadcast_to(it) }
+      @deciders_to_tell.each { Decision.broadcast_to(it) }
     end
 
     def restore_agents_last_run

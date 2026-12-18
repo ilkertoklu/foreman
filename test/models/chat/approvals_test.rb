@@ -8,6 +8,13 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     @chat = chats(:ticket_request)
   end
 
+  test "every card of a chat asks who decides in it once" do
+    run, keeper = chats(:support_tickets_run), users(:dana_globex)
+
+    assert_equal [ keeper ], run.deciders
+    assert_no_queries { [ run.deciders, keeper.decides_in?(run) ] }
+  end
+
   test "a change waits for approval and doesn't run" do
     chat = start_asking_first
     stub_replies tool_call(:fake_tools_create_ticket, title: "Invoice PDF won’t open", body: "Atlas Grocers"), "OK."
