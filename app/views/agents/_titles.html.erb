@@ -1,0 +1,21 @@
+<%# locals: (agent:, waiting_on_you:, runs_shown:) -%>
+<div class="sheet__titles" id="<%= dom_id(agent, :titles) %>">
+  <h1 class="sheet__title agent-sheet__title" id="agent_title">
+    <%= render "agents/face", state: Agent::Face.of_agent(agent, waiting_on_you: waiting_on_you), size: 32, prop: true %>
+    <span data-agent-name="<%= agent.id %>"><%= agent.name_in_database %></span>
+  </h1>
+  <p class="agent-sheet__state">
+    <% if waiting_on_you %>
+      <%= link_to decisions_path, class: "agent-sheet__waiting" do %><mark class="mark">Waiting for your decision</mark><% end %>
+    <% end %>
+    <% if (last_run = agent.last_run)&.failed? %>
+      <span>
+        <span class="agent-sheet__failed" id="agent_failed">Its last run failed <%= time_ago(last_run.created_at) %>.</span>
+        <%= link_to "See why", agent_path(agent, anchor: dom_id(last_run)), class: "link", aria: { describedby: "agent_failed" } if runs_shown %>
+      </span>
+    <% end %>
+    <% if (state = agent_state(agent)) %>
+      <span><%= state %></span>
+    <% end %>
+  </p>
+</div>

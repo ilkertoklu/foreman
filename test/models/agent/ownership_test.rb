@@ -57,12 +57,12 @@ class Agent::OwnershipTest < ActiveSupport::TestCase
 
   test "a run that waits on no one still tells its approver the decision is theirs and a reader that it asks first" do
     share_the_daily_summary_in_the_budget_project
-    streams = [ @amy, @mike ].index_with do |follower|
-      capture_turbo_stream_broadcasts([ @agent, :runs, follower ]) { @agent.run_later.broadcast_run }
+    cards = [ @amy, @mike ].index_with do |follower|
+      capture_turbo_stream_broadcasts([ @agent, :runs, follower ]) { @agent.run_later.broadcast_run }.select { it.at_css(".run-card") }
     end
 
-    assert_equal "Your call", streams[@amy].last.css(".run-stage:nth-child(2) .run-stage__title").text
-    assert_equal "Asks first", streams[@mike].last.css(".run-stage:nth-child(2) .run-stage__title").text
+    assert_equal "Your call", cards[@amy].last.css(".run-stage:nth-child(2) .run-stage__title").text
+    assert_equal "Asks first", cards[@mike].last.css(".run-stage:nth-child(2) .run-stage__title").text
   end
 
   test "people who don't see the project, guests and other accounts read none of it" do

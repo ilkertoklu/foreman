@@ -8,7 +8,9 @@ class AgentRunsChannel < Turbo::StreamsChannel
   end
 
   def catch_up
-    transmit @agent.run_list_stream(Paginated.page(@agent.runs, params[:page]).first, viewer: @follower, sent_at: SendOrder.now)
+    sent_at = SendOrder.now
+    transmit @agent.run_list_stream(Paginated.page(@agent.runs, params[:page]).first, viewer: @follower, sent_at: sent_at) +
+      @agent.titles_stream(viewer: @follower, sent_at: sent_at)
   end
 
   private

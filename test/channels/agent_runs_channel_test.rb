@@ -13,13 +13,14 @@ class AgentRunsChannelTest < ActionCable::Channel::TestCase
     assert subscription.confirmed?
   end
 
-  test "the runs on the follower's page catch up once the stream is live" do
+  test "the runs on the follower's page and the face and state line above them catch up once the stream is live" do
     runs = 2.times.map { @agent.run_later }
     stub_connection current_identity: identities(:amy)
 
     subscribe signed_stream_name: @stream
     perform :catch_up
     assert_select "turbo-stream[action=replace][target=runs][method=morph][data-sent-at]"
+    assert_select "turbo-stream[action=replace][target=?][method=morph][data-sent-at] .agent-face--pondering", dom_id(@agent, :titles)
     assert_equal runs.reverse.map { dom_id(it) }, css_select("article").map { it["id"] }
 
     stub_const(Paginated, :PER_PAGE, 1) do

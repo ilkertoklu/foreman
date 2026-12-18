@@ -349,6 +349,24 @@ class AgentTest < ActiveSupport::TestCase
     end
   end
 
+  test "the face and state line atop the agent's page follow its runs as they go" do
+    connect_fake_tools_to_the_daily_summary
+    stub_replies tool_call(:fake_tools_create_ticket, title: "x", body: "y"), "OK."
+
+    run = nil
+    started = agent_titles_sent_to(@amy) { run = @agent.run_later }
+    assert started.at_css(".agent-face--pondering")
+
+    waiting = agent_titles_sent_to(@amy) { respond(run) }
+    assert waiting.at_css(".agent-face--expecting")
+    assert_equal "Waiting for your decision", waiting.at_css(".agent-sheet__state .mark").text
+
+    failed = agent_titles_sent_to(@amy) { run.update!(status: :failed) && run.broadcast_run }
+    assert failed.at_css(".agent-face--failed")
+    assert_match(/\AIts last run failed .+ ago\.\z/, failed.at_css(".agent-sheet__failed").text)
+    assert_equal "See why", failed.at_css(".agent-sheet__state a[href$='/agents/#{@agent.id}#chat_#{run.id}']").text
+  end
+
   test "a run of an agent that never tells waits in Decisions without an email" do
     connection = connect_fake_tools(users(:amy_acme))
     agent = agents(:daily_summary)
@@ -641,6 +659,13 @@ class AgentTest < ActiveSupport::TestCase
   end
 
   private
+    def agent_titles_sent_to(follower, &)
+      streams = capture_turbo_stream_broadcasts([ @agent, :runs, follower ], &)
+        .select { it["target"] == "titles_agent_#{@agent.id}" && it["action"] == "replace" && it["method"] == "morph" }
+      assert streams.any?, "no titles sent to #{follower.name}"
+      streams.last.at_css("template")
+    end
+
     def connect_fake_tools_to_the_daily_summary
       @connection = connect_fake_tools(users(:amy_acme))
       @agent.update!(connection_ids: [ @connection.id ])

@@ -6,6 +6,10 @@ module User::Decider
       .where(id: Message.where(id: pending_decisions.reorder(nil).select(:message_id)).select(:chat_id)).includes(:agent).recent
   end
 
+  def waited_on_by?(agent)
+    runs_awaiting_approval.exists?(agent_id: agent.id)
+  end
+
   def waiting_agent_ids
     runs_awaiting_approval.pluck(:agent_id).to_set
   end

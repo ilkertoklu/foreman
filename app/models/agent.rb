@@ -190,6 +190,11 @@ class Agent < ApplicationRecord
       template: ApplicationController.renderer.new(script_name: account.slug).render(partial: "agents/runs", locals: { agent: self, runs: runs, timelines: Chat::Timeline.for(runs), viewer: viewer })
   end
 
+  def titles_stream(viewer:, sent_at:)
+    Turbo::StreamsChannel.turbo_stream_action_tag :replace, target: [ self, :titles ], method: :morph, data: { sent_at: sent_at },
+      template: ApplicationController.renderer.new(script_name: account.slug).render(partial: "agents/titles", locals: { agent: self, waiting_on_you: viewer.waited_on_by?(self), runs_shown: true })
+  end
+
   def accepts_webhooks?
     triggered_by_webhook? || accepts_addresses?
   end

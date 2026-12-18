@@ -52,7 +52,7 @@ class Chat::TimelineTest < ActiveSupport::TestCase
       tool_call(:fake_tools_create_ticket, title: "The invoice won’t open", body: "Atlas Grocers"),
       "Ticket #1048 opened."
 
-    streams = capture_turbo_stream_broadcasts([ @agent, :runs, @user ]) { respond(run) }
+    streams = run_cards_streamed_to(@user) { respond(run) }
     timeline = Chat::Timeline.of(run.reload)
 
     assert_equal [ Chat::Timeline::Change.new(name: "Fake Tools", label: "Fake Tools · Open ticket", state: :done) ], timeline.changes
@@ -92,7 +92,7 @@ class Chat::TimelineTest < ActiveSupport::TestCase
   end
 
   test "the agent's page hears of a new run and of each of its steps" do
-    streams = capture_turbo_stream_broadcasts([ @agent, :runs, @user ]) { watched_run_asking_to_open_a_ticket }
+    streams = run_cards_streamed_to(@user) { watched_run_asking_to_open_a_ticket }
 
     assert_equal [ "runs" ], streams.select { it["action"] == "prepend" }.map { it["target"] }
     replaced = streams.select { it["action"] == "replace" }
@@ -104,7 +104,7 @@ class Chat::TimelineTest < ActiveSupport::TestCase
     mike = users(:mike_acme)
     @agent.update_approvers [ mike ]
 
-    streams = [ @user, mike ].index_with { capture_turbo_stream_broadcasts([ @agent, :runs, it ]) { watched_run_asking_to_open_a_ticket } }
+    streams = [ @user, mike ].index_with { run_cards_streamed_to(it) { watched_run_asking_to_open_a_ticket } }
 
     assert_equal "Waiting for approval", streams[@user].last.css(".agent-status").text
     assert_empty streams[@user].last.css(".agent-status--awaiting, .run-stage__action")
@@ -134,10 +134,14 @@ class Chat::TimelineTest < ActiveSupport::TestCase
 
     streams = capture_turbo_stream_broadcasts([ @agent, :runs, @user ]) { run.broadcast_deciders }
 
-    assert_equal [ [ "replace", dom_id(run) ] ], streams.map { [ it["action"], it["target"] ] }
+    assert_equal [ [ "replace", dom_id(run) ], [ "replace", dom_id(@agent, :titles) ] ], streams.map { [ it["action"], it["target"] ] }
   end
 
   private
+    def run_cards_streamed_to(follower, &)
+      capture_turbo_stream_broadcasts([ @agent, :runs, follower ], &).reject { it["target"] == dom_id(@agent, :titles) }
+    end
+
     def watched_run_asking_to_open_a_ticket
       @agent.update!(trigger: :watch, watch_connection: @connection, watch_tool: "search_documents")
       run = @agent.run_later(trigger: :watch, input: "New support ticket: the invoice won’t open")

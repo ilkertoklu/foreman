@@ -16,13 +16,17 @@ module Chat::Broadcasting
     in_send_order do
       each_run_follower do |follower, html|
         broadcast_replace_to [ agent, :runs, follower ], attributes: in_order(method: :morph), html: html
+        broadcast_agent_titles_to follower
       end
     end
   end
 
   def broadcast_run_started
     in_send_order do
-      each_run_follower { |follower, html| broadcast_prepend_to [ agent, :runs, follower ], target: "runs", attributes: in_order, html: html }
+      each_run_follower do |follower, html|
+        broadcast_prepend_to [ agent, :runs, follower ], target: "runs", attributes: in_order, html: html
+        broadcast_agent_titles_to follower
+      end
     end
   end
 
@@ -115,6 +119,10 @@ module Chat::Broadcasting
           followers.each { yield it, card }
         end
       end
+    end
+
+    def broadcast_agent_titles_to(follower)
+      Turbo::StreamsChannel.broadcast_stream_to [ agent, :runs, follower ], content: agent.titles_stream(viewer: follower, sent_at: @sent_at)
     end
 
     def broadcast_chunk(chunk)
