@@ -161,6 +161,14 @@ class AgentTest < ActiveSupport::TestCase
     end
   end
 
+  test "its token is kept lowercase, so its addresses reach it in any case" do
+    agent = agents(:invoices)
+    agent.regenerate_token
+
+    assert_equal agent.token.downcase, agent.reload.token
+    assert_equal agent, Agent.find_by(token: agent.token.upcase)
+  end
+
   test "pausing an agent notes who paused it, and pausing it again keeps that" do
     agent = agents(:daily_summary)
 

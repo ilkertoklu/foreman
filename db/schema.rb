@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_151000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_075824) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false

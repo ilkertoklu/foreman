@@ -7,7 +7,7 @@ class Agent::InboundMail
   end
 
   def agent
-    @agent ||= Agent.accepting_email.addressed_to(token).first
+    @agent ||= Agent.accepting_email.find_by(token: token)
   end
 
   def run_agent

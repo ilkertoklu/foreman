@@ -53,6 +53,7 @@ class Agent < ApplicationRecord
   enum :notify, NOTIFY_CHOICES.keys.index_by(&:itself), default: :when_needed, prefix: :notifies, validate: true
   enum :delivery, DELIVERY_CHOICES.keys.index_by(&:itself), default: :email, prefix: :delivers_by, validate: true
 
+  normalizes :token, with: -> { it.downcase }
   normalizes :recipients, with: ->(text) { text.split(/[\s,;]+/).map { it.strip.downcase }.compact_blank.uniq.join(", ").presence }
 
   validates :name, presence: true, on: %i[ create update ]
@@ -66,7 +67,6 @@ class Agent < ApplicationRecord
   scope :matching, ->(words) { words.present? ? where("replace(agents.name, '’', '''') LIKE :words OR replace(agents.instructions, '’', '''') LIKE :words", words: "%#{sanitize_sql_like(words.tr("’", "'"))}%") : all }
   scope :accepting_webhooks, -> { active.triggered_by_webhook.or(active.where(accepts_addresses: true)) }
   scope :accepting_email, -> { active.triggered_by_email.or(active.where(accepts_addresses: true)) }
-  scope :addressed_to, ->(token) { where("lower(agents.token) = ?", token.to_s.downcase) }
 
   def self.by_list_state(agents, waiting_on_you:)
     agents.group_by { it.list_state(waiting_on_you: waiting_on_you.include?(it.id)) }.sort_by { |state, _| LIST_STATES.keys.index(state) }
