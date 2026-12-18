@@ -110,9 +110,8 @@ module Chat::Permissions
     end
 
     def record_decision_requests(tools)
-      undecided_tool_calls.where.not(id: Decision::Request.select(:tool_call_id)).each do |tool_call|
-        Decision::Request.create!(tool_call: tool_call, sensitive: sensitive_change?(tools[tool_call.name.to_sym]))
-      end
+      requests = undecided_tool_calls.map { { tool_call_id: it.id, sensitive: sensitive_change?(tools[it.name.to_sym]) } }
+      Decision::Request.insert_all(requests, unique_by: :tool_call_id) if requests.any?
     end
 
     def sensitive_change?(tool)

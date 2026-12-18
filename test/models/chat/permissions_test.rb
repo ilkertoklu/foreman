@@ -86,6 +86,13 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     assert_not @chat.asks_every_time?(tool_call)
   end
 
+  test "a reply settling while another one records the same waiting call still waits for approval" do
+    ActiveSupport::Notifications.subscribed(another_reply_recording_first(@chat), "sql.active_record") { ask_to @chat, :create_ticket }
+
+    assert @chat.waiting_for_approval?
+    assert_equal 1, Decision::Request.where(tool_call: @chat.undecided_tool_calls).count
+  end
+
   test "a call waiting since before calls were marked counts as a deletion" do
     ask_to @chat, :create_ticket
     tool_call = @chat.undecided_tool_calls.sole
@@ -273,6 +280,18 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
       arguments = { title: "Invoice PDF won't open", body: "Atlas Grocers" } if arguments.empty?
       stub_replies tool_call("fake_tools_#{tool}", **arguments), "OK."
       respond(chat)
+    end
+
+    def another_reply_recording_first(chat)
+      Object.new.tap do |listener|
+        listener.define_singleton_method(:finish) { |*| }
+        listener.define_singleton_method(:start) do |_name, _id, payload|
+          if !@raced && payload[:sql].start_with?('INSERT INTO "decision_requests"')
+            @raced = true
+            Decision::Request.insert_all(chat.undecided_tool_calls.map { { tool_call_id: it.id, sensitive: false } })
+          end
+        end
+      end
     end
 
     def start(**options)
