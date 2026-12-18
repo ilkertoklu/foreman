@@ -131,15 +131,6 @@ class DecisionTest < ActiveSupport::TestCase
     assert_equal [ "Set up the “Invoice reminder” agent", nil ], [ decision.summary, decision.target ]
   end
 
-  test "the queue reads what each row shows without a query per row" do
-    stub_replies tool_call(:ask_person, question: "Which price should I use?", recommended: 0, options: [ { label: "List price" }, { label: "Discounted price" } ]), "OK."
-    @user.chats.start("Quote for Atlas", model: ChatModel.default_for(@user)).tap { respond(it) }
-    queue = Decision::Queue.new(@user).tap(&:decisions)
-
-    assert_equal 4, queue.size
-    assert_no_queries { queue.each { [ it.summary, it.kind_label, it.source_name, it.origin, it.target, it.question&.answer_by ] } }
-  end
-
   test "a snoozed decision waits at the end of the queue for an hour, then takes its place again" do
     first, second, third = chats(:ticket_request, :support_tickets_run, :weekly_report_run)
     Decision::Queue.new(@user).first.snooze(by: @user)

@@ -1312,13 +1312,6 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-    def queries_during(on: nil, &)
-      count = 0
-      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || (on && !payload[:sql].include?(on)) }
-      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
-      count
-    end
-
     def start_a_chat_about_returns_with_an_answer
       @chat = users(:amy_acme).chats.start("What is the refund policy?", model: ChatModel.default_for(users(:amy_acme)))
       @chat.messages.create!(role: "assistant", content: "Products can be returned within 14 days.")

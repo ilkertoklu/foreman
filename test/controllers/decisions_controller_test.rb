@@ -322,13 +322,6 @@ class DecisionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-    def queries_during(&)
-      count = 0
-      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
-      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
-      count
-    end
-
     def sign_in_with_nothing_waiting
       within_account accounts(:acme)
       sign_in_as identities(:amy)
