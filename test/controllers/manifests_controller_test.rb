@@ -60,7 +60,7 @@ class ManifestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the app offers an installable manifest, linked from every page" do
-    get pwa_manifest_path(format: :json)
+    get manifest_path(format: :json)
 
     assert_response :success
     assert_equal "Foreman", response.parsed_body["name"]
@@ -71,7 +71,7 @@ class ManifestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the icons the manifest and the page name are there, at the sizes they claim" do
-    get pwa_manifest_path(format: :json)
+    get manifest_path(format: :json)
     icons = response.parsed_body["icons"]
     assert_equal [ %w[ /icon-192.png any ], %w[ /icon.png any ], %w[ /icon-maskable.png maskable ] ], icons.map { it.values_at("src", "purpose") }
 
