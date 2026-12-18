@@ -21,7 +21,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a paused agent is listed under its own heading" do
-    agents(:daily_summary).create_pause!(user: users(:amy_acme))
+    agents(:daily_summary).create_pause!(creator: users(:amy_acme))
 
     get agents_path
 
@@ -271,7 +271,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
   test "pause and resume" do
     post agent_pause_path(agents(:daily_summary))
     assert agents(:daily_summary).reload.paused?
-    assert_equal users(:amy_acme), agents(:daily_summary).pause.user
+    assert_equal users(:amy_acme), agents(:daily_summary).pause.creator
 
     get agent_path(agents(:daily_summary))
     assert_select ".agent-sheet__state", "Paused"

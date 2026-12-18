@@ -12,7 +12,7 @@ module Agent::Pausable
   end
 
   def pause_by(user)
-    Agent::Pause.create_or_find_by!(agent: self) { it.user = user }
+    Agent::Pause.create_or_find_by!(agent: self) { it.creator = user }
     reload_pause
   end
 

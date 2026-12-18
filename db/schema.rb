@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_075824) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -78,12 +78,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_075824) do
   create_table "agent_pauses", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "agent_id", null: false
-    t.integer "user_id"
+    t.integer "creator_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_agent_pauses_on_account_id"
     t.index ["agent_id"], name: "index_agent_pauses_on_agent_id", unique: true
-    t.index ["user_id"], name: "index_agent_pauses_on_user_id"
+    t.index ["creator_id"], name: "index_agent_pauses_on_creator_id"
   end
 
   create_table "agent_pins", force: :cascade do |t|
@@ -684,7 +684,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_075824) do
   add_foreign_key "agent_keepers", "users", on_delete: :cascade
   add_foreign_key "agent_pauses", "accounts"
   add_foreign_key "agent_pauses", "agents"
-  add_foreign_key "agent_pauses", "users", on_delete: :nullify
+  add_foreign_key "agent_pauses", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "agent_pins", "agents", on_delete: :cascade
   add_foreign_key "agent_pins", "users", on_delete: :cascade
   add_foreign_key "agents", "accounts"

@@ -32,7 +32,7 @@ class UserTest < ActiveSupport::TestCase
 
     assert @mike.reload.deactivated?
     assert_empty @mike.connections
-    assert_equal @amy, agent.reload.pause.user
+    assert_equal @amy, agent.reload.pause.creator
     assert_not_includes identities(:mike).accounts, accounts(:acme)
   end
 

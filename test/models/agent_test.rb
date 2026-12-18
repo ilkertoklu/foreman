@@ -176,7 +176,7 @@ class AgentTest < ActiveSupport::TestCase
     agent.pause_by(users(:mike_acme))
 
     assert agent.paused?
-    assert_equal users(:amy_acme), agent.pause.user
+    assert_equal users(:amy_acme), agent.pause.creator
   end
 
   test "an agent whose creator left can't be resumed until someone else owns it" do

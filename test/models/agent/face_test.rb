@@ -40,7 +40,7 @@ class Agent::FaceTest < ActiveSupport::TestCase
     assert_equal :failed, Agent::Face.of_agent(agent.reload, waiting_on_you: false)
     assert_equal :expecting, Agent::Face.of_agent(agent, waiting_on_you: true)
 
-    Agent::Pause.create!(agent: agent, user: users(:amy_acme))
+    Agent::Pause.create!(agent: agent, creator: users(:amy_acme))
     agent.reload
     assert_equal :paused, Agent::Face.of_agent(agent, waiting_on_you: true)
   end
