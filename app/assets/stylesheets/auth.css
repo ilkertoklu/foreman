@@ -182,17 +182,14 @@
       content: "→" / "";
       margin-inline-start: auto;
       color: var(--muted-foreground);
-      transition: translate var(--time-s) var(--curve-out), color var(--time-s) var(--curve-out);
+      transition: color var(--time-s) var(--curve-out);
     }
 
     @media (any-hover: hover) {
       &:hover {
         & .auth__account-name { text-decoration-color: currentColor; }
 
-        &::after {
-          color: var(--foreground);
-          translate: 2px 0;
-        }
+        &::after { color: var(--foreground); }
       }
     }
 

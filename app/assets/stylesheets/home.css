@@ -75,12 +75,11 @@
     border-radius: var(--radius-xl);
     background-color: var(--card);
     box-shadow: var(--sheet-shadow);
-    transition: box-shadow var(--time-s) var(--curve-out), translate var(--time-s) var(--curve-out);
+    transition: box-shadow var(--time-s) var(--curve-out);
 
     @media (any-hover: hover) {
       &:hover {
         box-shadow: var(--lift-menu);
-        translate: 0 -1px;
 
         & .sheet__row-name { text-decoration-color: currentColor; }
       }
