@@ -17,7 +17,7 @@ module Chat::Recalling
 
       if (words = Message.search_terms(query)).any? && results.size < limit
         titled = accessible_to(by).main_chats.where.not(id: chats.keys)
-          .where(words.map { "chats.title LIKE ?" }.join(" OR "), *words.map { "%#{sanitize_sql_like(it)}%" })
+          .where(arel_table[:title].matches_any(words.map { "%#{sanitize_sql_like(it)}%" }, "\\"))
           .recent.includes(:project, :agent, :creator).limit(limit - results.size)
         results += titled.map { Result.new(chat: it, message: nil, text: nil) }
       end
