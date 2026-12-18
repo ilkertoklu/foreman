@@ -28,7 +28,7 @@
     <% elsif fields.any? %>
       <dl class="approval__fields approval__params"><%= approval_rows(fields) %></dl>
     <% end %>
-    <details class="approval__raw" <%= tag.attributes(open: fields.empty?) %>>
+    <details class="approval__raw" id="<%= dom_id(tool_call, :arguments) %>" <%= tag.attributes(open: fields.empty?, data: begun_work_data) %>>
       <summary class="approval__toggle">Technical details <%= icon :chevron_down %></summary>
       <pre class="approval__arguments"><%= JSON.pretty_generate(decision.argument_edits ? decision.edited_arguments : tool_call[:arguments]) %></pre>
     </details>

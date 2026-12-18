@@ -59,6 +59,22 @@ class DecisionsTest < ApplicationSystemTestCase
     assert_no_text "This chat is set to “Ask first”"
   end
 
+  test "a card's technical details or an agent's instructions opened on Decisions stay open through a refresh" do
+    stub_replies tool_call(:propose_agent, name: "Invoice reminder", instructions: "List the overdue invoices.", trigger: "manual"), "OK."
+    proposal = @dana.chats.start("Remind me about overdue invoices", model: ChatModel.default_for(@dana)).tap { respond(it) }.undecided_tool_calls.sole
+
+    visit decisions_path(selected: @tool_call.id)
+    assert_no_selector ".approval__raw[open]"
+    find(".approval__raw summary", text: "Technical details").click
+    another_decision_arrives
+    assert_selector ".approval__raw[open]"
+
+    visit decisions_path(selected: proposal.id)
+    find(".approval__more summary", text: "Instructions").click
+    another_decision_arrives
+    assert_selector ".approval__more[open]", text: "List the overdue invoices."
+  end
+
   test "E takes the cursor to the end of a draft's text, and the approval sends it as edited, even after a refresh" do
     fake_tools.tool("send_message", "Sends an email.", { to: :string, body: :string }, title: "Send email") { "Sent." }
     stub_replies tool_call(:fake_tools_send_message, to: "mark@example.com", body: "Hi Mark"), "OK."
@@ -289,6 +305,14 @@ class DecisionsTest < ApplicationSystemTestCase
   private
     def visited
       page.evaluate_script("visited")
+    end
+
+    def another_decision_arrives
+      waiting = all(".decision-row").size
+      stub_replies tool_call(:fake_tools_create_ticket, title: "Open one more ticket", body: "Note"), "OK."
+      @dana.chats.start("Open one more ticket", model: ChatModel.default_for(@dana), permission_mode: "ask").tap { respond(it) }
+      deliver Turbo::StreamsChannel.turbo_stream_refresh_tag
+      assert_selector ".decision-row", count: waiting + 1
     end
 
     def swipe(direction)

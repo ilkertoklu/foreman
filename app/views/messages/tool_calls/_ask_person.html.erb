@@ -18,7 +18,7 @@
   <% end %>
 
   <% if (sources = question.sources_for(viewer)).any? %>
-    <details class="sources sources--folded">
+    <details class="sources sources--folded" id="<%= dom_id(tool_call, :sources) %>" <%= tag.attributes data: begun_work_data %>>
       <summary class="sources__title">
         Sources read <span class="sources__count"><%= sources.size %></span>
         <%= icon :chevron_down, class: "sources__chevron" %>

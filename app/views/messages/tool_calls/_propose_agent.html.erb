@@ -23,7 +23,7 @@
   <% if (adopted = proposal.adopted_agent_for(viewer)) %>
     <p class="agent-proposal__adopted">The agent is set up. <%= link_to "Open “#{adopted.name}”", agent_path(adopted) %></p>
   <% end %>
-  <details class="approval__more">
+  <details class="approval__more" id="<%= dom_id(tool_call, :instructions) %>" <%= tag.attributes data: begun_work_data %>>
     <summary class="approval__toggle">Instructions <%= icon :chevron_down %></summary>
     <div class="agent-proposal__instructions prose"><%= simple_format h(agent.instructions) %></div>
   </details>
