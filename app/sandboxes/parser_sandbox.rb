@@ -13,10 +13,13 @@ class ParserSandbox < MXC::Sandbox
     end
   end
 
+  # Bubblewrap refuses to start on a path that doesn't exist, and a gem may list a load path it doesn't ship.
+  LOAD_PATHS = $LOAD_PATH.select { File.directory?(it) }
+
   # On macOS libraries_of grants what libvips loads but not libvips itself.
-  readable RbConfig::CONFIG["prefix"], *$LOAD_PATH, *LIBVIPS.map { File.realpath(it) }
+  readable RbConfig::CONFIG["prefix"], *LOAD_PATHS, *LIBVIPS.map { File.realpath(it) }
   libraries_of(*EXTENSIONS, *LIBVIPS)
-  env "RUBYLIB" => $LOAD_PATH.join(File::PATH_SEPARATOR)
+  env "RUBYLIB" => LOAD_PATHS.join(File::PATH_SEPARATOR)
   priority :low
 
   def initialize(cpu_time:, memory:, timeout:, output_bytes:)

@@ -16,9 +16,9 @@ class ParserSandboxTest < ActiveSupport::TestCase
   end
 
   test "until it's ready a script hasn't looked at the file: whatever stops it is the machine's, and what it said is told" do
-    unreadable = failure_of(%(File.binread(ARGV[0]); #{READY}), input: Struct.new(:path).new("/nonexistent/input"))
+    unreadable = Dir.mktmpdir { failure_of(%(File.binread(ARGV[0]); #{READY}), input: Struct.new(:path).new(it)) }
     assert_failure :machine, "it stopped before it was ready (exit 1)", unreadable
-    assert_match "No such file or directory", unreadable.said
+    assert_match "Is a directory", unreadable.said
     assert_failure :machine, "it wrote over 1 MB", failure_of(%($stderr.write("x" * 2_000_000); sleep))
 
     broken = failure_of(%(require "no-such-reader"))
