@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   belongs_to :account, default: -> { creator.account }
   belongs_to :creator, class_name: "User", default: -> { Current.user }, optional: true
   has_many :chats
+  has_many :agents
   has_many :document_templates, as: :owner, dependent: :destroy
 
   MAX_NAME = 100
@@ -12,6 +13,7 @@ class Project < ApplicationRecord
   validates :name, presence: true, length: { maximum: MAX_NAME }
   validates :description, length: { maximum: MAX_DESCRIPTION }
 
+  before_destroy -> { agents.find_each(&:stop_answering_in_teams) }
   after_update_commit :show_the_new_name_in_navigation, if: :saved_change_to_name?
   after_destroy_commit -> { account.users.active.reconnect_streams }
 

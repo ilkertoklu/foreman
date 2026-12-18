@@ -13,6 +13,19 @@ class Agent::TeamsAnsweringTest < ActiveSupport::TestCase
     assert_empty place.channels
   end
 
+  test "deleting an agent's project stops it answering in Teams and in its channels, and Teams can still be added again" do
+    agent = agents(:daily_summary)
+    agent.update!(project: projects(:budget))
+    place = accounts(:acme).create_teams_place!(tenant_id: "tenant-acme", name: "Acme Inc.", agent: agent)
+    place.channels.create!(channel_id: "19:d", name: "Support › General", agent: agent)
+
+    projects(:budget).destroy!
+
+    assert_nil place.reload.agent
+    assert_empty place.channels
+    assert accounts(:acme).connect_teams(MicrosoftSignIn::Organization.new(tenant_id: "tenant-acme", name: "Acme Holding"), by: users(:amy_acme))
+  end
+
   test "an agent answers in Teams only from a project, and stops when told" do
     place = accounts(:acme).create_teams_place!(tenant_id: "tenant-acme", name: "Acme Inc.")
     agent = agents(:daily_summary)
