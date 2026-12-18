@@ -43,17 +43,25 @@ class FirstAgent
   end
 
   def setup
-    @setup ||= Agent::RecipeSetup.new(user, recipe_key) if recipe_key
+    @setup ||= setup_for(recipe_key) if recipe_key
   end
 
   delegate :tools, :missing_tools, :agent, :asks_for_a_day?, :watch_inputs, to: :setup
 
   def tools_of(recipe)
-    Agent::RecipeSetup.new(user, recipe.key).tools
+    setup_for(recipe.key).tools
   end
 
   private
     def connectable?(recipe)
-      Agent::RecipeSetup.new(user, recipe.key).slots.all? { it.options.any? }
+      setup_for(recipe.key).slots.all? { it.options.any? }
+    end
+
+    def setup_for(key)
+      Agent::RecipeSetup.new(user, key, connected: connected_keys)
+    end
+
+    def connected_keys
+      @connected_keys ||= user.available_connections.pluck(:integration_key)
     end
 end
