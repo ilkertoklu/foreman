@@ -55,7 +55,7 @@ class Agent::FaceTest < ActiveSupport::TestCase
   end
 
   test "every state has its frames, the first being the pose a still face holds" do
-    counts = { calm: 2, peeking: 1, pondering: 6, reading: 3, searching: 4, typing: 4, expecting: 2, done: 1, failed: 1, paused: 2 }
+    counts = { calm: 2, peeking: 1, pondering: 6, reading: 3, searching: 4, typing: 4, expecting: 2, done: 1, failed: 1, paused: 1 }
 
     counts.each do |state, count|
       frames = Agent::Face.reel(state, wide: false)

@@ -21,7 +21,6 @@
     .agent-face--searching .agent-face__reel { animation: agent-face-reel-4 2.2s steps(4) infinite; }
     .agent-face--typing .agent-face__reel { animation: agent-face-reel-4 2s steps(4) infinite; }
     .agent-face--expecting .agent-face__reel { animation: agent-face-reel-2 1.4s steps(2) infinite; }
-    .agent-face--paused .agent-face__reel { animation: agent-face-reel-2 1.6s steps(2) infinite; }
   }
 
   @keyframes agent-face-reel-2 { to { transform: translateX(-48px); } }

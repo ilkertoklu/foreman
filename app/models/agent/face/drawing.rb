@@ -58,6 +58,19 @@ module Agent::Face::Drawing
     "##...##"
   ] ].freeze
 
+  SNOOZE = [ 17, 1, [
+    "..#####",
+    ".....#.",
+    "....#..",
+    "...#...",
+    "..#####",
+    ".......",
+    "####...",
+    "..#....",
+    ".#.....",
+    "####..."
+  ] ].freeze
+
   def self.dossier(lines)
     [ 17, 4, [
       "###....",
@@ -90,21 +103,6 @@ module Agent::Face::Drawing
     ] ]
   end
 
-  def self.snooze(drift)
-    [ 17, 1 - drift, [
-      "..#####",
-      ".....#.",
-      "....#..",
-      "...#...",
-      "..#####",
-      ".......",
-      "####...",
-      "..#....",
-      ".#.....",
-      "####..."
-    ] ]
-  end
-
   FRAMES = {
     calm: [ {} ],
     peeking: [ { eyes: :bright } ],
@@ -124,7 +122,7 @@ module Agent::Face::Drawing
     expecting: [ { eyes: :asking, prop: question(0) }, { hop: 1, eyes: :asking, prop: question(1) } ],
     done: [ { hop: 1, eyes: :arch, prop: TICK } ],
     failed: [ { hop: -1, eyes: :cross, prop: CROSS } ],
-    paused: [ { hop: -2, eyes: :asleep, prop: snooze(0) }, { hop: -2, eyes: :asleep, prop: snooze(1) } ]
+    paused: [ { hop: -2, eyes: :asleep, prop: SNOOZE } ]
   }.freeze
 
   class << self
