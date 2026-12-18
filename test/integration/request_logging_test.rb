@@ -19,19 +19,22 @@ class RequestLoggingTest < ActionDispatch::IntegrationTest
     assert_no_match accounts(:acme).join_code, @log.string
   end
 
-  test "what people write in decisions and drafts, and where their pushes go, stay out of the logged parameters" do
-    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+  test "what people write in decisions and drafts, and where their pushes go, stay out of the request log" do
+    within_account accounts(:globex)
+    sign_in_as identities(:dana)
+    dana = users(:dana_globex)
+    stub_replies tool_call(:ask_person, question: "When should we ship?", options: [ { label: "Friday", then: "I’ll ship on Friday." }, { label: "Monday", then: "I’ll ship on Monday." } ], recommended: 1), "OK."
+    chat = dana.chats.start("Plan the release", model: ChatModel.default_for(dana)).tap { respond(it) }
 
-    logged = filter.filter(
-      "push_subscription" => { "endpoint" => "https://push.example/abc" }, "endpoint" => "https://push.example/abc",
-      "text" => "Ship it Friday", "answer" => { "region" => "eu" }, "draft" => { "description" => "Watch the inbox" },
-      "reason" => "Wrong customer", "project" => { "description" => "Plans for 2026" }, "question_id" => "q1", "model" => "fake"
-    )
+    post chat_tool_call_answer_path(chat, chat.undecided_tool_calls.sole), params: { text: "Ship it after the audit" }
+    post chat_tool_call_denial_path(chats(:ticket_request), ruby_llm_tool_calls(:ticket_request)), params: { reason: "Wrong customer" }
+    post agents_draft_path, params: { draft: { description: "Watch the inbox for refunds" } }, as: :turbo_stream
+    post profile_push_subscription_path, params: { push_subscription: { endpoint: "https://push.example/device-7", p256dh_key: "key", auth_key: "auth" } }, as: :json
 
-    assert_equal({
-      "push_subscription" => { "endpoint" => "[FILTERED]" }, "endpoint" => "[FILTERED]",
-      "text" => "[FILTERED]", "answer" => "[FILTERED]", "draft" => "[FILTERED]",
-      "reason" => "[FILTERED]", "project" => { "description" => "[FILTERED]" }, "question_id" => "q1", "model" => "fake"
-    }, logged)
+    logged = @log.string.lines.grep(/Parameters:/)
+    assert_equal 4, logged.size
+    [ "Ship it after the audit", "Wrong customer", "Watch the inbox for refunds", "push.example/device-7" ].each do |written|
+      assert_no_match written, logged.join
+    end
   end
 end
