@@ -8,7 +8,7 @@ class Chat::ToolActivity::Turns
     questions = chat.messages.questions.order(:id).pluck(:id, :content)
     @question_ids = questions.map(&:first)
     @question_texts = questions.to_h { |id, content| [ id, content.to_s ] }
-    calls = chat.tool_calls.includes(:result, :decided_by).to_a
+    calls = chat.tool_calls.includes(:result, :unasked_change, verdict: :decided_by).to_a
     @calls_by_turn = calls.group_by { turn_of(it.message_id) }
     @answer_by_turn = chat.messages.answers.with_content.where.not(id: calls.map(&:message_id)).order(:id).ids.index_by { turn_of(it) }
   end

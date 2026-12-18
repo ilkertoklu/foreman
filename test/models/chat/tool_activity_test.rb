@@ -133,8 +133,9 @@ class Chat::ToolActivityTest < ActiveSupport::TestCase
     def answered_call(name, result, changed: false)
       chat = @user.chats.start("Question", model: ChatModel.default_for(@user))
       message = chat.messages.create!(role: "assistant")
-      call = message.ruby_llm_tool_calls.create!(tool_call_id: "call_#{name}", name: name, arguments: {}, changed_without_asking: changed)
+      call = message.ruby_llm_tool_calls.create!(tool_call_id: "call_#{name}", name: name, arguments: {})
       call.update!(result: chat.messages.create!(role: "tool", content: result))
+      Chat::UnaskedChange.create!(tool_call: call) if changed
       call
     end
 

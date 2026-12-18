@@ -124,7 +124,7 @@ module Chat::Responding
 
     def settle_status
       waiting = pending_questions.any?
-      mark_sensitive_changes(to_llm.tools) if waiting
+      record_decision_requests(to_llm.tools) if waiting
       status = waiting ? "waiting_for_approval" : (reply_error.present? ? "failed" : "idle")
 
       if self.status != status && self.class.where(id: id, claim_token: nil).update_all(status: status, updated_at: Time.current) == 1

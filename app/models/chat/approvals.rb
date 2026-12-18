@@ -118,7 +118,7 @@ module Chat::Approvals
     def as_edited(tool_call, draft)
       key = Decision.draft_text_key(tool_call, chat: self)
       text = draft.gsub("\r\n", "\n") if key && draft.is_a?(String)
-      tool_call.update_columns(argument_edits: { key => text }) if text.present? && text != tool_call.arguments[key]
+      Decision::Verdict.find_by!(tool_call: tool_call).update!(argument_edits: { key => text }) if text.present? && text != tool_call.arguments[key]
       tool_call
     end
 
@@ -155,14 +155,15 @@ module Chat::Approvals
       end
       tool_call.reload if claimed
       claimed.present?
-    rescue RubyLLM::ToolCallRunningError
+    rescue RubyLLM::ToolCallRunningError, ActiveRecord::RecordNotUnique
       false
     end
 
     def record_decider(tool_call, by:, reason:, question:, answer:)
-      waiting = undecided_tool_calls.where(id: tool_call.id)
-      waiting = waiting.where(decided_by_id: nil) unless question
-      waiting.update_all(denial_reason: reason, decided_by_id: by&.id, answer: answer, updated_at: Time.current) == 1
+      verdict = Decision::Verdict.find_or_initialize_by(tool_call: tool_call)
+
+      undecided_tool_calls.exists?(id: tool_call.id) && (question || verdict.decided_by_id.nil?) &&
+        verdict.update!(decided_by: by, denial_reason: reason, answer: answer)
     end
 
     def ruby_llm_recorded_the_decision?(tool_call, question)

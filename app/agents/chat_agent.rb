@@ -25,7 +25,7 @@ class ChatAgent < ApplicationAgent
   before_request { |payload| Chat::TemplateMarkers.escape(payload, model: chat.to_llm.model) }
 
   before_tool_call do |tool_call|
-    mark_change(tool_call)
+    record_unasked_change(tool_call)
     chat.broadcast_turn
   end
 
@@ -41,18 +41,12 @@ class ChatAgent < ApplicationAgent
   end
 
   private
-    def mark_change(tool_call)
+    def record_unasked_change(tool_call)
       tool, source = chat.to_llm.tools[tool_call.name.to_sym], chat.tool_source(tool_call.name)
-      return unless tool && source && !tool.read_only?
+      return if tool.nil? || source.nil? || tool.read_only? || chat.asks_approval_for?(source, tool)
 
-      if chat.rehearsal?
-        unasked_call(tool_call).update_all(rehearsed: true)
-      elsif !chat.asks_approval_for?(source, tool)
-        unasked_call(tool_call).update_all(changed_without_asking: true)
+      if (unasked = chat.tool_calls.find_by(tool_call_id: tool_call.id, approval: nil))
+        Chat::UnaskedChange.find_or_create_by!(tool_call: unasked)
       end
-    end
-
-    def unasked_call(tool_call)
-      chat.tool_calls.where(tool_call_id: tool_call.id, approval: nil)
     end
 end

@@ -2,7 +2,11 @@ module ToolCall::Decidable
   extend ActiveSupport::Concern
 
   included do
-    belongs_to :decided_by, class_name: "User", optional: true
+    has_one :verdict, class_name: "Decision::Verdict", foreign_key: :tool_call_id
+    has_one :decision_request, class_name: "Decision::Request", foreign_key: :tool_call_id
+    has_one :unasked_change, class_name: "Chat::UnaskedChange", foreign_key: :tool_call_id
+
+    delegate :decided_by, :decided_by_id, :denial_reason, :answer, :argument_edits, to: :verdict, allow_nil: true
 
     scope :approved, -> { where(approval: "approved") }
     scope :undecided, -> { where(result_id: nil).where(<<~SQL) }
@@ -23,6 +27,18 @@ module ToolCall::Decidable
 
   def question_unanswered?
     requests.any? { it["response"].nil? }
+  end
+
+  def sensitive
+    decision_request&.sensitive
+  end
+
+  def rehearsed?
+    unasked_change.present? && message.chat.rehearsal?
+  end
+
+  def changed_without_asking?
+    unasked_change.present? && !message.chat.rehearsal?
   end
 
   def edited_arguments

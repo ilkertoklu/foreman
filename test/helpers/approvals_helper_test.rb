@@ -73,7 +73,7 @@ class ApprovalsHelperTest < ActionView::TestCase
     assert_equal "Approved", approval_verdict(RubyLLM::ActiveRecord::ToolCall.new(approval: "approved"))
     assert_equal "Approved", approval_verdict(RubyLLM::ActiveRecord::ToolCall.new), "a proposal saved from the form before it was approved"
     assert_equal "Denied", approval_verdict(RubyLLM::ActiveRecord::ToolCall.new(approval: "denied"))
-    assert_equal "Denied", approval_verdict(RubyLLM::ActiveRecord::ToolCall.new(approval: "denied", denial_reason: "Let’s talk to the team first."))
+    assert_equal "Denied", approval_verdict(RubyLLM::ActiveRecord::ToolCall.new(approval: "denied"))
   end
 
   test "a status names everyone who could decide" do

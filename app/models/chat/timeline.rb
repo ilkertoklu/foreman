@@ -10,7 +10,7 @@ class Chat::Timeline
 
   def self.for(runs)
     ids = runs.map(&:id)
-    calls = RubyLLM::ActiveRecord::ToolCall.where(message: Message.where(chat_id: ids)).includes(:result, :message, :decided_by).order(:id).group_by { it.message.chat_id }
+    calls = RubyLLM::ActiveRecord::ToolCall.where(message: Message.where(chat_id: ids)).includes(:result, :message, :unasked_change, verdict: :decided_by).order(:id).group_by { it.message.chat_id }
     credits = CreditCharge.where(chat_id: ids).group(:chat_id).sum(:amount)
     connections = User.where(id: runs.map(&:creator_id).uniq).index_by(&:id).transform_values { it.available_connections.to_a }
     last_said = Message.where(id: Message.where(chat_id: ids).where.not(role: "system").group(:chat_id).select("MAX(id)")).index_by(&:chat_id)

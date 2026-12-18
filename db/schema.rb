@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_090100) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -151,6 +151,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
     t.index ["creator_id"], name: "index_chat_guest_shares_on_creator_id"
   end
 
+  create_table "chat_unasked_changes", force: :cascade do |t|
+    t.integer "tool_call_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tool_call_id"], name: "index_chat_unasked_changes_on_tool_call_id", unique: true
+  end
+
   create_table "chats", force: :cascade do |t|
     t.bigint "ruby_llm_model_id", null: false
     t.boolean "cancelled", default: false, null: false
@@ -239,6 +246,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
     t.index ["purchase_id"], name: "index_credit_grants_on_purchase_id"
   end
 
+  create_table "decision_requests", force: :cascade do |t|
+    t.integer "tool_call_id", null: false
+    t.boolean "sensitive", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tool_call_id"], name: "index_decision_requests_on_tool_call_id", unique: true
+  end
+
   create_table "decision_snoozes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "tool_call_id", null: false
@@ -247,6 +262,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
     t.datetime "updated_at", null: false
     t.index ["tool_call_id", "user_id"], name: "index_decision_snoozes_on_tool_call_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_decision_snoozes_on_user_id"
+  end
+
+  create_table "decision_verdicts", force: :cascade do |t|
+    t.integer "tool_call_id", null: false
+    t.integer "decided_by_id"
+    t.text "denial_reason"
+    t.json "answer"
+    t.json "argument_edits"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_decision_verdicts_on_decided_by_id"
+    t.index ["tool_call_id"], name: "index_decision_verdicts_on_tool_call_id", unique: true
   end
 
   create_table "document_templates", force: :cascade do |t|
@@ -511,17 +538,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
     t.json "mcp_result"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.text "denial_reason"
-    t.integer "decided_by_id"
-    t.boolean "sensitive"
     t.string "provider_call_id"
     t.string "namespace"
     t.datetime "claimed_until"
-    t.boolean "changed_without_asking", default: false, null: false
-    t.boolean "rehearsed", default: false, null: false
-    t.json "answer"
-    t.json "argument_edits"
-    t.index ["decided_by_id"], name: "index_ruby_llm_tool_calls_on_decided_by_id"
     t.index ["message_type", "message_id"], name: "index_ruby_llm_tool_calls_on_message_type_and_message_id"
     t.index ["name"], name: "index_ruby_llm_tool_calls_on_name"
     t.index ["result_type", "result_id"], name: "index_ruby_llm_tool_calls_on_result_type_and_result_id"
@@ -697,6 +716,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
   add_foreign_key "agents_connections", "connections", on_delete: :cascade
   add_foreign_key "chat_guest_shares", "chats", on_delete: :cascade
   add_foreign_key "chat_guest_shares", "users", column: "creator_id", on_delete: :nullify
+  add_foreign_key "chat_unasked_changes", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
   add_foreign_key "chats", "accounts"
   add_foreign_key "chats", "agents"
   add_foreign_key "chats", "chats", column: "main_chat_id"
@@ -711,8 +731,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
   add_foreign_key "credit_charges", "users", on_delete: :nullify
   add_foreign_key "credit_grants", "accounts"
   add_foreign_key "credit_grants", "purchases"
+  add_foreign_key "decision_requests", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
   add_foreign_key "decision_snoozes", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
   add_foreign_key "decision_snoozes", "users", on_delete: :cascade
+  add_foreign_key "decision_verdicts", "ruby_llm_tool_calls", column: "tool_call_id", on_delete: :cascade
+  add_foreign_key "decision_verdicts", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "document_templates", "accounts"
   add_foreign_key "document_templates", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "magic_links", "identities"
@@ -733,7 +756,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_080610) do
   add_foreign_key "purchases", "users"
   add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users", on_delete: :cascade
-  add_foreign_key "ruby_llm_tool_calls", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "sessions", "identities"
   add_foreign_key "subscriptions", "accounts"
   add_foreign_key "teams_conversations", "chats", on_delete: :nullify

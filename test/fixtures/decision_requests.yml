@@ -1,0 +1,14 @@
+_fixture:
+  model_class: Decision::Request
+
+ticket_request:
+  tool_call: ticket_request
+  sensitive: false
+
+support_tickets_run:
+  tool_call: support_tickets_run
+  sensitive: false
+
+weekly_report_run:
+  tool_call: weekly_report_run
+  sensitive: false

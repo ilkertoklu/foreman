@@ -37,7 +37,7 @@ class Chat < ApplicationRecord
   scope :recent, -> { order(updated_at: :desc) }
   scope :runs, -> { where.not(trigger: nil) }
   scope :conversations, -> { main_chats.where(trigger: nil) }
-  scope :decided_by, ->(user) { where(id: joins(:tool_calls).where(ruby_llm_tool_calls: { decided_by_id: user.id }).select(:id)) }
+  scope :decided_by, ->(user) { where(id: joins(:tool_calls).where(ruby_llm_tool_calls: { id: Decision::Verdict.where(decided_by: user).select(:tool_call_id) }).select(:id)) }
 
   def self.destroy_orphaned_runs
     runs.where(agent_id: nil).find_each(&:destroy)
@@ -56,7 +56,7 @@ class Chat < ApplicationRecord
   end
 
   def transcript
-    messages.questions_and_answers.includes(:feedbacks, ruby_llm_tool_calls: [ :result, :decided_by ]).with_attached_attachments
+    messages.questions_and_answers.includes(:feedbacks, ruby_llm_tool_calls: [ :result, :unasked_change, verdict: :decided_by ]).with_attached_attachments
   end
 
   def post(content, files: [], model: nil, web_search: nil, effort: nil)

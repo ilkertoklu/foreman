@@ -75,7 +75,7 @@ module Chat::Permissions
   end
 
   def loosened_tool_names
-    allowed_before_sensitive_ones_asked = tool_calls.where(name: allowed_tool_names, sensitive: true).distinct.pluck(:name)
+    allowed_before_sensitive_ones_asked = tool_calls.where(name: allowed_tool_names, id: Decision::Request.where(sensitive: true).select(:tool_call_id)).distinct.pluck(:name)
     allowed_tool_names.reject { allowed_before_sensitive_ones_asked.include?(it) || sensitive_name?(it) }
   end
 
@@ -100,9 +100,9 @@ module Chat::Permissions
       working_project&.instructions_from_others?(creator)
     end
 
-    def mark_sensitive_changes(tools)
-      undecided_tool_calls.where(sensitive: nil).distinct.pluck(:name).each do |name|
-        undecided_tool_calls.where(sensitive: nil, name: name).update_all(sensitive: sensitive_change?(tools[name.to_sym]))
+    def record_decision_requests(tools)
+      undecided_tool_calls.where.not(id: Decision::Request.select(:tool_call_id)).each do |tool_call|
+        Decision::Request.create!(tool_call: tool_call, sensitive: sensitive_change?(tools[tool_call.name.to_sym]))
       end
     end
 

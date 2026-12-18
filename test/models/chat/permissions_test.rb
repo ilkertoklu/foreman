@@ -66,7 +66,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     respond(@chat)
     first, second = @chat.undecided_tool_calls.order(:id).to_a
 
-    assert first.sensitive?
+    assert Decision::Request.find_by!(tool_call: first).sensitive?
     assert_not @chat.allowable_in_chat?(first)
     assert @chat.asks_every_time?(first)
 
@@ -81,7 +81,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     ask_to @chat, :create_ticket
     tool_call = @chat.undecided_tool_calls.sole
 
-    assert_equal false, tool_call.sensitive
+    assert_not Decision::Request.find_by!(tool_call: tool_call).sensitive?
     assert @chat.allowable_in_chat?(tool_call)
     assert_not @chat.asks_every_time?(tool_call)
   end
@@ -89,7 +89,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
   test "a call waiting since before calls were marked counts as a deletion" do
     ask_to @chat, :create_ticket
     tool_call = @chat.undecided_tool_calls.sole
-    tool_call.update_column :sensitive, nil
+    Decision::Request.where(tool_call: tool_call).delete_all
 
     assert_not @chat.allowable_in_chat?(tool_call)
   end
@@ -116,7 +116,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     ask_to @chat, :share_ticket, number: "1042"
 
     assert @chat.reload.waiting_for_approval?
-    assert @chat.undecided_tool_calls.sole.sensitive?
+    assert Decision::Request.find_by!(tool_call: @chat.undecided_tool_calls.sole).sensitive?
   end
 
   test "an everyday write whose server says nothing about destroying may be allowed for the chat, as most servers' writes" do
@@ -125,7 +125,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     ask_to @chat, :comment_ticket, number: "1042", body: "Looking into it"
     tool_call = @chat.undecided_tool_calls.sole
 
-    assert_equal false, tool_call.sensitive
+    assert_not Decision::Request.find_by!(tool_call: tool_call).sensitive?
     assert @chat.allowable_in_chat?(tool_call)
   end
 
@@ -136,7 +136,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     ask_to @chat, :close_ticket, number: "1042"
 
     assert @chat.reload.waiting_for_approval?
-    assert @chat.undecided_tool_calls.sole.sensitive?
+    assert Decision::Request.find_by!(tool_call: @chat.undecided_tool_calls.sole).sensitive?
   end
 
   test "a tool's name says it deletes, shares or changes access by whole words" do
@@ -232,7 +232,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     assert_equal :outside_input, Chat.find(fed_from_outside.id).reason_for_asking_about(fed_from_outside.undecided_tool_calls.sole)
 
     ask_to @chat, :create_ticket
-    @chat.undecided_tool_calls.sole.update!(sensitive: nil)
+    Decision::Request.where(tool_call: @chat.undecided_tool_calls.sole).delete_all
     assert_equal :sensitive, @chat.reason_for_asking_about(@chat.undecided_tool_calls.sole)
   end
 

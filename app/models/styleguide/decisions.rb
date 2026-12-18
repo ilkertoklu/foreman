@@ -87,7 +87,7 @@ module Styleguide::Decisions
   end
 
   def rehearsed
-    decided("Issue cleanup", { number: 1042 }, name: "delete_issue", rehearsed: true, sensitive: true)
+    decided("Issue cleanup", { number: 1042 }, name: "delete_issue", rehearsal: true, unasked: true, sensitive: true)
   end
 
   def decision_queue
@@ -119,8 +119,8 @@ module Styleguide::Decisions
       call chat, connection, name, arguments, mcp_state: { "requests" => [ { "key" => "ask", "params" => question.deep_stringify_keys } ] }
     end
 
-    def decided(title, arguments, name: "create_issue", result: nil, **attributes)
-      (@decided ||= {})[title] ||= start(title).then do |chat|
+    def decided(title, arguments, name: "create_issue", result: nil, rehearsal: false, **attributes)
+      (@decided ||= {})[title] ||= start(title, rehearsal: rehearsal).then do |chat|
         ask chat, title
         call chat, connection("github"), name, arguments, result: result, decided_by: reader, **attributes
       end
