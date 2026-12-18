@@ -60,6 +60,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     def stop_listening_to_broadcasts
       page.execute_script("document.querySelectorAll('turbo-cable-stream-source').forEach(source => source.remove())")
       assert_no_selector "turbo-cable-stream-source", visible: :all
+      assert_no_selector "turbo-stream", visible: :all
     end
 
     def deliver(*streams)
