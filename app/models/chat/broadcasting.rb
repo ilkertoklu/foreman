@@ -50,6 +50,7 @@ module Chat::Broadcasting
 
   def broadcast_removed(message)
     broadcast_remove_to [ self, :messages ], target: message
+    broadcast_remove_to [ self, :messages, :guests ], target: message if shown_to_guests?
   end
 
   def broadcast_queue

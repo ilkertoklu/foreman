@@ -54,6 +54,14 @@ class Chat::GuestVisibilityTest < ActiveSupport::TestCase
     assert @chat.reload.waiting_for_approval?
   end
 
+  test "guests lose an empty reply that is taken away, as members do" do
+    reply = @chat.messages.create!(role: "assistant", content: "")
+
+    removed = capture_turbo_stream_broadcasts([ @chat, :messages, :guests ]) { reply.destroy! }
+
+    assert_equal [ [ "remove", ActionView::RecordIdentifier.dom_id(reply) ] ], removed.map { [ it["action"], it["target"] ] }
+  end
+
   private
     def guest_announcements(&)
       capture_turbo_stream_broadcasts([ @chat, :messages, :guests ], &)
