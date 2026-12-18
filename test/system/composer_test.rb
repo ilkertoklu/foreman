@@ -303,6 +303,24 @@ class ComposerTest < ApplicationSystemTestCase
     assert_field with: "Plan the offsite"
   end
 
+  test "a sent reply leaves the box with its files at once, and what the person writes while it goes out stays" do
+    amy = users(:amy_acme)
+    chat = amy.chats.start("Summarize the quotes", model: ChatModel.default_for(amy)).tap { respond(it) }
+
+    visit chat_path(chat)
+    find(".composer input[type=file][multiple]", visible: :all).attach_file(file_fixture("invoice.pdf").to_s)
+    while_the_reply_is_slow_to_go_out(answered_on: dom_id(chat, :queue)) do
+      find(REPLY_BOX).send_keys("Which one is the biggest?", :enter)
+
+      assert_field with: "", focused: true
+      assert_no_selector ".composer__files .file-chip"
+      find(REPLY_BOX).send_keys("And the smallest?")
+    end
+
+    assert_selector ".message--user", text: "Which one is the biggest?"
+    assert_equal "And the smallest?", find(REPLY_BOX).value
+  end
+
   test "the caret waits after the words the box opens with, whether the box takes the cursor on arrival or the person tabs in" do
     visit agents_recipes_path
     assert_selector "#{REPLY_BOX}:focus"
@@ -318,6 +336,22 @@ class ComposerTest < ApplicationSystemTestCase
   end
 
   private
+    def while_the_reply_is_slow_to_go_out(answered_on:)
+      page.execute_script <<~JS, answered_on
+        const [ answer ] = arguments
+        const sent = new Promise(send => window.letTheReplyGo = send)
+        const fetchNow = window.fetch
+        window.fetch = (url, options) => options?.method?.toUpperCase() === "POST" ? sent.then(() => fetchNow(url, options)) : fetchNow(url, options)
+        window.replyAnswered = new Promise(answered => addEventListener("turbo:before-stream-render", (event) => {
+          if (event.target.target !== answer) return
+          const render = event.detail.render
+          event.detail.render = async (stream) => { await render(stream); answered() }
+        }))
+      JS
+      yield
+      page.evaluate_async_script "letTheReplyGo(); replyAnswered.then(arguments[0])"
+    end
+
     def assert_caret_after_the_agent_request
       assert_equal ChatsHelper::AGENT_REQUEST, find(REPLY_BOX).value
       assert_equal [ ChatsHelper::AGENT_REQUEST.length ] * 2, find(REPLY_BOX).evaluate_script("[ this.selectionStart, this.selectionEnd ]")

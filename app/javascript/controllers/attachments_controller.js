@@ -27,6 +27,10 @@ export default class extends Controller {
     this.errorTarget.hidden = true
   }
 
+  clear() {
+    this.#setFiles([])
+  }
+
   remove({ params: { index } }) {
     this.#setFiles([ ...this.inputTarget.files ].filter((_, i) => i !== index))
   }

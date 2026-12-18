@@ -34,6 +34,10 @@ export default class extends Controller {
     sentFromHere = true
   }
 
+  clear() {
+    this.inputTarget.value = ""
+  }
+
   reach({ detail: { control } }) {
     const element = this.element.querySelector(`#${CSS.escape(control)}`)
     element?.focus()

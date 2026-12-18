@@ -3,7 +3,7 @@
 <%= form_with url: url, scope: scope, multipart: true, id: "#{prefix}_form", class: "composer",
       data: { **begun_work_data, controller: "composer attachments dictation web-search composer-menu command-menu keep-begun-work", composer_focus_on_arrival_value: focus_on_arrival, attachments_dragging_class: "composer--dragging", attachments_unsupported_value: Upload::UNSUPPORTED,
               command_menu_position_value: "{label}, {position} of {count}.",
-              action: token_list(begun_work_data[:action], "submit->composer#sent chat-panel:reach@window->composer#reach keydown->composer#submitOnEnter dragover->attachments#dragOver dragleave->attachments#dragLeave drop->attachments#drop") } do |form| %>
+              action: token_list(begun_work_data[:action], "submit->composer#sent turbo:submit-start->composer#clear turbo:submit-start->attachments#clear chat-panel:reach@window->composer#reach keydown->composer#submitOnEnter dragover->attachments#dragOver dragleave->attachments#dragLeave drop->attachments#drop") } do |form| %>
   <div class="composer__box">
     <p class="composer__error" role="alert" data-attachments-target="error" <%= tag.attributes(hidden: !error) %>>
       <%= icon :circle_alert %> <span data-attachments-target="errorMessage"><%= error %></span>

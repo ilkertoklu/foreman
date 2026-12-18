@@ -1,5 +1,8 @@
-<%= turbo_stream.update "composer" do %>
-  <%= render "chats/composer", url: chat_messages_path(@chat), scope: :message, placeholder: "Reply…", error: @chat.errors.full_messages.first,
-        picks_model: true, model: @chat.chat_model, effort: @chat.thinking_effort, stop_url: chat_cancellation_path(@chat), web_search: @chat.web_search, chat: @chat, content: @refused_content %>
+<% if @chat.errors.none? %>
+  <%= @chat.queue_stream_for(Current.user) %>
+<% else %>
+  <%= turbo_stream.update "composer" do %>
+    <%= render "chats/composer", url: chat_messages_path(@chat), scope: :message, placeholder: "Reply…", error: @chat.errors.full_messages.first,
+          picks_model: true, model: @chat.chat_model, effort: @chat.thinking_effort, stop_url: chat_cancellation_path(@chat), web_search: @chat.web_search, chat: @chat, content: @refused_content %>
+  <% end %>
 <% end %>
-<%= @chat.queue_stream_for(Current.user) if @chat.errors.none? %>

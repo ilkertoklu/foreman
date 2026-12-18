@@ -7,12 +7,13 @@ class Chats::MessagesControllerTest < ActionDispatch::IntegrationTest
     @chat = chats(:greeting)
   end
 
-  test "create posts a follow-up and resets the composer" do
+  test "create posts a follow-up and leaves the composer to the person" do
     assert_enqueued_with job: Chat::ResponseJob do
       post chat_messages_path(@chat), params: { message: { content: "Keep going" } }, as: :turbo_stream
     end
 
-    assert_turbo_stream action: :update, target: "composer"
+    assert_turbo_stream action: :replace, target: dom_id(@chat, :queue)
+    assert_no_turbo_stream action: :update, target: "composer"
     assert_equal "Keep going", @chat.reload.messages.last.content
   end
 
@@ -43,7 +44,6 @@ class Chats::MessagesControllerTest < ActionDispatch::IntegrationTest
       post chat_messages_path(@chat), params: { message: { content: "Be quick" } }, as: :turbo_stream
     end
     assert_response :success
-    assert_select ".composer__error[hidden]"
     queued = @chat.queued_messages.sole
     assert_equal "Be quick", queued.content
 
@@ -90,7 +90,6 @@ class Chats::MessagesControllerTest < ActionDispatch::IntegrationTest
     with_thinker do
       post chat_messages_path(@chat), params: { message: { content: "Think hard", model: "fake:fake-thinker", thinking_effort: "high" } }, as: :turbo_stream
       assert_equal "high", @chat.reload.thinking_effort
-      assert_select "#composer_efforts input[name='message[thinking_effort]'][value=high][checked]"
 
       get chat_path(@chat)
       assert_select "#composer_models_trigger[aria-label='Model: Sample Thinker, thinking level: High'] .model-picker__effort-name", "High"
@@ -104,7 +103,6 @@ class Chats::MessagesControllerTest < ActionDispatch::IntegrationTest
 
     post chat_messages_path(@chat), params: { message: { content: "What’s the latest news?", web_search: "1" } }, as: :turbo_stream
     assert @chat.reload.web_search?
-    assert_select "input[name='message[web_search]'][checked]"
 
     stub_replies "Rates held steady today."
     respond(@chat)
