@@ -1,4 +1,4 @@
-<%# locals: (form:, project:, chosen_people: nil) -%>
+<%# locals: (form:, project:) -%>
 <%= render "errors", errors: project.errors %>
 
 <div class="project-form__fields">
@@ -62,7 +62,7 @@
         <%= render "projects/person", person: person, chosen: true, always_on: true %>
       <% end %>
       <% project.people_to_choose_from.each do |person| %>
-        <%= render "projects/person", person: person, chosen: chosen_people ? chosen_people.include?(person) : project.seated?(person) %>
+        <%= render "projects/person", person: person, chosen: project.chosen?(person) %>
       <% end %>
     </div>
   </fieldset>

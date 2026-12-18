@@ -10,7 +10,7 @@
   </header>
 
   <%= form_with model: @project, class: "project-form__form", data: unsaved_changes_guard do |form| %>
-    <%= render layout: "projects/fields", locals: { form: form, project: @project, chosen_people: @chosen_people } do %>
+    <%= render layout: "projects/fields", locals: { form: form, project: @project } do %>
       <%= link_to "Cancel", projects_path, class: "btn btn--ghost" %>
       <%= form.submit "Create the project", class: "btn" %>
     <% end %>

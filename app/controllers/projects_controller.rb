@@ -24,13 +24,11 @@ class ProjectsController < ApplicationController
   end
 
   def create
-    @project = Current.account.projects.new(project_attributes)
+    @project = Current.account.projects.new(project_params)
 
     if @project.save
-      @project.seat(chosen_people) if chosen_people
       redirect_to @project, notice: "#{@project.name} is created."
     else
-      @chosen_people = chosen_people&.to_a
       render :new, status: :unprocessable_content
     end
   end
@@ -39,10 +37,7 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    updated = @project.update(project_attributes)
-    @project.seat(chosen_people) if updated && chosen_people
-
-    autosave updated do |saved|
+    autosave @project.update(project_params) do |saved|
       if saved
         redirect_to @project, notice: "Updated the project."
       else
@@ -66,13 +61,5 @@ class ProjectsController < ApplicationController
 
     def project_params
       params.expect(project: [ :name, :description, :all_access, person_ids: [] ])
-    end
-
-    def project_attributes
-      project_params.except(:person_ids)
-    end
-
-    def chosen_people
-      Current.account.users.where(id: project_params[:person_ids]) if project_params.key?(:person_ids)
     end
 end
