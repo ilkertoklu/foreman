@@ -18,7 +18,7 @@ module Chat::GuestVisibility
   end
 
   def show_to_guests
-    Chat::GuestShare.create_or_find_by(chat: self)
+    Chat::GuestShare.create_or_find_by(chat: self).tap { errors.merge!(it.errors) }
     reload_guest_share
     shown_to_guests?
   end

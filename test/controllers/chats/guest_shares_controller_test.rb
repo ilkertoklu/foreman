@@ -22,4 +22,28 @@ class Chats::GuestSharesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert @chat.reload.shown_to_guests?
   end
+
+  test "a chat outside a project or an agent run stays hidden from guests and says why" do
+    sign_in_as identities(:amy)
+    outside = users(:amy_acme).chats.start("Notes", model: ChatModel.default_for(users(:amy_acme)))
+    run = agents(:daily_summary).tap { it.update!(project: projects(:budget)) }.run_later(input: "Go")
+
+    [ outside, run ].each do |chat|
+      post chat_guest_share_path(chat)
+
+      assert_redirected_to chat_path(chat)
+      assert_equal "Only project chats can be shown to guests.", flash[:alert]
+      assert_not chat.reload.shown_to_guests?
+    end
+  end
+
+  test "a chat in the project everyone is in stays hidden from guests and says why" do
+    sign_in_as identities(:amy)
+    chat = users(:amy_acme).chats.start("Notes", model: ChatModel.default_for(users(:amy_acme)), project: projects(:acme_hq))
+
+    post chat_guest_share_path(chat)
+
+    assert_equal "The project everyone is in can’t be shown to guests, because it can’t have guests.", flash[:alert]
+    assert_not chat.reload.shown_to_guests?
+  end
 end

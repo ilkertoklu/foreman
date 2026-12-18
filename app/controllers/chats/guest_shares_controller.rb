@@ -5,7 +5,7 @@ class Chats::GuestSharesController < ApplicationController
     if @chat.show_to_guests
       redirect_back_or_to @chat, notice: "Guests of #{@chat.project.name} can now see this chat. They can only read the replies."
     else
-      redirect_back_or_to @chat, alert: "This chat can’t be shown to guests because #{@chat.project.name} can’t have guests."
+      redirect_back_or_to @chat, alert: @chat.errors.full_messages.to_sentence
     end
   end
 
