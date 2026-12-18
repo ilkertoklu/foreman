@@ -87,7 +87,7 @@
   --destructive-solid: light-dark(var(--destructive), oklch(from var(--hue-orange) 0.55 c h));
   --destructive-fill: light-dark(
     color-mix(in oklab, var(--destructive) 10%, transparent),
-    color-mix(in oklab, var(--destructive) 20%, transparent)
+    color-mix(in oklab, var(--destructive) 14%, transparent)
   );
   --border: light-dark(#29353c1f, #e1e5e81f);
   --input: light-dark(#29353c3d, #e1e5e83d);
@@ -105,7 +105,7 @@
   --hue-green: light-dark(#19874d, #3fc27f);
   --hue-blue: light-dark(#2377d2, #4f9bea);
   --hue-orange: light-dark(#ff5229, #ff6a45);
-  --hue-orange-text: light-dark(#c2402b, #ff8f78);
+  --hue-orange-text: light-dark(#b4321e, #ff8f78);
 
   --brand-hat: #ffdc74;
 
