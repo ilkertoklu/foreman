@@ -125,21 +125,6 @@ class ApprovalsHelperTest < ActionView::TestCase
       note_on(forked.reload, viewer: @amy)
   end
 
-  test "a card drawn for no one in particular has no answer buttons, even inside the decider's own request" do
-    @amy = users(:amy_acme)
-    connect_fake_tools(@amy)
-    chat = start_chat(permission_mode: "ask")
-    ask_to chat, :create_ticket
-
-    card = Current.set(user: @amy) do
-      ApplicationController.renderer.new(script_name: chat.account.slug)
-        .render(partial: "messages/approval", locals: { decision: Decision.new(chat.undecided_tool_calls.sole, chat: chat) })
-    end
-
-    assert_no_match "/approval", card
-    assert_includes card, "approval--others"
-  end
-
   test "a change in a teammate's agent chat says the agent's approvers decide" do
     @amy, mike = users(:amy_acme), users(:mike_acme)
     agent = agents(:daily_summary)

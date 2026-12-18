@@ -96,6 +96,17 @@ class Chat::ApprovalsTest < ActiveSupport::TestCase
     assert_nil Nokogiri::HTML5.fragment(last_page.(shared).to_html).at_css(".approval")
   end
 
+  test "the question everyone else reads has no answer buttons, even when the decider's own request draws it" do
+    chat = start_asking_first
+    stub_replies tool_call(:ask_person, question: "Which customer is this for?", options: [ { label: "Atlas Grocers", then: "I’ll open it for Atlas Grocers." }, { label: "Metro Yards", then: "I’ll open it for Metro Yards." } ], recommended: 1), "OK."
+
+    shared = Current.set(user: @user) { capture_turbo_stream_broadcasts([ chat, :messages ]) { respond(chat) } }
+
+    card = Nokogiri::HTML5.fragment(shared.reverse.find { it["action"] == "replace" && it["target"] == "messages" }.to_html)
+    assert card.at_css(".approval.approval--others")
+    assert_empty card.css("form[action*='/tool_calls/']")
+  end
+
   test "approving runs the tool and the answer continues" do
     tool_call = @chat.undecided_tool_calls.sole
     stub_replies "Ticket #1048 opened."
