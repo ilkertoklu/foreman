@@ -18,10 +18,25 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
         window.Stimulus?.getControllerForElementAndIdentifier(element, identifier)))
   JS
 
+  # Cuprite takes an element whose center shows one of its own children, like a button's label, for a covered one and
+  # scrolls the page to center it. A menu anchored to its button follows that scroll only at the next frame, so a click
+  # aimed before that frame lands beside the item.
+  CLICKS_LEAVE_ELEMENTS_IN_VIEW_WHERE_THEY_ARE = <<~JS
+    Object.defineProperty(window, "_cuprite", { configurable: true, set(cuprite) {
+      Object.defineProperty(window, "_cuprite", { value: cuprite, writable: true, configurable: true })
+      cuprite._isInViewport = (node) => {
+        const { top, left, bottom, right, width, height } = node.getBoundingClientRect()
+        return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth &&
+          node.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+      }
+    } })
+  JS
+
   PATIENCE_WHILE_SEVERAL_SUITES_SHARE_THE_MACHINE = 20
 
   Capybara.default_max_wait_time = PATIENCE_WHILE_SEVERAL_SUITES_SHARE_THE_MACHINE
   driven_by :cuprite, screen_size: [ 1440, 900 ], options: { browser_path: BROWSER_PATH, browser_options: WITHOUT_A_MOUSE_LIKE_CI,
+    init_scripts: [ { source: CLICKS_LEAVE_ELEMENTS_IN_VIEW_WHERE_THEY_ARE } ],
     timeout: PATIENCE_WHILE_SEVERAL_SUITES_SHARE_THE_MACHINE, process_timeout: PATIENCE_WHILE_SEVERAL_SUITES_SHARE_THE_MACHINE }
 
   include SessionTestHelper

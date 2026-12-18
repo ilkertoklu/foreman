@@ -25,6 +25,17 @@ class MenusTest < ApplicationSystemTestCase
     assert_button "Search or jump to", focused: true
   end
 
+  test "a click on a menu item already in view leaves the page where it is, so the menu anchored to its button stays under the pointer" do
+    with_thinker do
+      visit new_chat_path
+      find("#composer_models_trigger").click
+      within("#composer_models") { click_on "More models" }
+
+      assert_selector "#composer_costlier_models"
+      assert_equal 0, evaluate_script("scrollY")
+    end
+  end
+
   test "on a phone a menu in the jump panel opens over it and Escape puts focus back on the menu's button" do
     page.current_window.resize_to 390, 844
     chat = users(:amy_acme).chats.start("Refund policy", model: ChatModel.default_for(users(:amy_acme)))
