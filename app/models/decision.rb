@@ -108,7 +108,7 @@ class Decision
   def decided_by_id = verdict&.creator_id
 
   def pending? = tool_call.approval == "pending"
-  def approved? = tool_call.approval == "approved"
+  def approved? = tool_call.approval.in?(%w[ approved remembered ])
   def denied? = tool_call.approval == "denied"
   def decided? = approved? || denied?
 

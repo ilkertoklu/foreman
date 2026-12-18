@@ -21,8 +21,8 @@ class Integration::GmailTest < ActiveSupport::TestCase
     @stubs.post("/gmail/v1/users/me/drafts/send") { |env| @sent << JSON.parse(env.body); [ 200, {}, { id: "m-9" }.to_json ] }
   end
 
-  test "sending asks every time, even when the chat edits without asking and allows this tool" do
-    @chat.update!(permission_mode: "edits", allowed_tool_names: %w[ gmail_fake_send_draft ])
+  test "sending asks every time, even when the chat edits without asking, and can't be allowed for the chat" do
+    @chat.update!(permission_mode: "edits")
     ask_to_send to: "alex@atlas.example, billing@acme.example"
 
     assert @chat.reload.waiting_for_approval?

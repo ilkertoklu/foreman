@@ -154,7 +154,6 @@ Rails.application.routes.draw do
       resource :cancellation, only: :create
       resources :forks, only: :create
       resource :permissions, only: :update
-      resource :allowed_tools, only: :destroy
       resources :tool_calls, only: [] do
         resource :approval, only: :create
         resource :denial, only: :create

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_090102) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_093152) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "external_id", null: false
@@ -174,7 +174,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_090102) do
     t.datetime "archived_at"
     t.boolean "rehearsal", default: false, null: false
     t.boolean "web_search", default: false, null: false
-    t.json "allowed_tool_names", default: [], null: false
     t.string "claim_token"
     t.datetime "claimed_until"
     t.string "reply_error"

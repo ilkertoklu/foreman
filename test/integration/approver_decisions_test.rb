@@ -53,15 +53,21 @@ class ApproverDecisionsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
 
     assert_equal "pending", @tool_call.reload.approval
-    assert_empty @run.reload.allowed_tool_names
   end
 
-  test "the creator still allows a tool for the rest of the run" do
+  test "the creator still allows a tool for the rest of the run, and is named as its approver" do
     sign_in_as identities(:dana)
+    stub_replies "Opened."
 
     post chat_tool_call_approval_path(@run, @tool_call), params: { in_chat: "1" }
+    perform_enqueued_jobs only: Chat::ResponseJob
 
-    assert_equal [ "fake_tools_create_ticket" ], @run.reload.allowed_tool_names
+    assert_equal "remembered", @tool_call.reload.approval
+    assert_match "Dana Adams approved this action", @tool_call.result.content
+    get chat_path(@run)
+    assert_select ".approval--signed .approval__outcome", "Dana Adams approved · done"
+    get agent_path(@agent)
+    assert_select ".run-stage__step", /Dana Adams approved/
   end
 
   test "an approver opens the run to read it" do

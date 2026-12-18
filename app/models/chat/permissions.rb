@@ -56,12 +56,12 @@ module Chat::Permissions
     return true if asks_before_every_change? || source.always_asks?(tool.name)
     return !allows_everything? if sensitive_change?(tool)
 
-    !(allows_edits? || allowed_tool_names.include?(tool.name))
+    !allows_edits?
   end
 
   def record_unasked_change(tool_call)
     tool, source = to_llm.tools[tool_call.name.to_sym], tool_source(tool_call.name)
-    return if tool.nil? || source.nil? || tool.read_only? || asks_approval_for?(source, tool)
+    return if tool.nil? || source.nil? || tool.read_only?
 
     if (unasked = tool_calls.find_by(tool_call_id: tool_call.id, approval: nil))
       Chat::UnaskedChange.find_or_create_by!(tool_call: unasked)
@@ -84,8 +84,7 @@ module Chat::Permissions
   end
 
   def loosened_tool_names
-    allowed_before_sensitive_ones_asked = tool_calls.where(name: allowed_tool_names, id: Decision::Request.where(sensitive: true).select(:tool_call_id)).distinct.pluck(:name)
-    allowed_tool_names.reject { allowed_before_sensitive_ones_asked.include?(it) || sensitive_name?(it) }
+    tool_calls.where(approval: "remembered").order(:id).pluck(:name).uniq
   end
 
   def allows_edits?

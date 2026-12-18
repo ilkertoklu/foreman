@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Chat::ToolActivityTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   setup do
     @user = users(:amy_acme)
     connect_fake_tools(@user)
@@ -83,12 +85,16 @@ class Chat::ToolActivityTest < ActiveSupport::TestCase
   end
 
   test "a change allowed in the chat ran without asking, yet isn't counted as a read" do
-    chat = @user.chats.start("Open ticket", model: ChatModel.default_for(@user))
-    chat.update!(allowed_tool_names: [ "fake_tools_create_ticket" ])
+    chat = @user.chats.start("Open ticket", model: ChatModel.default_for(@user), permission_mode: "ask")
+    stub_replies tool_call(:fake_tools_create_ticket, title: "Q2", body: "Revenue"), "OK."
+    respond(chat)
+    stub_replies "Ticket opened."
+    perform_enqueued_jobs { chat.decide chat.undecided_tool_calls.sole, approved: true, in_chat: true }
+    chat.post "Open one more"
     stub_replies tool_call(:fake_tools_create_ticket, title: "Q3", body: "Revenue"), "Ticket opened."
     respond(chat)
 
-    call = chat.tool_calls.sole
+    call = chat.tool_calls.order(:id).last
     assert_nil call.approval
     assert Decision.new(call).changed_without_asking?
     assert_not activity_of(call).any?

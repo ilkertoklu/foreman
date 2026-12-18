@@ -73,7 +73,6 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     assert_equal "pending", tool_call.reload.approval
-    assert_empty @chat.reload.allowed_tool_names
   end
 
   test "an approval sent from a card made before connections stopped remembering allows only that call" do
@@ -81,7 +80,6 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
     post chat_tool_call_approval_path(@chat, tool_call), params: { always: "1" }
 
     assert_equal "approved", tool_call.reload.approval
-    assert_empty @chat.reload.allowed_tool_names
   end
 
   test "an approved change stays in the chat as a quiet card that says who approved it, with nothing left to press" do
@@ -130,7 +128,7 @@ class Chats::ApprovalsControllerTest < ActionDispatch::IntegrationTest
     post chat_tool_call_approval_path(@chat, tool_call), params: { draft: "A short note.", in_chat: "1" }
 
     assert_equal({ "to" => "mark@example.com", "subject" => "Decisions", "body" => "A short note." }, Decision.new(tool_call.reload).edited_arguments)
-    assert_includes @chat.reload.allowed_tool_names, "fake_tools_send_message"
+    assert_equal "remembered", tool_call.approval
   end
 
   test "someone who doesn't decide can't change a draft" do

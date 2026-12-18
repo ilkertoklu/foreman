@@ -37,8 +37,7 @@ class QuickDecisionsTest < ApplicationSystemTestCase
     within("##{dom_id(@to_olivia)}") { click_on "Allow for this chat: Send email" }
 
     assert_selector "##{dom_id(@to_olivia)}.approval--signed"
-    assert_equal %w[ denied approved ], [ @to_mark.reload, @to_olivia.reload ].map(&:approval)
-    assert_includes @chat.reload.allowed_tool_names, "fake_tools_send_message"
+    assert_equal %w[ denied remembered ], [ @to_mark.reload, @to_olivia.reload ].map(&:approval)
   end
 
   test "on a phone, a card approved in the chat while the answer to the one before is still arriving is approved too" do
@@ -82,7 +81,7 @@ class QuickDecisionsTest < ApplicationSystemTestCase
     find("body").send_keys([ :shift, "a" ])
 
     assert_text "Nothing is waiting for you"
-    assert_equal %w[ approved approved ], [ @to_mark.reload, @to_olivia.reload ].map(&:approval)
+    assert_equal %w[ remembered approved ], [ @to_mark.reload, @to_olivia.reload ].map(&:approval)
   end
 
   private

@@ -405,17 +405,17 @@ class AgentTest < ActiveSupport::TestCase
     assert_empty fake_tools.calls
   end
 
-  test "a tool allowed in the run still asks when the run is fed from outside" do
+  test "a tool approved in a run fed from outside isn't allowed for the rest of the run" do
     connection = connect_fake_tools(users(:amy_acme))
     agents(:github_triage).update!(connection_ids: [ connection.id ])
-    stub_replies tool_call(:fake_tools_delete_ticket, number: "1042"), "OK."
+    stub_replies tool_call(:fake_tools_create_ticket, title: "x", body: "y"), "OK."
 
-    run = agents(:github_triage).run_later(trigger: :webhook, input: "Delete ticket")
-    run.update!(allowed_tool_names: [ "fake_tools_delete_ticket" ])
+    run = agents(:github_triage).run_later(trigger: :webhook, input: "Open ticket")
     respond(run)
+    tool_call = run.undecided_tool_calls.sole
+    run.decide tool_call, approved: true, in_chat: true
 
-    assert run.reload.waiting_for_approval?
-    assert_empty fake_tools.calls
+    assert_equal "approved", tool_call.reload.approval
   end
 
   test "an agent never runs on a teammate's connection" do

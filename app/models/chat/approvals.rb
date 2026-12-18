@@ -32,6 +32,7 @@ module Chat::Approvals
     if approved
       return false if answered_rather_than_approved?(tool_call)
       return false unless claim_decision(tool_call, by: by) { approve(as_edited(tool_call, draft)) }
+      allow_in_chat(tool_call, by: by) if in_chat && allowable_in_chat?(decision_on(tool_call), by: by)
     else
       decision = decision_on(tool_call)
       reason = reason.to_s.squish.first(DENIAL_REASON_LIMIT).presence
@@ -40,7 +41,6 @@ module Chat::Approvals
       return false unless claim_decision(tool_call, by: by, reason: kept, question: question) { decline(question || tool_call, denial_note(tool_call, reason)) }
     end
 
-    allow_in_chat(tool_call, by: by) if approved && in_chat && allowable_in_chat?(decision_on(tool_call), by: by)
     decided
     true
   end
@@ -125,7 +125,7 @@ module Chat::Approvals
     end
 
     def approved_verdict
-      Decision::Verdict.find_by(tool_call: tool_calls.where(approval: "approved", tool_call_id: Current.tool_call_id)) if Current.tool_call_id
+      Decision::Verdict.find_by(tool_call: tool_calls.where(approval: %w[ approved remembered ], tool_call_id: Current.tool_call_id)) if Current.tool_call_id
     end
 
     def note_of_approval(verdict)
@@ -136,13 +136,11 @@ module Chat::Approvals
       end
     end
 
+    # Remembering drops the other waiting calls to the tool out of the questions without a decision on their
+    # records, so they're approved first, each in the name of the person who allowed the tool.
     def allow_in_chat(tool_call, by:)
-      with_lock { update!(allowed_tool_names: (allowed_tool_names + [ tool_call.name ]).uniq) }
-      approve_other_waiting_calls_to_the_same_tool(tool_call, by: by)
-    end
-
-    def approve_other_waiting_calls_to_the_same_tool(tool_call, by:)
       undecided_tool_calls.where(name: tool_call.name).each { |call| claim_decision(call, by: by) { approve(call) } }
+      approve(tool_call, remember: true)
     end
 
     def claim_decision(tool_call, by:, reason: nil, question: nil, answer: nil)

@@ -37,8 +37,7 @@ class DecisionsTest < ApplicationSystemTestCase
     find("body").send_keys([ :shift, "a" ])
 
     assert_selector ".decision-row", count: 2
-    assert_equal "approved", @tool_call.reload.approval
-    assert_equal [ "fake_tools_create_ticket" ], @chat.reload.allowed_tool_names
+    assert_equal "remembered", @tool_call.reload.approval
   end
 
   test "W opens why the change is asked, a refresh keeps it open, and W closes it" do

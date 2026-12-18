@@ -12,10 +12,11 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
   test "a tool allowed for this chat runs without asking here, and asks again in another chat" do
     ask_to @chat, :create_ticket
     stub_replies "Opened it."
-    @chat.decide @chat.undecided_tool_calls.sole, approved: true, in_chat: true
+    allowed = @chat.undecided_tool_calls.sole
+    @chat.decide allowed, approved: true, in_chat: true
     perform_enqueued_jobs
 
-    assert_equal [ "fake_tools_create_ticket" ], @chat.reload.allowed_tool_names
+    assert_equal "remembered", allowed.reload.approval
 
     @chat.post "Open one more"
     ask_to @chat, :create_ticket
@@ -28,18 +29,21 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     assert_equal 2, fake_tools.calls.size
   end
 
-  test "allowing a tool for the chat lets the same tool waiting beside it run too" do
+  test "allowing a tool for the chat lets the same tool waiting beside it run too, approved by the same person" do
     stub_replies reply_with(tool_calls: [ tool_call(:fake_tools_create_ticket, title: "a", body: "b"), tool_call(:fake_tools_create_ticket, title: "c", body: "d") ]),
       "OK."
     respond(@chat)
     stub_replies "Both are open."
+    first, second = @chat.undecided_tool_calls.order(:id).to_a
 
     assert_enqueued_with job: Chat::ResponseJob do
-      @chat.decide @chat.undecided_tool_calls.order(:id).first, approved: true, in_chat: true
+      @chat.decide first, approved: true, in_chat: true
     end
     perform_enqueued_jobs
 
     assert_equal %w[ a c ], fake_tools.calls.map { it[:arguments]["title"] }
+    assert_equal %w[ remembered approved ], [ first, second ].map { it.reload.approval }
+    assert_equal [ @user, @user ], [ first, second ].map { Decision.new(it).decided_by }
   end
 
   test "editing without asking runs changes, but deleting and sharing still ask" do
@@ -74,7 +78,6 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
 
     assert_equal "approved", first.reload.approval
     assert_equal "pending", second.reload.approval
-    assert_empty @chat.reload.allowed_tool_names
   end
 
   test "an everyday change is marked as one the chat may allow" do
@@ -101,24 +104,9 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     assert_not @chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat))
   end
 
-  test "a deletion allowed for the chat before keeps asking, and only allowing everything lets it through" do
-    @chat.update!(allowed_tool_names: [ "fake_tools_delete_ticket" ])
-    ask_to @chat, :delete_ticket, number: "1042"
-    assert @chat.reload.waiting_for_approval?
-    @chat.decide @chat.undecided_tool_calls.sole, approved: false
-    perform_enqueued_jobs
-
-    @user.account.update!(allow_everything_enabled: true)
-    @chat = Chat.find(@chat.id)
-    @chat.update!(permission_mode: "everything")
-    @chat.post "Delete it"
-    ask_to @chat, :delete_ticket, number: "1045"
-    assert_equal [ "1045" ], fake_tools.calls.map { it[:arguments]["number"] }
-  end
-
   test "a tool named for sharing asks every time even when the server calls it harmless" do
     fake_tools.tool("share_ticket", "Shares the ticket with a customer.", { number: :string }, title: "Share ticket", destructive: false) { "Shared." }
-    @chat.update!(allowed_tool_names: [ "fake_tools_share_ticket" ])
+    @chat.update!(permission_mode: "edits")
 
     ask_to @chat, :share_ticket, number: "1042"
 
@@ -138,7 +126,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
 
   test "a tool its server says destroys asks every time whatever its name" do
     fake_tools.tool("close_ticket", "Closes the ticket and erases its history.", { number: :string }, title: "Close ticket", destructive: true) { "Closed." }
-    @chat.update!(permission_mode: "edits", allowed_tool_names: [ "fake_tools_close_ticket" ])
+    @chat.update!(permission_mode: "edits")
 
     ask_to @chat, :close_ticket, number: "1042"
 
@@ -159,9 +147,13 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     end
   end
 
-  test "the chat's permissions list only what they still let through" do
-    ask_to @chat, :create_ticket
-    @chat.update!(allowed_tool_names: %w[ fake_tools_delete_ticket fake_tools_create_ticket ])
+  test "the chat's permissions list the tools allowed for it, and not a deletion approved with them" do
+    stub_replies reply_with(tool_calls: [ tool_call(:fake_tools_create_ticket, title: "a", body: "b"), tool_call(:fake_tools_delete_ticket, number: "1042") ]),
+      "OK."
+    respond(@chat)
+    created, deleted = @chat.undecided_tool_calls.order(:id).to_a
+    @chat.decide deleted, approved: true, in_chat: true
+    @chat.decide created, approved: true, in_chat: true
 
     assert_equal [ "fake_tools_create_ticket" ], @chat.loosened_tool_names
   end
@@ -198,7 +190,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     @user.account.update!(allow_everything_enabled: true)
     agents(:daily_summary).update!(connection_ids: [ @connection.id ])
     run = agents(:daily_summary).run_later(trigger: :webhook, input: "Open a new ticket.")
-    run.update!(permission_mode: "everything", allowed_tool_names: [ "fake_tools_create_ticket" ])
+    run.update!(permission_mode: "everything")
 
     ask_to run, :create_ticket
 

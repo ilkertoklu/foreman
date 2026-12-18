@@ -62,7 +62,6 @@ class Agent::ApproverTest < ActiveSupport::TestCase
     run.decide tool_call, approved: true, in_chat: true, by: approver
 
     assert_equal "approved", tool_call.reload.approval
-    assert_empty run.reload.allowed_tool_names
   end
 
   test "approvers are active members of the account who can see the agent's project" do

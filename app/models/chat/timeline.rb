@@ -49,7 +49,8 @@ class Chat::Timeline
       elsif decision.asked_person? then answer_state(decision)
       elsif decision.server_question_declined? then :denied
       elsif decision.server_question_answered? then :approved
-      elsif decision.decided? then decision.tool_call.approval.to_sym
+      elsif decision.approved? then :approved
+      elsif decision.denied? then :denied
       end
       Decision.new(label: tool_label(decision.tool_call.name), state: state, decider: decision.decided_by&.name) if state
     end

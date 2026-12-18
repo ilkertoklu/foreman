@@ -18,7 +18,7 @@ class Chats::PermissionsControllerTest < ActionDispatch::IntegrationTest
 
     post chat_tool_call_approval_path(@chat, tool_call), params: { in_chat: "1" }
     assert_redirected_to chat_path(@chat)
-    assert_equal [ "fake_tools_create_ticket" ], @chat.reload.allowed_tool_names
+    assert_equal "remembered", tool_call.reload.approval
   end
 
   test "the bar's approval mode switches the chat between asking first and allowing edits at once" do
@@ -50,16 +50,12 @@ class Chats::PermissionsControllerTest < ActionDispatch::IntegrationTest
     assert @chat.reload.allows_everything?
   end
 
-  test "the tools allowed in the chat are listed and can be reset" do
-    @chat.update!(allowed_tool_names: [ "fake_tools_create_ticket" ])
+  test "the tools allowed in the chat are listed" do
+    post chat_tool_call_approval_path(@chat, ruby_llm_tool_calls(:ticket_request)), params: { in_chat: "1" }
 
     get chat_path(@chat)
     assert_select "##{dom_id(@chat, :allowed_tools)} .badge", "Fake Tools · Open ticket"
     assert_select "##{dom_id(@chat, :permissions_trigger)}[aria-label^='Changes: 1 ']"
-
-    delete chat_allowed_tools_path(@chat), as: :turbo_stream
-    assert_response :success
-    assert_empty @chat.reload.allowed_tool_names
   end
 
   test "no approval modes where changes are off for everyone" do
@@ -73,8 +69,6 @@ class Chats::PermissionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as identities(:zoe)
 
     patch chat_permissions_path(@chat), params: { chat: { permission_mode: "edits" } }
-    assert_response :not_found
-    delete chat_allowed_tools_path(@chat)
     assert_response :not_found
     assert_not @chat.reload.allows_edits?
   end
