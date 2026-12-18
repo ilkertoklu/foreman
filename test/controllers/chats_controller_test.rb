@@ -864,6 +864,23 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal queries.first, queries.last
   end
 
+  test "a chat's decision cards read whether each change is sensitive in one query, however many there are" do
+    amy = users(:amy_acme)
+    connect_fake_tools(amy)
+    queries = [ 1, 3 ].map do |cards|
+      chat = amy.chats.start("Open tickets", model: ChatModel.default_for(amy), permission_mode: "ask")
+      stub_replies reply_with(tool_calls: cards.times.map { tool_call(:fake_tools_create_ticket, title: "Ticket #{it}", body: "Note") }), "OK."
+      respond(chat)
+      get chat_path(chat)
+      assert_select "#messages .approval", cards
+      assert_select "#messages .approval__allow", cards
+
+      queries_during(on: "decision_requests") { get chat_path(chat) }
+    end
+
+    assert_equal [ 1, 1 ], queries
+  end
+
   test "an answer without tool calls has no summary" do
     chat = users(:amy_acme).chats.start("Hello", model: ChatModel.default_for(users(:amy_acme)))
     respond(chat)

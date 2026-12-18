@@ -26,8 +26,9 @@ class Decision
     ids = tool_calls.map(&:id)
     verdicts = Verdict.includes(:creator).where(tool_call_id: ids).index_by(&:tool_call_id)
     unasked_changes = Chat::UnaskedChange.where(tool_call_id: ids).index_by(&:tool_call_id)
+    requests = Request.where(tool_call_id: ids).index_by(&:tool_call_id)
 
-    tool_calls.map { new(it, chat: chat, snoozed_until: snoozes[it.id], verdict: verdicts[it.id], unasked_change: unasked_changes[it.id]) }
+    tool_calls.map { new(it, chat: chat, snoozed_until: snoozes[it.id], verdict: verdicts[it.id], unasked_change: unasked_changes[it.id], request: requests[it.id]) }
   end
 
   def self.undecided_tool_calls
@@ -204,7 +205,11 @@ class Decision
   end
 
   def reason_for_asking
-    chat.reason_for_asking_about(tool_call)
+    chat.reason_for_asking_about(self)
+  end
+
+  def known_not_sensitive?
+    request&.sensitive == false
   end
 
   def words_when_asking
@@ -256,6 +261,10 @@ class Decision
   private
     def unasked_change
       @records.fetch(:unasked_change) { @records[:unasked_change] = Chat::UnaskedChange.find_by(tool_call: tool_call) }
+    end
+
+    def request
+      @records.fetch(:request) { @records[:request] = Request.find_by(tool_call: tool_call) }
     end
 
     def requests

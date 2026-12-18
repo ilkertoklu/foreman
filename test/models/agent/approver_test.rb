@@ -55,9 +55,9 @@ class Agent::ApproverTest < ActiveSupport::TestCase
     approver = users(:zoe_globex)
     agents(:weekly_report).update_approvers [ users(:dana_globex), approver ]
     run, tool_call = chats(:weekly_report_run), ruby_llm_tool_calls(:weekly_report_run)
-    assert run.allowable_in_chat?(tool_call, by: users(:dana_globex))
+    assert run.allowable_in_chat?(Decision.new(tool_call, chat: run), by: users(:dana_globex))
 
-    assert_not run.allowable_in_chat?(tool_call, by: approver)
+    assert_not run.allowable_in_chat?(Decision.new(tool_call, chat: run), by: approver)
 
     run.decide tool_call, approved: true, in_chat: true, by: approver
 

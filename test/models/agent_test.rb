@@ -389,7 +389,7 @@ class AgentTest < ActiveSupport::TestCase
     respond(run)
 
     assert run.reload.waiting_for_approval?
-    assert_equal :outside_input, run.reason_for_asking_about(run.undecided_tool_calls.sole)
+    assert_equal :outside_input, Decision.new(run.undecided_tool_calls.sole, chat: run).reason_for_asking
   end
 
   test "a run fed by an email asks before every change" do
@@ -558,7 +558,7 @@ class AgentTest < ActiveSupport::TestCase
     assert_not @mike.decides_in?(chat)
     assert chat.accessible_to?(@amy)
     assert_includes @amy.pending_decisions.map { it.message.chat }, chat
-    assert_equal :borrowed_agent, chat.reason_for_asking_about(chat.undecided_tool_calls.sole)
+    assert_equal :borrowed_agent, Decision.new(chat.undecided_tool_calls.sole, chat: chat).reason_for_asking
   end
 
   test "a conversation waiting for approval emails nobody: its person is on the page" do

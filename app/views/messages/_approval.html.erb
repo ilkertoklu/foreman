@@ -7,7 +7,7 @@
   <%= render "messages/approval_top", tool_call: tool_call, sender: approval_sender(source), title: approval_title(decision), source: source&.display_name,
         status: rehearsed ? "Rehearsal" : approval_status(decision, signed: signed, deciding: deciding, deciders: deciders) %>
 
-  <% if !signed && !rehearsed && (note = approval_note(chat, tool_call, viewer: viewer)) %>
+  <% if !signed && !rehearsed && (note = approval_note(decision, viewer: viewer)) %>
     <p class="approval__note"><%= note %></p>
   <% end %>
 
@@ -49,7 +49,7 @@
               aria: { describedby: dom_id(tool_call, :title), keyshortcuts: ("A" if shortcuts) }, data: { decisions_target: "approve" } do %>Approve<% if shortcuts %> <kbd class="kbd">A</kbd><% end %><% end %>
         <%= render "messages/deny_button", chat: chat, tool_call: tool_call, shortcuts: shortcuts %>
       </div>
-      <% if chat.allowable_in_chat?(tool_call, by: viewer) %>
+      <% if chat.allowable_in_chat?(decision, by: viewer) %>
         <div class="approval__allow">
           <%= button_tag name: "in_chat", value: "1", form: dom_id(tool_call, :approval), class: "btn btn--ghost btn--sm",
                 aria: { describedby: dom_id(tool_call, :title), keyshortcuts: ("Shift+A" if shortcuts) }, data: { decisions_target: "approveInChat" } do %>Allow for this chat: <%= source.tool_title(tool_call.name) %><% if shortcuts %> <kbd class="kbd">⇧A</kbd><% end %><% end %>

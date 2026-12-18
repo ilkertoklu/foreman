@@ -43,12 +43,12 @@ module Chat::Permissions
     acting_agent.present? && acting_agent.creator != creator
   end
 
-  def allowable_in_chat?(tool_call, by: creator)
-    loosenable?(tool_call, by: by) && known_not_sensitive?(tool_call)
+  def allowable_in_chat?(decision, by: creator)
+    loosenable?(decision.tool_call, by: by) && decision.known_not_sensitive?
   end
 
-  def asks_every_time?(tool_call, by: creator)
-    loosenable?(tool_call, by: by) && !known_not_sensitive?(tool_call)
+  def asks_every_time?(decision, by: creator)
+    loosenable?(decision.tool_call, by: by) && !decision.known_not_sensitive?
   end
 
   def asks_approval_for?(source, tool)
@@ -68,8 +68,8 @@ module Chat::Permissions
     end
   end
 
-  def reason_for_asking_about(tool_call)
-    source = tool_source(tool_call.name)
+  def reason_for_asking_about(decision)
+    tool_call, source = decision.tool_call, tool_source(decision.tool_call.name)
 
     if tool_call.name == Chat::ProposeAgentTool.tool_name then :lasting_change
     elsif outside_input? then :outside_input
@@ -78,7 +78,7 @@ module Chat::Permissions
     elsif borrowed_agent? then :borrowed_agent
     elsif source&.always_asks?(tool_call.name) then :irrevocable
     elsif run? then :agent_run
-    elsif !known_not_sensitive?(tool_call) || allows_edits? then :sensitive
+    elsif !decision.known_not_sensitive? || allows_edits? then :sensitive
     else :ask_first
     end
   end
@@ -128,10 +128,6 @@ module Chat::Permissions
 
     def sensitive_name?(name)
       name.to_s.underscore.split(/[^a-z]+/).any? { SENSITIVE_WORDS.include?(it) }
-    end
-
-    def known_not_sensitive?(tool_call)
-      Decision::Request.exists?(tool_call: tool_call, sensitive: false)
     end
 
     def loosenable?(tool_call, by:)

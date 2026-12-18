@@ -45,10 +45,12 @@ module ApprovalsHelper
     REASONS_FOR_ASKING.fetch(reason).fetch(:why)
   end
 
-  def approval_note(chat, tool_call, viewer:)
-    case reason = chat.reason_for_asking_about(tool_call)
+  def approval_note(decision, viewer:)
+    chat = decision.chat
+
+    case reason = decision.reason_for_asking
     when :outside_input then outside_input_warning(chat)
-    when :sensitive then sensitive_change_note(chat) if chat.asks_every_time?(tool_call, by: viewer)
+    when :sensitive then sensitive_change_note(chat) if chat.asks_every_time?(decision, by: viewer)
     else REASONS_FOR_ASKING.fetch(reason)[:note]
     end
   end

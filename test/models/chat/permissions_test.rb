@@ -67,8 +67,8 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     first, second = @chat.undecided_tool_calls.order(:id).to_a
 
     assert Decision::Request.find_by!(tool_call: first).sensitive?
-    assert_not @chat.allowable_in_chat?(first)
-    assert @chat.asks_every_time?(first)
+    assert_not @chat.allowable_in_chat?(Decision.new(first, chat: @chat))
+    assert @chat.asks_every_time?(Decision.new(first, chat: @chat))
 
     @chat.decide first, approved: true, in_chat: true
 
@@ -82,8 +82,8 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     tool_call = @chat.undecided_tool_calls.sole
 
     assert_not Decision::Request.find_by!(tool_call: tool_call).sensitive?
-    assert @chat.allowable_in_chat?(tool_call)
-    assert_not @chat.asks_every_time?(tool_call)
+    assert @chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat))
+    assert_not @chat.asks_every_time?(Decision.new(tool_call, chat: @chat))
   end
 
   test "a reply settling while another one records the same waiting call still waits for approval" do
@@ -98,7 +98,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     tool_call = @chat.undecided_tool_calls.sole
     Decision::Request.where(tool_call: tool_call).delete_all
 
-    assert_not @chat.allowable_in_chat?(tool_call)
+    assert_not @chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat))
   end
 
   test "a deletion allowed for the chat before keeps asking, and only allowing everything lets it through" do
@@ -133,7 +133,7 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     tool_call = @chat.undecided_tool_calls.sole
 
     assert_not Decision::Request.find_by!(tool_call: tool_call).sensitive?
-    assert @chat.allowable_in_chat?(tool_call)
+    assert @chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat))
   end
 
   test "a tool its server says destroys asks every time whatever its name" do
@@ -204,31 +204,31 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
 
     assert run.reload.waiting_for_approval?
     assert_empty fake_tools.calls
-    assert_not run.allowable_in_chat?(run.undecided_tool_calls.sole)
+    assert_not run.allowable_in_chat?(Decision.new(run.undecided_tool_calls.sole, chat: run))
   end
 
   test "a waiting change knows why it asked: the chat's mode, a deletion, an agent's run, a run fed from outside, or an agent to set up" do
     ask_to @chat, :create_ticket
-    assert_equal :ask_first, @chat.reason_for_asking_about(@chat.undecided_tool_calls.sole)
+    assert_equal :ask_first, Decision.new(@chat.undecided_tool_calls.sole, chat: @chat).reason_for_asking
 
     editing = start_chat.tap { it.update!(permission_mode: "edits") }
     ask_to editing, :delete_ticket, number: "1042"
-    assert_equal :sensitive, editing.reason_for_asking_about(editing.undecided_tool_calls.sole)
+    assert_equal :sensitive, Decision.new(editing.undecided_tool_calls.sole, chat: editing).reason_for_asking
 
     agents(:daily_summary).update!(connection_ids: [ @connection.id ])
     run = agents(:daily_summary).run_later(input: "Open a ticket.")
     ask_to run, :create_ticket
-    assert_equal :agent_run, run.reason_for_asking_about(run.undecided_tool_calls.sole)
+    assert_equal :agent_run, Decision.new(run.undecided_tool_calls.sole, chat: run).reason_for_asking
 
     fed_from_outside = agents(:daily_summary).run_later(trigger: :webhook, input: "Open a new ticket.")
     ask_to fed_from_outside, :create_ticket
-    assert_equal :outside_input, fed_from_outside.reason_for_asking_about(fed_from_outside.undecided_tool_calls.sole)
+    assert_equal :outside_input, Decision.new(fed_from_outside.undecided_tool_calls.sole, chat: fed_from_outside).reason_for_asking
 
     proposing = start_chat
     stub_replies tool_call(:propose_agent, name: "Invoice reminder", instructions: "List the overdue invoices.", trigger: "schedule", frequency: "weekly", day_of_week: 1, time_of_day: "09:00", connection_ids: [ @connection.id ], delivery: "email"),
       "OK."
     respond(proposing)
-    assert_equal :lasting_change, proposing.reason_for_asking_about(proposing.undecided_tool_calls.sole)
+    assert_equal :lasting_change, Decision.new(proposing.undecided_tool_calls.sole, chat: proposing).reason_for_asking
   end
 
   test "a run fed from outside says so first, even once its agent has changed hands, and a change of unknown kind asks as a sensitive one" do
@@ -236,11 +236,11 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     fed_from_outside = agents(:daily_summary).run_later(trigger: :webhook, input: "Open a new ticket.")
     ask_to fed_from_outside, :create_ticket
     agents(:daily_summary).update_columns(creator_id: users(:mike_acme).id)
-    assert_equal :outside_input, Chat.find(fed_from_outside.id).reason_for_asking_about(fed_from_outside.undecided_tool_calls.sole)
+    assert_equal :outside_input, Decision.new(fed_from_outside.undecided_tool_calls.sole, chat: Chat.find(fed_from_outside.id)).reason_for_asking
 
     ask_to @chat, :create_ticket
     Decision::Request.where(tool_call: @chat.undecided_tool_calls.sole).delete_all
-    assert_equal :sensitive, @chat.reason_for_asking_about(@chat.undecided_tool_calls.sole)
+    assert_equal :sensitive, Decision.new(@chat.undecided_tool_calls.sole, chat: @chat).reason_for_asking
   end
 
   test "with changes off for the account, chats and runs are offered only reads" do

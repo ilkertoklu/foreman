@@ -44,7 +44,7 @@ module Chat::Approvals
       return false unless claim_decision(tool_call, by: by, reason: kept, question: question) { decline(question || tool_call, denial_note(tool_call, reason)) }
     end
 
-    allow_in_chat(tool_call, by: by) if approved && in_chat && allowable_in_chat?(tool_call, by: by)
+    allow_in_chat(tool_call, by: by) if approved && in_chat && allowable_in_chat?(decision_on(tool_call), by: by)
     decided
     true
   end

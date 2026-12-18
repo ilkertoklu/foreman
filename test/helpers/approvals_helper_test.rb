@@ -156,6 +156,6 @@ class ApprovalsHelperTest < ActionView::TestCase
     end
 
     def note_on(chat, viewer:)
-      approval_note(chat, chat.undecided_tool_calls.sole, viewer: viewer)
+      approval_note(Decision.new(chat.undecided_tool_calls.sole, chat: chat), viewer: viewer)
     end
 end

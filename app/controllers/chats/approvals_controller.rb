@@ -15,7 +15,7 @@ class Chats::ApprovalsController < ApplicationController
 
   private
     def whole_chat_approval_not_offered?(tool_call)
-      in_chat? && !@chat.allowable_in_chat?(tool_call, by: Current.user)
+      in_chat? && !@chat.allowable_in_chat?(Decision.new(tool_call, chat: @chat), by: Current.user)
     end
 
     def in_chat?
