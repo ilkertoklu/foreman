@@ -21,7 +21,7 @@ class ChatsController < ApplicationController
         @results = Chat.search(@query, by: Current.user)
       else
         chats = chats_in_list
-        @chats_count, @chats = chats.count, paginate((@list == "mine" ? chats.pinned_first : chats.recent).includes(:creator))
+        @chats_count, @chats = chats.count, paginate((@list == "mine" ? chats.pinned_first : chats.recent).includes(:creator, :project))
         @waiting_chat_ids = Current.user.waiting_chat_ids
       end
     end

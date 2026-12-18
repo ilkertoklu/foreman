@@ -224,6 +224,19 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".chats__link", text: /Secret/, count: 0
   end
 
+  test "chats in more projects cost the list no more queries" do
+    amy = users(:amy_acme)
+    amy.chats.start("Budget questions", model: ChatModel.default_for(amy), project: projects(:acme_hq))
+    queries = -> { queries_during(on: '"projects"') { get chats_path(list: "all") } }
+    before = queries.call
+
+    amy.chats.start("Quarter plan", model: ChatModel.default_for(amy), project: projects(:budget))
+
+    after = queries.call
+    assert_select ".chats__row", text: /Quarter plan\s+#{projects(:budget).name}/
+    assert_equal before, after
+  end
+
   test "the list switcher leads to the projects I'm on, all projects and a new one" do
     get chats_path
 

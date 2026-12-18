@@ -2,7 +2,7 @@
 <div class="jump-panel__row" data-list-filter-target="item">
   <%= link_to chat, class: "jump-panel__item", id: dom_id(chat, :jump_panel), aria: { current: ("page" if jump_panel_page?(chat)) } do %>
     <span class="jump-panel__name" id="<%= dom_id(chat, :jump_panel_title) %>" data-list-filter-target="name"><%= chat.display_title %></span>
-    <% if chat.project && !in_project %><span class="jump-panel__credit" data-project-name="<%= chat.project_id %>"><%= chat.project.name %></span><% end %>
+    <% if !in_project && chat.project %><span class="jump-panel__credit" data-project-name="<%= chat.project_id %>"><%= chat.project.name %></span><% end %>
   <% end %>
   <% if chat.editable_by?(Current.user) %>
     <div class="jump-panel__row-actions" data-controller="dropdown">
@@ -16,7 +16,7 @@
           <%= icon(chat.pinned? ? :pin_off : :pin) %> <%= chat.pinned? ? "Unpin" : "Pin" %>
         <% end %>
         <%= link_to edit_chat_project_path(chat), class: "menu__item", aria: { haspopup: "dialog" }, data: { dropdown_target: "item", turbo_frame: "dialog_form", action: "dropdown#close" } do %>
-          <%= icon :folder_input %> <%= chat.project ? "Change project" : "Move to a project" %>
+          <%= icon :folder_input %> <%= chat.project_id ? "Change project" : "Move to a project" %>
         <% end %>
         <%= button_to chat_archival_path(chat), class: "menu__item", data: { dropdown_target: "item" } do %>
           <%= icon :archive %> Archive
