@@ -63,12 +63,11 @@ class Agents::ApproversControllerTest < ActionDispatch::IntegrationTest
 
     get agent_path(@agent)
 
-    chosen, others = @agent.possible_approvers.partition { it == @mike }
-    assert_equal (chosen + others).map(&:name), css_select("#approvers dialog fieldset label").map { it.text.delete_suffix(" · you") }
+    assert_equal [ "Mike Davis", "Amy Young · you", "Bob Carter" ], css_select("#approvers dialog fieldset label").map(&:text)
     assert_select "#approvers dialog input#approvers_search[type=search][autofocus]:not([name])"
   end
 
-    test "with changes off for the account, connections only read" do
+  test "with changes off for the account, connections only read" do
     @agent.update!(connection_ids: [ connect_fake_tools(@amy).id ])
     accounts(:acme).update!(changes_disabled: true)
 
