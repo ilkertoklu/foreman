@@ -14,7 +14,7 @@ class Chat::Timeline
     decisions = ::Decision.for(calls).group_by { it.chat.id }
     credits = CreditCharge.where(chat_id: ids).group(:chat_id).sum(:amount)
     connections = User.where(id: runs.map(&:creator_id).uniq).index_by(&:id).transform_values { it.available_connections.to_a }
-    last_said = Message.where(id: Message.where(chat_id: ids).where.not(role: "system").group(:chat_id).select("MAX(id)")).index_by(&:chat_id)
+    last_said = Message.where(id: Message.where(chat_id: ids).where.not(role: "system").group(:chat_id).select(Message.arel_table[:id].maximum)).index_by(&:chat_id)
     deciders_by_agent = runs.select(&:agent_id).uniq(&:agent_id).to_h { [ it.agent_id, it.deciders ] }
     runs.index_by(&:id).transform_values do |run|
       new(run, call_decisions: decisions.fetch(run.id, []), credits: credits.fetch(run.id, 0), connections: connections.fetch(run.creator_id), last_said: last_said[run.id],
