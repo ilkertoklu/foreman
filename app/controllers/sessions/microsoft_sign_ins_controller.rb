@@ -15,12 +15,9 @@ class Sessions::MicrosoftSignInsController < ApplicationController
     elsif params[:error].present? || params[:code].blank?
       redirect_to new_session_path, alert: "Signing in with Microsoft didn’t work. Try again, or sign in with your email."
     else
-      profile = sign_in.profile_for(params[:code])
-      identity = Identity.for_microsoft_account(profile)
-      newcomer = identity.previously_new_record?
-      identity.link_microsoft_account(profile)
+      identity = Identity.for_microsoft_account(sign_in.profile_for(params[:code]))
       start_new_session_for identity
-      redirect_to after_sign_in_url(newcomer: newcomer)
+      redirect_to after_sign_in_url(newcomer: identity.previously_new_record?)
     end
   rescue MicrosoftSignIn::Error, ActiveRecord::RecordInvalid => error
     redirect_to new_session_path, alert: "Signing in with Microsoft didn’t work: #{error.message.lines.first&.strip}"

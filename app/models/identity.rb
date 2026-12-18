@@ -11,8 +11,12 @@ class Identity < ApplicationRecord
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }
 
   def self.for_microsoft_account(profile)
-    find_by(microsoft_tenant_id: profile.tenant_id, microsoft_user_id: profile.user_id) ||
-      create_or_find_by!(email_address: profile.verified_email_address)
+    microsoft_account = { microsoft_tenant_id: profile.tenant_id, microsoft_user_id: profile.user_id }
+
+    find_by(microsoft_account) ||
+      create_or_find_by!(email_address: profile.verified_email_address) { it.assign_attributes(microsoft_account) }.tap do |identity|
+        identity.update!(microsoft_account) unless identity.previously_new_record?
+      end
   end
 
   def self.for_typed_addresses(text, limit:)
@@ -41,10 +45,6 @@ class Identity < ApplicationRecord
 
   def trial_available?
     same_inbox.where.not(trial_claimed_at: nil).none?
-  end
-
-  def link_microsoft_account(profile)
-    update! microsoft_tenant_id: profile.tenant_id, microsoft_user_id: profile.user_id
   end
 
   def membership_to_resume(account_external_id)
