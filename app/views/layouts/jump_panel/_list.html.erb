@@ -1,0 +1,10 @@
+<%# locals: (jump_panel:) -%>
+<% if jump_panel.pinned_agents.any? || jump_panel.pinned_chats.any? %>
+  <nav class="jump-panel__group" aria-labelledby="jump_panel_pinned">
+    <div class="jump-panel__label" id="jump_panel_pinned">Pinned</div>
+    <%= render partial: "layouts/jump_panel/agent", collection: jump_panel.pinned_agents, locals: { jump_panel: jump_panel } %>
+    <%= render partial: "layouts/jump_panel/chat", collection: jump_panel.pinned_chats %>
+  </nav>
+<% end %>
+
+<%= render "layouts/jump_panel/#{jump_panel.view}", jump_panel: jump_panel %>

@@ -73,9 +73,9 @@ export default class extends Controller {
     Turbo.visit(neighbour)
   }
 
-  show({ target }) {
+  show({ target, params: { url } }) {
     setCookie("sidebar_view", target.value)
-    Turbo.visit(window.location.href, { frame: "jump_panel_list" })
+    Turbo.visit(url, { frame: "jump_panel_list" })
   }
 
   morphList(event) {

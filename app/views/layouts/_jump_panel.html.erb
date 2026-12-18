@@ -17,7 +17,7 @@
       <div class="jump-panel__views" role="radiogroup" aria-label="Show in the list">
         <% JumpPanel::VIEWS.each do |view, label| %>
           <label class="jump-panel__view">
-            <%= radio_button_tag :jump_panel_view, view, jump_panel.view == view, id: "jump_panel_view_#{view}", data: { action: "jump-panel#show" } %>
+            <%= radio_button_tag :jump_panel_view, view, jump_panel.view == view, id: "jump_panel_view_#{view}", data: { action: "jump-panel#show", jump_panel_url_param: jump_panel_path(from: page_beside_jump_panel) } %>
             <span><%= label %></span>
           </label>
         <% end %>
@@ -29,15 +29,7 @@
     </p>
 
     <%= turbo_frame_tag :jump_panel_list, class: "jump-panel__content", target: "_top", data: { action: "turbo:before-frame-render->jump-panel#morphList turbo:frame-load->list-filter#filter turbo:frame-missing->jump-panel#visitPageWithoutList keydown.down->jump-panel#walkList keydown.up->jump-panel#walkList" } do %>
-      <% if jump_panel.pinned_agents.any? || jump_panel.pinned_chats.any? %>
-        <nav class="jump-panel__group" aria-labelledby="jump_panel_pinned">
-          <div class="jump-panel__label" id="jump_panel_pinned">Pinned</div>
-          <%= render partial: "layouts/jump_panel/agent", collection: jump_panel.pinned_agents, locals: { jump_panel: jump_panel } %>
-          <%= render partial: "layouts/jump_panel/chat", collection: jump_panel.pinned_chats %>
-        </nav>
-      <% end %>
-
-      <%= render "layouts/jump_panel/#{jump_panel.view}", jump_panel: jump_panel %>
+      <%= render "layouts/jump_panel/list", jump_panel: jump_panel %>
     <% end %>
 
     <%= render "layouts/jump_panel/dialogs" %>

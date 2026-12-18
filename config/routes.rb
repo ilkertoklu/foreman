@@ -102,6 +102,7 @@ Rails.application.routes.draw do
   end
 
   resource :first_agent, only: %i[ show create destroy ]
+  resource :jump_panel, only: :show
 
   resources :agents do
     scope module: :agents do

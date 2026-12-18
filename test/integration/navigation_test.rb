@@ -84,13 +84,18 @@ class NavigationTest < ActionDispatch::IntegrationTest
     assert_select "#jump_panel_list_label", "Recent"
   end
 
-  test "the jump panel's list reloads from the page it sits on, while other frames get only the page's content" do
+  test "the jump panel's list reloads on its own, marking the page it sits beside, while frames of a page get only the page's content" do
     sign_in_as identities(:mike)
+    project = projects(:budget)
+
+    get jump_panel_path(from: project_path(project)), headers: { "Turbo-Frame" => "jump_panel_list" }
+    assert_select "#jump_panel", count: 0
+    assert_select "turbo-frame#jump_panel_list #jump_panel_list_label", "Projects"
+    assert_select "turbo-frame#jump_panel_list a[aria-current=page]", count: 1 do |link|
+      assert_equal project_path(project), link.attr("href").value
+    end
 
     get new_chat_path, headers: { "Turbo-Frame" => "jump_panel_list" }
-    assert_select "turbo-frame#jump_panel_list #jump_panel_list_label", "Projects"
-
-    get new_chat_path, headers: { "Turbo-Frame" => "elsewhere" }
     assert_select "#jump_panel", count: 0
   end
 

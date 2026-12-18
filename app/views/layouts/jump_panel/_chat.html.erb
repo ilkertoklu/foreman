@@ -1,6 +1,6 @@
 <%# locals: (chat:, in_project: false) -%>
 <div class="jump-panel__row" data-list-filter-target="item">
-  <%= link_to chat, class: "jump-panel__item", id: dom_id(chat, :jump_panel), aria: { current: ("page" if current_page?(chat)) } do %>
+  <%= link_to chat, class: "jump-panel__item", id: dom_id(chat, :jump_panel), aria: { current: ("page" if jump_panel_page?(chat)) } do %>
     <span class="jump-panel__name" id="<%= dom_id(chat, :jump_panel_title) %>" data-list-filter-target="name"><%= chat.display_title %></span>
     <% if chat.project && !in_project %><span class="jump-panel__credit" data-project-name="<%= chat.project_id %>"><%= chat.project.name %></span><% end %>
   <% end %>

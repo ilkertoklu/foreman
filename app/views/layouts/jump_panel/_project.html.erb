@@ -6,7 +6,7 @@
 <% open = jump_panel.open?(project) %>
 <div class="jump-panel__project" role="group" aria-labelledby="<%= dom_id(project, :jump_panel_name) %>" data-controller="disclosure" data-list-filter-target="item">
   <div class="jump-panel__project-head">
-    <%= link_to project, class: "jump-panel__item jump-panel__item--project", id: dom_id(project, :jump_panel), aria: { current: ("page" if current_page?(project)) } do %>
+    <%= link_to project, class: "jump-panel__item jump-panel__item--project", id: dom_id(project, :jump_panel), aria: { current: ("page" if jump_panel_page?(project)) } do %>
       <span class="jump-panel__name" id="<%= dom_id(project, :jump_panel_name) %>" data-project-name="<%= project.id %>" data-list-filter-target="name"><%= project.name %></span>
       <% if waiting.positive? %>
         <mark class="mark jump-panel__waiting"><%= pluralize(waiting, "decision") %> waiting</mark>
