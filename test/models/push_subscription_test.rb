@@ -13,6 +13,18 @@ class PushSubscriptionTest < ActiveSupport::TestCase
     end
   end
 
+  test "a device subscribed from two pages at once is subscribed once" do
+    user, session = users(:amy_acme), identities(:amy).sessions.create!
+    subscribed_from_the_other_page = -> { subscribe(user, session: session) }
+
+    racing(subscribed_from_the_other_page) do
+      assert user.push_subscriptions.subscribe(endpoint: PushTestHelper::ENDPOINT, p256dh_key: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+        auth_key: "sGZ0SNIv7v4N2JZsTVCrgQ", session: session)
+    end
+
+    assert_equal "sGZ0SNIv7v4N2JZsTVCrgQ", user.push_subscriptions.reload.sole.auth_key
+  end
+
   test "an address its service says is gone is dropped from every account" do
     subscription = subscribe(users(:amy_acme))
     subscribe(users(:zoe_globex))

@@ -10,6 +10,10 @@ class PushSubscription < ApplicationRecord
   validates :p256dh_key, :auth_key, format: { with: KEY_FORMAT }, length: { maximum: 200 }
   validate :endpoint_at_a_push_service
 
+  def self.subscribe(attributes)
+    create_or_find_by(endpoint: attributes[:endpoint]) { it.assign_attributes(attributes) }.update(attributes)
+  end
+
   def self.renew(endpoint:, auth_key:, to:)
     where(endpoint: endpoint, auth_key: auth_key).find_each do |subscription|
       subscription.update(to)

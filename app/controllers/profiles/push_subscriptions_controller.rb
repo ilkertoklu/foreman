@@ -3,9 +3,8 @@ class Profiles::PushSubscriptionsController < ApplicationController
 
   def create
     attributes = params.expect(push_subscription: %i[ endpoint p256dh_key auth_key ])
-    subscription = Current.user.push_subscriptions.find_or_initialize_by(endpoint: attributes[:endpoint])
 
-    if subscription.update(attributes.merge(session: Current.session, user_agent: request.user_agent.to_s.first(255)))
+    if Current.user.push_subscriptions.subscribe(attributes.merge(session: Current.session, user_agent: request.user_agent.to_s.first(255)))
       head :created
     else
       head :unprocessable_content
