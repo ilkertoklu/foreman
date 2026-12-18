@@ -36,7 +36,7 @@ class ChatsController < ApplicationController
   def create
     @chat = Current.user.chats.start(chat_params[:content], model: ChatModel.find_or_default_for(Current.user, chat_params[:model]), project: project,
       files: chat_params[:files], web_search: chat_params.fetch(:web_search, false), effort: chat_params[:thinking_effort],
-      permission_mode: chat_params[:permission_mode].presence_in(Chat.permission_modes_in(Current.account)))
+      permission_mode: chat_params[:permission_mode])
 
     if @chat.persisted?
       redirect_to @chat

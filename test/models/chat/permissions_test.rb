@@ -168,6 +168,8 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
 
     @user.account.update!(allow_everything_enabled: true)
     @chat = Chat.find(@chat.id)
+    assert_equal "edits", @chat.permission_mode, "a choice the account didn't allow isn't kept for later"
+    @chat.update!(permission_mode: "everything")
     assert_equal "everything", @chat.permission_mode
     assert_equal %w[ ask edits everything ], Chat.permission_modes_in(@user.account)
     @chat.post "Delete it"
@@ -177,7 +179,8 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
 
   test "an agent proposal still asks when everything is allowed" do
     @user.account.update!(allow_everything_enabled: true)
-    @chat.update!(permission_mode: "everything")
+    @chat.reload.update!(permission_mode: "everything")
+    assert @chat.allows_everything?
 
     stub_replies tool_call(:propose_agent, name: "Invoice reminder", instructions: "List the overdue invoices.", trigger: "schedule", frequency: "weekly", day_of_week: 1, time_of_day: "09:00", connection_ids: [ @connection.id ], delivery: "email"),
       "OK."
@@ -190,7 +193,8 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     @user.account.update!(allow_everything_enabled: true)
     agents(:daily_summary).update!(connection_ids: [ @connection.id ])
     run = agents(:daily_summary).run_later(trigger: :webhook, input: "Open a new ticket.")
-    run.update!(permission_mode: "everything")
+    run.reload.update!(permission_mode: "everything")
+    assert run.allows_everything?
 
     ask_to run, :create_ticket
 
@@ -255,8 +259,28 @@ class Chat::PermissionsTest < ActiveSupport::TestCase
     assert_equal "ask", start(permission_mode: "ask").permission_mode
   end
 
+  test "a chat the account later stops allowing everything allows edits, and allows everything again once the account does" do
+    @user.account.update!(allow_everything_enabled: true)
+    Chat.find(@chat.id).update!(permission_mode: "everything")
+
+    @user.account.update!(allow_everything_enabled: false)
+    assert_equal "edits", Chat.find(@chat.id).permission_mode
+
+    @user.account.update!(allow_everything_enabled: true)
+    assert_equal "everything", Chat.find(@chat.id).permission_mode
+  end
+
+  test "a mode that doesn't exist falls back to allowing edits" do
+    @chat.update!(permission_mode: "whatever")
+    assert_equal "edits", @chat.permission_mode
+
+    assert_equal "edits", start(permission_mode: "").permission_mode
+  end
+
   test "choosing ask first again turns both looser modes off" do
+    @user.account.update!(allow_everything_enabled: true)
     chat = start(permission_mode: "everything")
+    assert chat.allows_everything?
 
     chat.update!(permission_mode: "ask")
     assert_not chat.allows_edits?

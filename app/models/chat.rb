@@ -51,7 +51,7 @@ class Chat < ApplicationRecord
   end
 
   def self.start(content, model:, project: nil, files: [], web_search: false, effort: nil, permission_mode: nil)
-    new(model: model&.id, provider: model&.provider, project: project, web_search: web_search, permission_mode: permission_mode || DEFAULT_PERMISSION_MODE)
+    new(model: model&.id, provider: model&.provider, project: project, web_search: web_search, permission_mode: permission_mode)
       .tap { it.post content, files: files, effort: effort }
   end
 

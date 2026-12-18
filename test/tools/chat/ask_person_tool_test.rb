@@ -127,7 +127,8 @@ class Chat::AskPersonToolTest < ActiveSupport::TestCase
 
   test "it waits for the person even when the chat allows everything, and is still offered when changes are off" do
     @user.account.update!(allow_everything_enabled: true, changes_disabled: true)
-    @chat.update!(permission_mode: "everything")
+    @chat.reload.update!(permission_mode: "everything")
+    assert @chat.allows_everything?
 
     ask
 

@@ -35,6 +35,11 @@ module Chat::Permissions
     permits_everything? && !allows_everything? ? "edits" : super
   end
 
+  def permission_mode=(mode)
+    # A new chat gets its account from its creator only when it's validated.
+    super(mode.presence_in(self.class.permission_modes_in(account || creator.account)) || DEFAULT_PERMISSION_MODE)
+  end
+
   def asks_before_every_change?
     borrowed_agent? || outside_input? || borrowed_project? || forked?
   end
