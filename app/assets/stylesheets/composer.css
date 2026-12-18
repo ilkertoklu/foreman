@@ -325,6 +325,8 @@
     &:has(> input:checked) {
       background-color: var(--sheet-chosen);
 
+      & .badge { --badge-bg: var(--sheet-flag); }
+
       & > .composer__choice-check {
         visibility: visible;
         color: var(--link);
