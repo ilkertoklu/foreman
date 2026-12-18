@@ -44,6 +44,22 @@ class TeamsPlaceTest < ActiveSupport::TestCase
       @agent.runs.reorder(:id).map { it.messages.questions.order(:id).pluck(:content) }
   end
 
+  test "a paused agent answers neither a new mention nor one in a thread it already runs" do
+    perform_enqueued_jobs { receive mention("First question") }
+    run = @agent.runs.sole
+    @agent.pause_by users(:amy_acme)
+
+    assert_no_difference -> { Chat.count }, -> { Message.count } do
+      perform_enqueued_jobs do
+        receive mention("Second question", id: "activity-2")
+        receive mention("Another topic", conversation: "19:general@thread.tacv2;messageid=9", id: "activity-3")
+      end
+    end
+
+    assert_equal [ "Alex Carter: First question" ], run.messages.questions.pluck(:content)
+    assert_equal [ "I can’t answer right now. Ask again in a little while." ] * 2, teams_texts.last(2)
+  end
+
   test "a message that doesn't mention the app is left alone" do
     perform_enqueued_jobs { receive mention("Hello", entities: []) }
 

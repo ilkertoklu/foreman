@@ -7,6 +7,8 @@ class TeamsThread < ApplicationRecord
   def hear(text, from:, agent:)
     if text.blank?
       say "For now I can only read written messages."
+    elsif agent.paused?
+      say_cant_answer
     elsif chat&.agent == agent
       continue "#{from}: #{text}"
     else
@@ -23,7 +25,7 @@ class TeamsThread < ApplicationRecord
     elsif chat.waiting_for_approval?
       say "This step is waiting for the team’s approval. Once it’s approved, I’ll write the answer here."
     elsif chat.failed?
-      say "I can’t answer right now. Ask again in a little while."
+      say_cant_answer
       update! awaiting_reply: false
     end
   end
@@ -36,7 +38,11 @@ class TeamsThread < ApplicationRecord
         run.post question
         run.broadcast_run_started
       else
-        say "I can’t answer right now. Ask again in a little while."
+        say_cant_answer
       end
+    end
+
+    def say_cant_answer
+      say "I can’t answer right now. Ask again in a little while."
     end
 end
