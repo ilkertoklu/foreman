@@ -7,7 +7,7 @@ class Connections::CallbacksController < ApplicationController
     connection = connection_coming_back_from_authorization
 
     if params[:error].present?
-      connection.destroy if connection.pending?
+      connection.abandon
       forget_recipe_in_progress
       redirect_to after_connecting(connection), alert: "Connecting #{connection.display_name} was canceled."
     else

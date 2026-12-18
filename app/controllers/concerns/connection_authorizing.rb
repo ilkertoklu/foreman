@@ -6,7 +6,7 @@ module ConnectionAuthorizing
       session[:after_connecting] = then_to
       redirect_to authorization_url, allow_other_host: true
     rescue RubyLLM::Error, Faraday::Error
-      connection.destroy if connection.pending?
+      connection.abandon
       redirect_to then_to || connections_path, alert: "#{connection.display_name} couldn’t connect. Try again in a few minutes."
     end
 

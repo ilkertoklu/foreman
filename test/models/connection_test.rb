@@ -110,6 +110,17 @@ class ConnectionTest < ActiveSupport::TestCase
     assert Connection.exists?(connected.id)
   end
 
+  test "abandoning drops a connection still waiting on its sign-in page, and keeps one that broke after connecting" do
+    waiting = @user.connections.create!(integration_key: "hubspot")
+    broken = connect_fake_tools(@user).tap { it.update!(broken_at: Time.current) }
+
+    waiting.abandon
+    broken.abandon
+
+    assert_not Connection.exists?(waiting.id)
+    assert Connection.exists?(broken.id)
+  end
+
   test "connecting asks the service which account it is and keeps the answer" do
     register_a_service_that_names_its_account
     @stubs.get(PROFILE) do |env|

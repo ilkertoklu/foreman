@@ -83,6 +83,10 @@ class Connection < ApplicationRecord
     note_who_signed_in
   end
 
+  def abandon
+    destroy if pending?
+  end
+
   def verify
     reach
     connected!
