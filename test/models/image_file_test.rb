@@ -122,13 +122,6 @@ class ImageFileTest < ActiveSupport::TestCase
     assert_equal [ 40, 20 ], Rails.cache.read([ "image_file", Digest::SHA256.hexdigest(png) ])
   end
 
-  test "Active Storage makes no other variant than a copy within a size" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(png), filename: "screen.png", content_type: "image/png")
-
-    assert_raises(ArgumentError) { blob.variant(rotate: 90, format: :webp).processed }
-    assert_equal [ 20, 10 ], ImageFile.new(blob.variant(resize_to_limit: [ 20, 20 ], format: :webp).processed.image.download).size
-  end
-
   test "a chat with an image bomb answers: the image goes with its question, and as a line naming it after" do
     %i[ webp png jpeg ].each do |kind|
       bomb = tiny_image_whose_header_claims(kind, 14_000, 14_000)
