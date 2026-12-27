@@ -16,7 +16,7 @@ gem "thruster", require: false
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
-gem "ruby_llm", "~> 2.2.3"
+gem "ruby_llm", "~> 2.3.0"
 gem "mxc", ">= 0.4.1"
 gem "commonmarker", "~> 3.0"
 gem "fugit", "~> 1.11"
