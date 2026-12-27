@@ -18,7 +18,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 gem "ruby_llm", "~> 2.2.3"
 gem "mxc", ">= 0.4.1"
-gem "commonmarker", "~> 3.0"
+gem "commonmarker", "~> 3.1"
 gem "fugit", "~> 1.11"
 gem "rubyzip", "~> 3.0", require: "zip"
 gem "pdf-reader", "~> 2.16", require: false
