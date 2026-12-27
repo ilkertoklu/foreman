@@ -21,7 +21,7 @@ gem "mxc", ">= 0.4.1"
 gem "commonmarker", "~> 3.0"
 gem "fugit", "~> 1.11"
 gem "rubyzip", "~> 3.0", require: "zip"
-gem "pdf-reader", "~> 2.16", require: false
+gem "pdf-reader", "~> 2.17", require: false
 gem "web-push", "~> 3.1"
 gem "ruby-vips", "~> 2.2", require: false
 
